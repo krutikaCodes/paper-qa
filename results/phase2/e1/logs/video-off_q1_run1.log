@@ -1,0 +1,87 @@
+2026-11-17 15:06:37,691 INFO paperqa.agents.tools: Starting paper search for 'language models external tools'.
+2026-11-17 15:06:38,368 INFO paperqa.agents.tools: paper_search for query 'language models external tools' and offset 0 returned 8 papers.
+2026-11-17 15:06:38,368 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:06:39,017 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches published in 2023 or later let language models use external tools?'.
+2026-11-17 15:06:46,755 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0156
+2026-11-17 15:06:47,502 INFO paperqa.agents.tools: Starting paper search for 'tool use language models function calling'.
+2026-11-17 15:06:47,566 INFO paperqa.agents.tools: paper_search for query 'tool use language models function calling' and offset 0 returned 8 papers.
+2026-11-17 15:06:47,566 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0156
+2026-11-17 15:06:48,188 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches published in 2023 or later let language models use external tools?'.
+2026-11-17 15:06:56,186 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0312
+2026-11-17 15:06:56,980 INFO paperqa.agents.tools: Starting paper search for 'LLM tool integration API calling'.
+2026-11-17 15:06:57,034 INFO paperqa.agents.tools: paper_search for query 'LLM tool integration API calling' and offset 0 returned 8 papers.
+2026-11-17 15:06:57,034 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0312
+2026-11-17 15:06:58,124 INFO paperqa.agents.tools: Starting paper search for 'agent tool use reasoning'.
+2026-11-17 15:06:58,165 INFO paperqa.agents.tools: paper_search for query 'agent tool use reasoning' and offset 0 returned 8 papers.
+2026-11-17 15:06:58,165 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0312
+2026-11-17 15:06:58,822 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches published in 2023 or later let language models use external tools?'.
+2026-11-17 15:07:07,393 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0469
+2026-11-17 15:07:07,952 INFO paperqa.agents.tools: Resetting 'What approaches published in 2023 or later let language models use external tools?'.
+2026-11-17 15:07:09,105 INFO paperqa.agents.tools: Starting paper search for 'tool use in language models'.
+2026-11-17 15:07:09,161 INFO paperqa.agents.tools: paper_search for query 'tool use in language models' and offset 0 returned 8 papers.
+2026-11-17 15:07:09,161 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0469
+2026-11-17 15:07:09,791 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches let language models use external tools?'.
+2026-11-17 15:07:17,925 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=2 | Current Evidence=3 | Current Cost=$0.0610
+2026-11-17 15:07:18,809 INFO paperqa.agents.tools: Starting paper search for 'ReAct reasoning acting'.
+2026-11-17 15:07:18,886 INFO paperqa.agents.tools: paper_search for query 'ReAct reasoning acting' and offset 0 returned 8 papers.
+2026-11-17 15:07:18,886 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=3 | Current Cost=$0.0610
+2026-11-17 15:07:19,522 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches let language models use external tools?'.
+2026-11-17 15:07:27,625 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=6 | Current Cost=$0.0751
+2026-11-17 15:07:28,531 INFO paperqa.agents.tools: Starting paper search for 'prompt engineering tool calling'.
+2026-11-17 15:07:28,574 INFO paperqa.agents.tools: paper_search for query 'prompt engineering tool calling' and offset 0 returned 8 papers.
+2026-11-17 15:07:28,574 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=6 | Current Cost=$0.0751
+2026-11-17 15:07:29,461 INFO paperqa.agents.tools: Starting paper search for 'in-context learning tool use'.
+2026-11-17 15:07:29,520 INFO paperqa.agents.tools: paper_search for query 'in-context learning tool use' and offset 0 returned 8 papers.
+2026-11-17 15:07:29,520 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=6 | Current Cost=$0.0751
+2026-11-17 15:07:30,378 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches let language models use external tools?'.
+2026-11-17 15:07:38,608 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=7 | Current Cost=$0.0893
+2026-11-17 15:07:39,491 INFO paperqa.agents.tools: Starting paper search for 'chain of thought reasoning with tools'.
+2026-11-17 15:07:39,550 INFO paperqa.agents.tools: paper_search for query 'chain of thought reasoning with tools' and offset 0 returned 8 papers.
+2026-11-17 15:07:39,550 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=7 | Current Cost=$0.0893
+2026-11-17 15:07:40,516 INFO paperqa.agents.tools: Starting paper search for 'API calling language models 2023 2024'.
+2026-11-17 15:07:40,585 INFO paperqa.agents.tools: paper_search for query 'API calling language models 2023 2024' and offset 0 returned 8 papers.
+2026-11-17 15:07:40,585 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=7 | Current Cost=$0.0893
+2026-11-17 15:07:41,443 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches let language models use external tools?'.
+2026-11-17 15:07:49,862 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=7 | Current Cost=$0.1035
+2026-11-17 15:07:50,652 INFO paperqa.agents.tools: Generating answer for 'What approaches published in 2023 or later let language models use external tools?'.
+2026-11-17 15:07:53,733 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=7 | Current Cost=$0.1068
+2026-11-17 15:07:54,624 INFO paperqa.agents.tools: Starting paper search for 'function calling models GPT'.
+2026-11-17 15:07:54,681 INFO paperqa.agents.tools: paper_search for query 'function calling models GPT' and offset 0 returned 8 papers.
+2026-11-17 15:07:54,681 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=7 | Current Cost=$0.1068
+2026-11-17 15:07:55,550 INFO paperqa.agents.tools: Starting paper search for 'agents tools planning reasoning'.
+2026-11-17 15:07:55,590 INFO paperqa.agents.tools: paper_search for query 'agents tools planning reasoning' and offset 0 returned 8 papers.
+2026-11-17 15:07:55,590 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=7 | Current Cost=$0.1068
+2026-11-17 15:07:56,492 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches let language models use external tools?'.
+2026-11-17 15:08:04,351 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=9 | Current Cost=$0.1209
+2026-11-17 15:08:04,910 INFO paperqa.agents.tools: Generating answer for 'What approaches published in 2023 or later let language models use external tools?'.
+2026-11-17 15:08:07,550 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=9 | Current Cost=$0.1245
+2026-11-17 15:08:08,477 INFO paperqa.agents.tools: Starting paper search for 'structured output JSON schema'.
+2026-11-17 15:08:08,565 INFO paperqa.agents.tools: paper_search for query 'structured output JSON schema' and offset 0 returned 8 papers.
+2026-11-17 15:08:08,565 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=2 | Current Evidence=9 | Current Cost=$0.1245
+2026-11-17 15:08:09,262 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches let language models use external tools?'.
+2026-11-17 15:08:17,110 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=2 | Current Evidence=10 | Current Cost=$0.1386
+2026-11-17 15:08:17,890 INFO paperqa.agents.tools: Starting paper search for 'retrieval augmented generation RAG'.
+2026-11-17 15:08:17,942 INFO paperqa.agents.tools: paper_search for query 'retrieval augmented generation RAG' and offset 0 returned 8 papers.
+2026-11-17 15:08:17,942 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=2 | Current Evidence=10 | Current Cost=$0.1386
+2026-11-17 15:08:18,915 INFO paperqa.agents.tools: Starting paper search for 'LLM agent framework tool integration'.
+2026-11-17 15:08:18,958 INFO paperqa.agents.tools: paper_search for query 'LLM agent framework tool integration' and offset 0 returned 8 papers.
+2026-11-17 15:08:18,958 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=2 | Current Evidence=10 | Current Cost=$0.1386
+2026-11-17 15:08:19,636 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches let language models use external tools?'.
+2026-11-17 15:08:27,633 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=2 | Current Evidence=11 | Current Cost=$0.1527
+2026-11-17 15:08:28,231 INFO paperqa.agents.tools: Generating answer for 'What approaches published in 2023 or later let language models use external tools?'.
+2026-11-17 15:08:30,607 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=2 | Current Evidence=11 | Current Cost=$0.1563
+2026-11-17 15:08:31,305 INFO paperqa.agents.tools: Completing 'What approaches published in 2023 or later let language models use external tools?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: What approaches published in 2023 or later let language models use external tools?
+
+Toolformer is a self-supervised approach published in January 2023 that enables language models to autonomously use external tools via APIs (schick2023toolformerlanguagemodels pages 1-2). Unlike prior methods requiring extensive human annotation or task-specific training, Toolformer allows models to independently determine which APIs to invoke, when to call them, and what arguments to provide (schick2023toolformerlanguagemodels pages 1-2).
+
+The methodology employs a three-step process: sampling API call candidates at various text positions, executing those calls, and filtering calls that reduce prediction loss (schick2023toolformerlanguagemodels pages 1-2). An alternative formulation uses in-context learning to generate datasets with potential API calls, then filters based on prediction loss reduction (schick2023toolformerlanguagemodels pages 1-2). The model learns from minimal demonstrations—just a handful per API—while maintaining generality and language modeling capabilities (schick2023toolformerlanguagemodels pages 1-2).
+
+Toolformer integrates multiple tool categories including calculators, question-answering systems, search engines, translation systems, and calendars (schick2023toolformerlanguagemodels pages 1-2). The approach enables models to autonomously decide when and how to use tools across various tasks without losing generality (schick2023toolformerlanguagemodels pages 1-2). Implementation achieves improved zero-shot performance across downstream tasks (schick2023toolformerlanguagemodels pages 1-2).
+
+References
+
+1. (schick2023toolformerlanguagemodels pages 1-2): Timo Schick, Jane Dwivedi-Yu, Roberto Dessi, Roberta Raileanu, Maria Lomeli, Eric Hambro, Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom. Toolformer: language models can teach themselves to use tools. neural information processing systems, Jan 2023. URL: https://doi.org/10.52202/075280-2997, doi:10.52202/075280-2997. This article has 3257 citations.

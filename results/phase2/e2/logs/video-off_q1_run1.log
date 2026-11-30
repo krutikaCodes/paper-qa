@@ -1,0 +1,50 @@
+2026-11-17 15:30:34,322 INFO paperqa.agents.tools: Starting paper search for 'large language models university mathematics computer science course questions'.
+2026-11-17 15:30:34,322 INFO paperqa.agents.tools: Starting paper search for 'LLM mathematical problem solving evaluation'.
+2026-11-17 15:30:34,322 INFO paperqa.agents.tools: Starting paper search for 'language models solving academic exam questions'.
+2026-11-17 15:30:34,573 INFO paperqa.agents.tools: paper_search for query 'LLM mathematical problem solving evaluation' and offset 0 returned 8 papers.
+2026-11-17 15:30:34,573 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:30:34,581 INFO paperqa.agents.tools: paper_search for query 'large language models university mathematics computer science course questions' and offset 0 returned 8 papers.
+2026-11-17 15:30:34,581 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:30:34,600 INFO paperqa.agents.tools: paper_search for query 'language models solving academic exam questions' and offset 0 returned 8 papers.
+2026-11-17 15:30:34,600 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:30:35,227 INFO paperqa.agents.tools: gather_evidence starting for question 'Can large language models solve university mathematics and computer science course questions?'.
+2026-11-17 15:30:44,162 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0144
+2026-11-17 15:30:45,073 INFO paperqa.agents.tools: gather_evidence starting for question 'Can large language models solve university mathematics and computer science course questions?'.
+2026-11-17 15:30:53,665 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=2 | Current Evidence=3 | Current Cost=$0.0287
+2026-11-17 15:30:55,512 INFO paperqa.agents.tools: Starting paper search for 'GPT-4 mathematics reasoning benchmark'.
+2026-11-17 15:30:55,512 INFO paperqa.agents.tools: Starting paper search for 'neural networks solving calculus linear algebra problems'.
+2026-11-17 15:30:55,617 INFO paperqa.agents.tools: paper_search for query 'GPT-4 mathematics reasoning benchmark' and offset 0 returned 8 papers.
+2026-11-17 15:30:55,617 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=2 | Current Evidence=3 | Current Cost=$0.0287
+2026-11-17 15:30:55,619 INFO paperqa.agents.tools: paper_search for query 'neural networks solving calculus linear algebra problems' and offset 0 returned 8 papers.
+2026-11-17 15:30:55,619 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=2 | Current Evidence=3 | Current Cost=$0.0287
+2026-11-17 15:30:56,212 INFO paperqa.agents.tools: gather_evidence starting for question 'Can large language models solve university mathematics and computer science course questions?'.
+2026-11-17 15:31:05,226 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0428
+2026-11-17 15:31:06,672 INFO paperqa.agents.tools: Starting paper search for 'MATH dataset large language models performance'.
+2026-11-17 15:31:06,672 INFO paperqa.agents.tools: Starting paper search for 'chain of thought prompting mathematical reasoning'.
+2026-11-17 15:31:06,784 INFO paperqa.agents.tools: paper_search for query 'MATH dataset large language models performance' and offset 0 returned 8 papers.
+2026-11-17 15:31:06,784 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0428
+2026-11-17 15:31:06,792 INFO paperqa.agents.tools: paper_search for query 'chain of thought prompting mathematical reasoning' and offset 0 returned 8 papers.
+2026-11-17 15:31:06,792 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0428
+2026-11-17 15:31:07,491 INFO paperqa.agents.tools: gather_evidence starting for question 'Can large language models solve university mathematics and computer science course questions?'.
+2026-11-17 15:31:16,972 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=2 | Current Evidence=5 | Current Cost=$0.0572
+2026-11-17 15:31:17,933 INFO paperqa.agents.tools: Generating answer for 'Can large language models solve university mathematics and computer science course questions?'.
+2026-11-17 15:31:21,283 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=2 | Current Evidence=5 | Current Cost=$0.0605
+2026-11-17 15:31:22,232 INFO paperqa.agents.tools: Completing 'Can large language models solve university mathematics and computer science course questions?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: Can large language models solve university mathematics and computer science course questions?
+
+Yes, large language models can solve university-level mathematics and computer science course questions, though performance varies significantly by model and question type.
+
+GPT-3.5 successfully solves approximately one-third of MIT's Mathematics and EECS curriculum questions across a comprehensive dataset of 4,550 questions (zhang2023exploringthemit pages 1-3). GPT-4 demonstrates substantially higher capability, achieving perfect performance on non-image-based questions when combined with prompt engineering techniques (zhang2023exploringthemit pages 1-3). This performance gap indicates that model architecture and scale significantly influence problem-solving ability on university-level content.
+
+Multiple prompting strategies enhance LLM performance on these tasks. Few-shot learning, chain-of-thought reasoning, and a novel "expert prompting" method all improve results across tested models including GPT-4, GPT-3.5, StableVicuna, and LLaMA (zhang2023exploringthemit pages 1-3). Additionally, fine-tuning open-source models improves their performance on reasoning tasks (zhang2023exploringthemit pages 1-3).
+
+Beyond direct question-solving, LLMs can address complex mathematical and computational problems through iterative self-reflection and reinforcement learning, as demonstrated by the Reflexion framework achieving 91% pass@1 accuracy on programming benchmarks (shinn2023reflexionlanguageagents pages 1-2). These findings collectively indicate that LLMs possess meaningful capability for university-level mathematics and computer science problem-solving, with performance dependent on model selection, prompt engineering, and task characteristics.
+
+References
+
+1. (zhang2023exploringthemit pages 1-3): **RETRACTED ARTICLE** Citation: Sarah J. Zhang, Samuel Florin, Ariel N. Lee, Eamon Niknafs, Andrei Marginean, Annie Wang, Keith Tyser, Zad Chin, Yann Hicke, Nikhil Singh, Madeleine Udell, Yoon Kim, Tonio Buonassisi, Armando Solar-Lezama, and Iddo Drori. Exploring the mit mathematics and eecs curriculum using large language models. arXiv (Cornell University), Jun 2023. URL: https://doi.org/10.48550/arxiv.2306.08997, doi:10.48550/arxiv.2306.08997. Retrieved from http://retractiondatabase.org/.
+
+2. (shinn2023reflexionlanguageagents pages 1-2): Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, and Shunyu Yao. Reflexion: language agents with verbal reinforcement learning. neural information processing systems, Jan 2023. URL: https://doi.org/10.52202/075280-0377, doi:10.52202/075280-0377. This article has 3358 citations and is from a highest quality peer-reviewed journal.

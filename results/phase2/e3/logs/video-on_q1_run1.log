@@ -1,0 +1,54 @@
+2026-11-17 15:51:01,478 INFO paperqa.agents.tools: Starting paper search for 'language agent reliability citations'.
+2026-11-17 15:51:01,478 INFO paperqa.agents.tools: Starting paper search for 'language model answer quality citation generation'.
+2026-11-17 15:51:01,478 INFO paperqa.agents.tools: Starting paper search for 'retrieval augmented generation RAG factuality'.
+2026-11-17 15:51:01,997 INFO paperqa.agents.tools: paper_search for query 'language agent reliability citations' and offset 0 returned 7 papers.
+2026-11-17 15:51:01,997 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:51:02,003 INFO paperqa.agents.tools: paper_search for query 'retrieval augmented generation RAG factuality' and offset 0 returned 7 papers.
+2026-11-17 15:51:02,004 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:51:02,006 INFO paperqa.agents.tools: paper_search for query 'language model answer quality citation generation' and offset 0 returned 7 papers.
+2026-11-17 15:51:02,008 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:51:02,691 INFO paperqa.agents.tools: gather_evidence starting for question "What makes a language agent's answers reliable and well cited?".
+2026-11-17 15:51:11,538 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0145
+2026-11-17 15:51:11,540 INFO paperqa.agents.tools: Source diversity: Institutions=3 | Countries=1 (from 2 relevant paper(s), 0 without affiliation data).
+2026-11-17 15:51:12,939 INFO paperqa.agents.tools: Starting paper search for 'hallucination mitigation language models grounding'.
+2026-11-17 15:51:12,941 INFO paperqa.agents.tools: Starting paper search for 'fact verification knowledge grounding LLM'.
+2026-11-17 15:51:13,018 INFO paperqa.agents.tools: paper_search for query 'hallucination mitigation language models grounding' and offset 0 returned 7 papers.
+2026-11-17 15:51:13,018 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0145
+2026-11-17 15:51:13,018 INFO paperqa.agents.tools: paper_search for query 'fact verification knowledge grounding LLM' and offset 0 returned 7 papers.
+2026-11-17 15:51:13,018 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0145
+2026-11-17 15:51:14,318 INFO paperqa.agents.tools: Starting paper search for 'source attribution evidence-based generation'.
+2026-11-17 15:51:14,318 INFO paperqa.agents.tools: Starting paper search for 'trustworthy AI language models transparency'.
+2026-11-17 15:51:14,448 INFO paperqa.agents.tools: paper_search for query 'trustworthy AI language models transparency' and offset 0 returned 7 papers.
+2026-11-17 15:51:14,448 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0145
+2026-11-17 15:51:14,448 INFO paperqa.agents.tools: paper_search for query 'source attribution evidence-based generation' and offset 0 returned 7 papers.
+2026-11-17 15:51:14,448 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0145
+2026-11-17 15:51:15,709 INFO paperqa.agents.tools: gather_evidence starting for question 'What are the key factors that make language agent answers reliable?'.
+2026-11-17 15:51:24,116 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=3 | Current Evidence=6 | Current Cost=$0.0277
+2026-11-17 15:51:24,118 INFO paperqa.agents.tools: Source diversity: Institutions=6 | Countries=2 (from 3 relevant paper(s), 0 without affiliation data).
+2026-11-17 15:51:24,118 INFO paperqa.agents.tools: gather_evidence starting for question 'How should language agents properly cite sources in their answers?'.
+2026-11-17 15:51:32,868 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=4 | Current Evidence=7 | Current Cost=$0.0403
+2026-11-17 15:51:32,871 INFO paperqa.agents.tools: Source diversity: Institutions=7 | Countries=2 (from 4 relevant paper(s), 0 without affiliation data).
+2026-11-17 15:51:33,578 INFO paperqa.agents.tools: gather_evidence starting for question 'What evaluation metrics assess the reliability and citation quality of language agent outputs?'.
+2026-11-17 15:51:43,168 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=4 | Current Evidence=11 | Current Cost=$0.0543
+2026-11-17 15:51:43,168 INFO paperqa.agents.tools: Source diversity: Institutions=7 | Countries=2 (from 4 relevant paper(s), 0 without affiliation data).
+2026-11-17 15:51:43,745 INFO paperqa.agents.tools: Generating answer for 'What makes a language agent's answers reliable and well cited?'.
+2026-11-17 15:51:48,069 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=4 | Current Evidence=11 | Current Cost=$0.0573
+2026-11-17 15:51:48,828 INFO paperqa.agents.tools: Completing 'What makes a language agent's answers reliable and well cited?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: What makes a language agent's answers reliable and well cited?
+
+Language agent reliability depends on multiple interconnected mechanisms. First, retrieval quality is critical: systems should employ maximal marginal relevance search to increase diversity of retrieved texts and filter for relevance using scoring mechanisms (lala2023paperqaretrievalaugmentedgenerative pages 5-6). Retrieved content must be marked as relevant and verified for support level—whether claims are fully or partially supported by source material (asai2023selfraglearningto pages 22-24).
+
+Citation practices directly enhance reliability. Well-cited answers require numbered references for each claim, with 1-3 documents cited per sentence using minimum sufficient subsets when multiple sources support a claim (asai2023selfraglearningto pages 22-24). This approach ensures source attribution and traceability.
+
+System architecture matters significantly. Specialized LLM instances with different temperature settings—including summary, ask, and answer components—enable rigorous evaluation (lala2023paperqaretrievalaugmentedgenerative pages 5-6). The summary LLM evaluates chunk relevance with scoring to reject irrelevant context, while the answer LLM requires citation markers and can decline answering when information is insufficient (lala2023paperqaretrievalaugmentedgenerative pages 5-6).
+
+Finally, evaluation metrics assess both content and citation quality. Key metrics include ISREL (relevance assessment), ISSUP (support level), and ISUSE (usefulness scoring), which collectively measure whether generated content is properly supported and useful (asai2023selfraglearningto pages 22-24). This multi-layered approach ensures answers are both factually grounded and transparently sourced.
+
+References
+
+1. (lala2023paperqaretrievalaugmentedgenerative pages 5-6): Jakub L'ala, Odhran O'Donoghue, Aleksandar Shtedritski, Sam Cox, Samuel G. Rodriques, and Andrew D. White. Paperqa: retrieval-augmented generative agent for scientific research. arXiv (Cornell University), Dec 2023. URL: https://doi.org/10.48550/arxiv.2312.07559, doi:10.48550/arxiv.2312.07559. This article has 318 citations.
+
+2. (asai2023selfraglearningto pages 22-24): Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. Self-rag: learning to retrieve, generate, and critique through self-reflection. arXiv (Cornell University), Oct 2023. URL: https://doi.org/10.48550/arxiv.2310.11511, doi:10.48550/arxiv.2310.11511. This article has 1088 citations.

@@ -1,0 +1,48 @@
+2026-11-17 15:48:28,601 INFO paperqa.agents.tools: Starting paper search for 'language agent reliability citations'.
+2026-11-17 15:48:28,603 INFO paperqa.agents.tools: Starting paper search for 'language model answer quality citation generation'.
+2026-11-17 15:48:28,603 INFO paperqa.agents.tools: Starting paper search for 'retrieval augmented generation RAG factuality'.
+2026-11-17 15:48:28,988 INFO paperqa.agents.tools: paper_search for query 'language model answer quality citation generation' and offset 0 returned 7 papers.
+2026-11-17 15:48:28,988 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:48:28,999 INFO paperqa.agents.tools: paper_search for query 'retrieval augmented generation RAG factuality' and offset 0 returned 7 papers.
+2026-11-17 15:48:28,999 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:48:28,999 INFO paperqa.agents.tools: paper_search for query 'language agent reliability citations' and offset 0 returned 7 papers.
+2026-11-17 15:48:29,002 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:48:29,658 INFO paperqa.agents.tools: gather_evidence starting for question "What makes a language agent's answers reliable and well cited?".
+2026-11-17 15:48:39,819 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0144
+2026-11-17 15:48:41,181 INFO paperqa.agents.tools: Starting paper search for 'hallucination mitigation language models grounding'.
+2026-11-17 15:48:41,181 INFO paperqa.agents.tools: Starting paper search for 'fact verification knowledge grounding LLM'.
+2026-11-17 15:48:41,292 INFO paperqa.agents.tools: paper_search for query 'fact verification knowledge grounding LLM' and offset 0 returned 7 papers.
+2026-11-17 15:48:41,292 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0144
+2026-11-17 15:48:41,308 INFO paperqa.agents.tools: paper_search for query 'hallucination mitigation language models grounding' and offset 0 returned 7 papers.
+2026-11-17 15:48:41,308 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0144
+2026-11-17 15:48:41,944 INFO paperqa.agents.tools: gather_evidence starting for question "What makes a language agent's answers reliable and well cited?".
+2026-11-17 15:48:52,012 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=7 | Current Cost=$0.0289
+2026-11-17 15:48:53,478 INFO paperqa.agents.tools: Starting paper search for 'source attribution evidence-based generation'.
+2026-11-17 15:48:53,478 INFO paperqa.agents.tools: Starting paper search for 'trustworthy AI language models transparency'.
+2026-11-17 15:48:53,591 INFO paperqa.agents.tools: paper_search for query 'source attribution evidence-based generation' and offset 0 returned 7 papers.
+2026-11-17 15:48:53,591 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=7 | Current Cost=$0.0289
+2026-11-17 15:48:53,612 INFO paperqa.agents.tools: paper_search for query 'trustworthy AI language models transparency' and offset 0 returned 7 papers.
+2026-11-17 15:48:53,612 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=7 | Current Cost=$0.0289
+2026-11-17 15:48:54,393 INFO paperqa.agents.tools: gather_evidence starting for question "What makes a language agent's answers reliable and well cited?".
+2026-11-17 15:49:04,380 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=8 | Current Cost=$0.0433
+2026-11-17 15:49:05,041 INFO paperqa.agents.tools: Generating answer for 'What makes a language agent's answers reliable and well cited?'.
+2026-11-17 15:49:08,523 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=2 | Current Evidence=8 | Current Cost=$0.0463
+2026-11-17 15:49:09,241 INFO paperqa.agents.tools: Completing 'What makes a language agent's answers reliable and well cited?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: What makes a language agent's answers reliable and well cited?
+
+Language agent answers achieve reliability and proper citation through four key mechanisms. First, relevant source material must be retrieved and marked as [Retrieve=Yes], with retrieved content verified as [ISREL=Relevant] (asai2023selfraglearningto pages 22-24). Second, claims require verification of support status using [ISSUP] markers to indicate whether assertions are fully or partially supported by source material (asai2023selfraglearningto pages 22-24).
+
+Third, proper citation implementation is essential. Well-cited answers employ numbered references [1][2][3] that directly correspond to source details supporting the generated response (asai2023selfraglearningto pages 22-24). The ASQA task instructions establish specific citation standards: factual claims must be cited, answers should use minimum sufficient subsets of documents, and each sentence should cite 1-3 documents (asai2023selfraglearningto pages 22-24).
+
+Beyond retrieval-augmented generation practices, inference-time techniques enhance reliability. Pass@k (oracle verification) and majority voting (consensus@k) improve answer quality through multiple sampling and consensus mechanisms (narayanan2024aviarytraininglanguage pages 4-6). Additionally, language agents can be optimized through supervised fine-tuning on high-quality trajectories and iterative improvement during training (narayanan2024aviarytraininglanguage pages 4-6).
+
+These combined approaches—rigorous retrieval verification, explicit support marking, precise citation practices, and inference-time verification—establish the foundation for reliable and well-cited language agent outputs.
+
+References
+
+1. (asai2023selfraglearningto pages 22-24): Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. Self-rag: learning to retrieve, generate, and critique through self-reflection. arXiv (Cornell University), Oct 2023. URL: https://doi.org/10.48550/arxiv.2310.11511, doi:10.48550/arxiv.2310.11511. This article has 1088 citations.
+
+2. (narayanan2024aviarytraininglanguage pages 4-6): Siddharth Narayanan, James D. Braza, Ryan-Rhys Griffiths, Manu Ponnapati, Albert Bou, Jon Laurent, Ori Kabeli, Geemi Wellawatte, Sam Cox, Samuel G. Rodriques, and Andrew D. White. Aviary: training language agents on challenging scientific tasks. arXiv (Cornell University), Dec 2024. URL: https://doi.org/10.48550/arxiv.2412.21154, doi:10.48550/arxiv.2412.21154. This article has 64 citations.

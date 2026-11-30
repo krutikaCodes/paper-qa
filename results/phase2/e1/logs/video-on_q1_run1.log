@@ -1,0 +1,47 @@
+2026-11-17 15:23:01,800 INFO paperqa.agents.tools: Starting paper search for 'language models external tools'.
+2026-11-17 15:23:02,082 INFO paperqa.agents.tools: Year filter 2023-: kept 4 paper(s) from these years and 0 with unknown year, skipped 8 outside these years.
+2026-11-17 15:23:02,082 INFO paperqa.agents.tools: paper_search for query 'language models external tools' and offset 0 returned 4 papers.
+2026-11-17 15:23:02,082 INFO paperqa.agents.tools: Status: Paper Count=4 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-17 15:23:02,832 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches published in 2023 or later let language models use external tools?'.
+2026-11-17 15:23:11,262 INFO paperqa.agents.tools: Status: Paper Count=4 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0153
+2026-11-17 15:23:12,057 INFO paperqa.agents.tools: Starting paper search for 'tool use language models agents'.
+2026-11-17 15:23:12,127 INFO paperqa.agents.tools: Year filter 2023-: kept 4 paper(s) from these years and 0 with unknown year, skipped 8 outside these years.
+2026-11-17 15:23:12,127 INFO paperqa.agents.tools: paper_search for query 'tool use language models agents' and offset 0 returned 4 papers.
+2026-11-17 15:23:12,127 INFO paperqa.agents.tools: Status: Paper Count=4 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0153
+2026-11-17 15:23:12,908 INFO paperqa.agents.tools: Starting paper search for 'function calling API tools language models'.
+2026-11-17 15:23:13,007 INFO paperqa.agents.tools: Year filter 2023-: kept 4 paper(s) from these years and 0 with unknown year, skipped 8 outside these years.
+2026-11-17 15:23:13,007 INFO paperqa.agents.tools: paper_search for query 'function calling API tools language models' and offset 0 returned 4 papers.
+2026-11-17 15:23:13,007 INFO paperqa.agents.tools: Status: Paper Count=4 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0153
+2026-11-17 15:23:14,099 INFO paperqa.agents.tools: Starting paper search for 'ReAct reasoning acting language models'.
+2026-11-17 15:23:14,148 INFO paperqa.agents.tools: Year filter 2023-: kept 4 paper(s) from these years and 0 with unknown year, skipped 8 outside these years.
+2026-11-17 15:23:14,148 INFO paperqa.agents.tools: paper_search for query 'ReAct reasoning acting language models' and offset 0 returned 4 papers.
+2026-11-17 15:23:14,148 INFO paperqa.agents.tools: Status: Paper Count=4 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0153
+2026-11-17 15:23:14,953 INFO paperqa.agents.tools: Starting paper search for 'prompt engineering tool use agents 2023 2024'.
+2026-11-17 15:23:15,022 INFO paperqa.agents.tools: Year filter 2023-: kept 4 paper(s) from these years and 0 with unknown year, skipped 8 outside these years.
+2026-11-17 15:23:15,022 INFO paperqa.agents.tools: paper_search for query 'prompt engineering tool use agents 2023 2024' and offset 0 returned 4 papers.
+2026-11-17 15:23:15,022 INFO paperqa.agents.tools: Status: Paper Count=4 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0153
+2026-11-17 15:23:16,248 INFO paperqa.agents.tools: gather_evidence starting for question 'What approaches published in 2023 or later let language models use external tools?'.
+2026-11-17 15:23:24,497 INFO paperqa.agents.tools: Status: Paper Count=4 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0306
+2026-11-17 15:23:25,030 INFO paperqa.agents.tools: Generating answer for 'What approaches published in 2023 or later let language models use external tools?'.
+2026-11-17 15:23:27,919 INFO paperqa.agents.tools: Status: Paper Count=4 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0335
+2026-11-17 15:23:28,837 INFO paperqa.agents.tools: Completing 'What approaches published in 2023 or later let language models use external tools?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: What approaches published in 2023 or later let language models use external tools?
+
+Several approaches published in 2023 enable language models to use external tools:
+
+**Toolformer** is a concurrent method that allows language models to invoke external tools through API calls, specifically Wikipedia APIs (asai2023selfraglearningto pages 7-8). This approach enables models to augment their capabilities beyond pure generation by accessing external knowledge sources.
+
+**Self-RAG** integrates retrieval as a tool within the generation process, enabling language models to retrieve relevant information during decoding (asai2023selfraglearningto pages 7-8). The framework learns to retrieve, generate, and critique through self-reflection, improving performance on knowledge-intensive tasks and factuality (asai2023selfraglearningto pages 7-8).
+
+**Reflexion** is a language agent framework that combines verbal reinforcement learning with tool interaction (shinn2023reflexionlanguageagents pages 11-15). It enables language models to interact with external environments and tools through action sequences, evaluated on diverse tasks including HumanEval programming, HotPotQA question answering, AlfWorld decision-making, and WebShop e-commerce navigation (shinn2023reflexionlanguageagents pages 11-15). Related to Reflexion is **ReAct**, which combines reasoning and acting capabilities (shinn2023reflexionlanguageagents pages 11-15).
+
+Additionally, **Perplexity.ai** represents a production search system that integrates external tool capabilities with language models (asai2023selfraglearningto pages 7-8).
+
+References
+
+1. (asai2023selfraglearningto pages 7-8): Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. Self-rag: learning to retrieve, generate, and critique through self-reflection. arXiv (Cornell University), Oct 2023. URL: https://doi.org/10.48550/arxiv.2310.11511, doi:10.48550/arxiv.2310.11511. This article has 1088 citations.
+
+2. (shinn2023reflexionlanguageagents pages 11-15): Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, and Shunyu Yao. Reflexion: language agents with verbal reinforcement learning. neural information processing systems, Jan 2023. URL: https://doi.org/10.52202/075280-0377, doi:10.52202/075280-0377. This article has 3334 citations.

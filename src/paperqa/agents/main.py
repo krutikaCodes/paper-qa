@@ -63,7 +63,7 @@ async def agent_query(
 
     answers_index = SearchIndex(
         fields=[*SearchIndex.REQUIRED_FIELDS, "question"],
-        index_name="answers",
+        index_name=settings.agent.answers_index_name,
         index_directory=settings.agent.index.index_directory,
         storage=SearchDocumentStorage.JSON_MODEL_DUMP,
     )

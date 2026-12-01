@@ -37,6 +37,7 @@ from .tools import (
     NamedTool,
     PaperSearch,
     Reset,
+    SearchPastAnswers,
 )
 
 logger = logging.getLogger(__name__)
@@ -59,14 +60,17 @@ def settings_to_tools(  # noqa: PLR0912
     summary_llm_model = summary_llm_model or settings.get_summary_llm()
     embedding_model = embedding_model or settings.get_embedding_model()
     tools: list[Tool] = []
-    for tool_type in (
+    tool_types = (
         [AVAILABLE_TOOL_NAME_TO_CLASS[name] for name in DEFAULT_TOOL_NAMES]
         if settings.agent.tool_names is None
         else [
             AVAILABLE_TOOL_NAME_TO_CLASS[name]
             for name in set(settings.agent.tool_names)
         ]
-    ):
+    )
+    if settings.agent.reuse_past_answers and SearchPastAnswers not in tool_types:
+        tool_types.append(SearchPastAnswers)  # Phase 3 N1: only when enabled
+    for tool_type in tool_types:
 
         def make_tool(fn: Callable, tool_type: type[NamedTool] = tool_type) -> Tool:
             return Tool.from_function(fn, concurrency_safe=tool_type.CONCURRENCY_SAFE)
@@ -132,6 +136,12 @@ def settings_to_tools(  # noqa: PLR0912
 
             tool = make_tool(generate_answer_tool.gen_answer)
 
+        elif issubclass(tool_type, SearchPastAnswers):
+            tool = make_tool(
+                SearchPastAnswers(
+                    settings=settings, embedding_model=embedding_model
+                ).search_past_answers
+            )
         elif issubclass(tool_type, Reset):
             tool = make_tool(Reset(max_resets=settings.agent.max_resets).reset)
         elif issubclass(tool_type, Complete):

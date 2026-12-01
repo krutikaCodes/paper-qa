@@ -712,6 +712,30 @@ class AgentSettings(BaseModel):
             " behavior."
         ),
     )
+    reuse_past_answers: bool = Field(
+        default=False,
+        description=(
+            "Phase 3 new feature N1: give the agent a tool that searches its saved"
+            " answers first and, for a close past question, reuses that answer's"
+            " evidence instead of searching papers again."
+        ),
+    )
+    past_answer_min_similarity: float = Field(
+        default=0.6,
+        ge=0,
+        le=1,
+        description=(
+            "Phase 3 N1: lowest similarity (cosine of the question embeddings) for a"
+            " past answer to be reused. 0.6 is tuned for the sparse embedding."
+        ),
+    )
+    answers_index_name: str = Field(
+        default="answers",
+        description=(
+            "Name of the search index where answers are saved, and where the N1"
+            " tool looks for past answers."
+        ),
+    )
     search_count: int = 8
     agent_evidence_n: int = Field(
         default=1,

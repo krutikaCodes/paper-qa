@@ -1,0 +1,16 @@
+# Phase 3 new feature N1 (reuse past answers) - paper folder: test_papers/e1_years
+# Q1-Q5  first questions (asked first, their answers are saved)
+# Q6-Q10 similar questions: paraphrases of Q1-Q5 (should reuse the saved evidence)
+# Q11-Q12 near misses: worded like Q1/Q2 but about another paper (must NOT reuse)
+How does the Transformer architecture replace recurrence with attention?
+How does dense passage retrieval (DPR) train its retriever for open-domain question answering?
+How does chain-of-thought prompting improve reasoning in large language models?
+How does Reflexion let language agents learn from their mistakes?
+How does Self-RAG decide when to retrieve passages and critique its own output?
+How does the Transformer use attention instead of recurrence?
+How is the DPR retriever trained for open-domain question answering?
+Why does chain-of-thought prompting help large language models reason better?
+How do Reflexion agents learn from their own mistakes?
+How does Self-RAG decide when to retrieve, and how does it critique its own outputs?
+How does the Transformer architecture differ from BERT?
+How does REALM train its retriever for open-domain question answering?

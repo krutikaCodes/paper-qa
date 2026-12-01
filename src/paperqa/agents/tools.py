@@ -20,7 +20,8 @@ from paperqa.sources.clinical_trials import add_clinical_trials_to_docs
 from paperqa.trust import LOW_TRUST_THRESHOLD, context_rank_score, get_trust_score
 from paperqa.types import Context, DocDetails, PQASession
 
-from .search import get_directory_index
+from . import answer_reuse
+from .search import SearchDocumentStorage, SearchIndex, get_directory_index
 
 logger = logging.getLogger(__name__)
 
@@ -937,6 +938,95 @@ class ClinicalTrialsSearch(NamedTool):
                 f" results. {state.status}"
             )
         return f"Error in clinical trial query syntax: {error_message}"
+
+
+class SearchPastAnswers(NamedTool):
+    """Phase 3 new feature N1: reuse evidence from a saved answer to a close question.
+
+    The matching rules are in paperqa.agents.answer_reuse. Registered only when
+    agent.reuse_past_answers is on.
+    """
+
+    TOOL_FN_NAME = "search_past_answers"
+
+    settings: Settings
+    embedding_model: EmbeddingModel
+    searched: bool = False
+
+    async def search_past_answers(self, state: EnvironmentState) -> str:
+        """
+        Search the answers saved from earlier questions for one close to the current question.
+
+        Call this tool once, first, before searching for papers.
+        If a close past answer is found, its evidence is loaded and you can generate an answer right away.
+        If that answer fails, or the question asks for more than the past answer covered, search for papers as usual.
+
+        Args:
+            state: Current state.
+
+        Returns:
+            String describing the closest past answer, whether its evidence was loaded, and the current status.
+        """  # noqa: E501,W505
+        if self.searched:
+            return (
+                "Past answers were already searched for this question; continue with"
+                f" the other tools.\n\n{state.status}"
+            )
+        self.searched = True
+        question = state.session.question
+        logger.info(f"Searching past answers for {question!r}.")
+        try:
+            match = await self._find(question)
+        except Exception as exc:  # A missing or broken answers index must not stop the agent
+            logger.warning(f"Past answer search failed: {exc!r}")
+            return (
+                "Past answers could not be searched; search for papers instead."
+                f"\n\n{state.status}"
+            )
+        message = self._describe(match, state)
+        logger.info(message.split("\n", 1)[0])
+        return f"{message}\n\n{state.status}"
+
+    async def _find(self, question: str) -> answer_reuse.PastAnswerMatch | None:
+        answers_index = SearchIndex(
+            fields=[*SearchIndex.REQUIRED_FIELDS, "question"],
+            index_name=self.settings.agent.answers_index_name,
+            index_directory=self.settings.agent.index.index_directory,
+            storage=SearchDocumentStorage.JSON_MODEL_DUMP,
+        )
+        if not await answers_index.count:
+            return None
+        paper_index = await get_directory_index(settings=self.settings, build=False)
+        return await answer_reuse.find_past_answer(
+            question,
+            answers_index,
+            set((await paper_index.index_files).keys()),
+            self.embedding_model,
+            self.settings.agent.past_answer_min_similarity,
+        )
+
+    @staticmethod
+    def _describe(
+        match: answer_reuse.PastAnswerMatch | None, state: EnvironmentState
+    ) -> str:
+        if match is None:
+            return "No past answers match this question; search for papers as usual."
+        if not match.reusable or not match.contexts:
+            return (
+                f"Closest past question: {match.question!r} (similarity"
+                f" {match.similarity:.2f}), not reused because {match.reason}."
+                " Search for papers as usual."
+            )
+        added = answer_reuse.load_evidence(state.session.contexts, match.contexts)
+        papers = len({c.text.doc.dockey for c in match.contexts})
+        return (
+            f"Reused evidence from a past answer: {added} piece(s) of evidence from"
+            f" {papers} paper(s), from the past question {match.question!r}"
+            f" (similarity {match.similarity:.2f}). The past answer began:"
+            f" {match.answer[:300]!r}. Generate an answer now from this evidence;"
+            " search for papers only if the answer fails or the question asks for"
+            " something the past answer did not cover."
+        )
 
 
 AVAILABLE_TOOL_NAME_TO_CLASS: dict[str, type[NamedTool]] = {

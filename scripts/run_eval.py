@@ -64,6 +64,9 @@ RESULT_COLUMNS = [
     "distinct_countries_cited", "log_file",
     # E2 (added later; old results.csv files are upgraded, see upgrade_results_header)
     "cited_low_trust", "cited_low_trust_names", "low_trust_warnings",
+    # Phase 3 N1 (reuse past answers)
+    "past_answer_reused", "past_answer_question", "past_answer_similarity",
+    "past_answer_note",
 ]
 # --clients names -> metadata client classes in paperqa.clients
 CLIENT_CLASSES = {
@@ -334,6 +337,7 @@ async def run_one(
 
     log_text = (out_dir / "logs" / log_name).read_text(encoding="utf-8")
     low_trust_warnings = log_text.count("source(s) are low-trust")  # E2 warnings shown
+    past = past_answer_result(log_text)  # Phase 3 N1
 
     with (out_dir / "logs" / log_name).open("a", encoding="utf-8") as f:
         f.write(f"\n\n===== STATUS: {response.status} =====\n{session.formatted_answer}\n")
@@ -388,7 +392,35 @@ async def run_one(
         "cited_low_trust": len(low_trust),
         "cited_low_trust_names": "; ".join(low_trust),
         "low_trust_warnings": low_trust_warnings,
+        **past,
     }
+
+
+def past_answer_result(log_text: str) -> dict[str, Any]:
+    """Phase 3 N1: what the search_past_answers tool found, read from the run's log."""
+    reused = PAST_REUSED.search(log_text)
+    rejected = PAST_REJECTED.search(log_text)
+    found = reused or rejected
+    return {
+        "past_answer_reused": bool(reused) if "Searching past answers" in log_text else "",
+        "past_answer_question": found.group(2) if found else "",
+        "past_answer_similarity": found.group(3) if found else "",
+        "past_answer_note": (
+            rejected.group(4) if rejected and not reused
+            else "no past answer matched" if "No past answers match" in log_text
+            else ""
+        ),
+    }
+
+
+PAST_REUSED = re.compile(
+    r"Reused evidence from a past answer: .*? from the past question (['\"])(.*?)\1"
+    r" \(similarity ([0-9.]+)\)"
+)
+PAST_REJECTED = re.compile(
+    r"Closest past question: (['\"])(.*?)\1 \(similarity ([0-9.]+)\), not reused"
+    r" because (.*?)\. Search for papers"
+)
 
 
 # ---------- main ----------
@@ -415,6 +447,9 @@ def summarize(results_csv: Path, label: str) -> None:
     ]:
         print(f"  avg {col:<28} {avg(col):>8} {unit}")
     print(f"  cannot_answer: {sum(r['cannot_answer'] == 'True' for r in rows)} of {len(rows)} runs")
+    if any(r.get("past_answer_reused") for r in rows):  # Phase 3 N1 was on
+        reused = sum(r["past_answer_reused"] == "True" for r in rows)
+        print(f"  past answer reused: {reused} of {len(rows)} runs")
 
 
 async def main() -> None:
@@ -445,6 +480,12 @@ async def main() -> None:
         metavar="LABEL",
         help="reuse the index already built by an earlier run with this label"
         " (same feature), instead of building a new one",
+    )
+    parser.add_argument(
+        "--index",
+        metavar="NAME",
+        help="reuse this existing index by its full name (e.g. phase2_e1_after),"
+        " e.g. for a Phase 3 feature on Phase 2 papers",
     )
     parser.add_argument(
         "--show-answer",
@@ -483,11 +524,13 @@ async def main() -> None:
         paperqa.docs.DEFAULT_CLIENTS = tuple(getattr(paperqa.clients, CLIENT_CLASSES[n]) for n in names)
     settings.agent.index.paper_directory = str(args.papers.resolve())
     index_label = args.index_from or args.label
-    settings.agent.index.name = f"phase2_{args.feature}_{index_label}".replace("-", "_")
-    if args.index_from and not (
+    settings.agent.index.name = args.index or (
+        f"phase2_{args.feature}_{index_label}".replace("-", "_")
+    )
+    if (args.index_from or args.index) and not (
         Path(settings.agent.index.index_directory) / settings.agent.index.name
     ).exists():
-        sys.exit(f"No index from label '{args.index_from}': run that label first.")
+        sys.exit(f"No index '{settings.agent.index.name}': build it first.")
     if args.fresh_index:
         shutil.rmtree(Path(settings.agent.index.index_directory) / settings.agent.index.name, ignore_errors=True)
 

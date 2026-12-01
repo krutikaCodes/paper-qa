@@ -23,19 +23,25 @@ from paperqa.types import Context, DocDetails, PQASession, Text
 _DOCS: dict[str, DocDetails] = {}
 
 
-def _doc(paper: str, trust: float) -> DocDetails:
+def _doc(paper: str, trust: float, retracted: bool = False) -> DocDetails:
     """One document per paper, shared by its pieces of evidence (as in a real run)."""
     if paper not in _DOCS:
         doc = DocDetails(
-            docname=paper, dockey=paper, citation=f"{paper} citation", trust_score=trust
+            docname=paper,
+            dockey=paper,
+            citation=f"{paper} citation",
+            trust_score=trust,
+            is_retracted=retracted,
         )
         doc.docname = paper  # Otherwise generated from (missing) authors, year and title
         _DOCS[paper] = doc
     return _DOCS[paper]
 
 
-def _context(paper: str, trust: float, score: int, pages: str = "1-2") -> Context:
-    doc = _doc(paper, trust)
+def _context(
+    paper: str, trust: float, score: int, pages: str = "1-2", retracted: bool = False
+) -> Context:
+    doc = _doc(paper, trust, retracted)
     text = Text(text=f"{paper} text", name=f"{paper} pages {pages}", doc=doc)
     return Context(context=f"{paper} pages {pages} summary", text=text, score=score)
 
@@ -108,6 +114,26 @@ def test_more_papers_than_slots_keeps_the_best_papers() -> None:
 
 def test_no_evidence() -> None:
     assert select_answer_contexts([], 3, use_trust_score=True) == []
+
+
+def test_retracted_paper_left_out_with_trust_on() -> None:
+    evidence = [
+        _context("retracted-paper", 0.0, 10, retracted=True),
+        _context("react", 0.82, 6),
+    ]
+    chosen = select_answer_contexts(evidence, 3, use_trust_score=True)
+    assert _papers(chosen) == {"react"}
+
+
+def test_only_retracted_evidence_gives_no_evidence() -> None:
+    evidence = [_context("retracted-paper", 0.0, 10, retracted=True)]
+    assert select_answer_contexts(evidence, 3, use_trust_score=True) == []
+
+
+def test_retracted_paper_kept_with_trust_off() -> None:
+    """Original behavior: without E2 the agent does not know about retractions."""
+    evidence = [_context("retracted-paper", 0.0, 10, retracted=True)]
+    assert len(select_answer_contexts(evidence, 3, use_trust_score=False)) == 1
 
 
 @pytest.mark.asyncio

@@ -8,7 +8,7 @@ import re
 import sys
 from collections.abc import Callable
 from itertools import chain
-from typing import ClassVar, Self, cast
+from typing import Any, ClassVar, Self, cast
 
 from aviary.core import Message, ToolRequestMessage
 from lmi import Embeddable, EmbeddingModel, LiteLLMModel
@@ -203,6 +203,27 @@ def year_in_range(
     )
 
 
+def year_filter_note(year: str, kept: int, unknown: int, outside: int) -> str:
+    """Phase 2 enhancement 1: tell the agent what the year filter did.
+
+    Args:
+        year: The range as shown to the agent, e.g. '2023-' or '2020-2024'.
+        kept: Papers kept, including those with an unknown year.
+        unknown: Kept papers whose year is unknown.
+        outside: Papers skipped because they are outside the range.
+    """
+    note = (
+        f"Year filter {year}: kept {kept - unknown} paper(s) from these years and"
+        f" {unknown} with unknown year, skipped {outside} outside these years."
+    )
+    if kept == unknown:  # Nothing known to be from these years
+        note += (
+            " No papers from these years match this query; repeating it will not"
+            " help, so try different keywords or answer with the evidence you have."
+        )
+    return note
+
+
 class PaperSearch(NamedTool):
     TOOL_FN_NAME = "paper_search"
 
@@ -224,6 +245,52 @@ class PaperSearch(NamedTool):
     settings: Settings
     embedding_model: EmbeddingModel
     previous_searches: dict[tuple[str, str | None], int] = Field(default_factory=dict)
+
+    async def _search_within_years(
+        self,
+        index: Any,  # SearchIndex, or a stand-in with the same query() in tests
+        query: str,
+        offset: int,
+        min_year: int | None,
+        max_year: int | None,
+        year: str,
+    ) -> tuple[list[Docs], int, str]:
+        """Phase 2 enhancement 1: search, keeping only papers within the years.
+
+        Looks further down the ranking (up to YEAR_FILTER_MAX_PAGES pages) to fill one
+        page. Papers whose year is unknown (e.g. the metadata lookup failed) are kept:
+        a failed lookup must not hide a paper the original search would find.
+
+        Returns:
+            The kept results, how many ranked results were looked at (to continue the
+                search later), and the note for the agent.
+        """
+        search_count = self.settings.agent.search_count
+        results: list[Docs] = []
+        searched = outside = unknown = 0
+        for _ in range(self.YEAR_FILTER_MAX_PAGES):
+            page: list[Docs] = await index.query(
+                query,
+                top_n=search_count,
+                offset=offset + searched,
+                field_subset=[f for f in index.fields if f != "year"],
+            )
+            searched += search_count
+            for r in page:
+                paper_year = getattr(next(iter(r.docs.values())), "year", None)
+                in_range = year_in_range(paper_year, min_year, max_year)
+                if in_range is False:
+                    outside += 1
+                    continue
+                results.append(r)
+                unknown += in_range is None
+            if len(results) >= search_count or len(page) < search_count:
+                break  # Page is full, or there are no more matches
+        # NOTE: no truncation to search_count, otherwise in-range papers on the
+        # last page would be skipped forever, as continuation starts after it
+        note = year_filter_note(year, len(results), unknown, outside)
+        logger.info(note)
+        return results, searched, note
 
     async def paper_search(
         self,
@@ -282,59 +349,19 @@ class PaperSearch(NamedTool):
 
         logger.info(f"Starting paper search for {query!r}.")
         index = await get_directory_index(settings=self.settings, build=False)
-        search_count = self.settings.agent.search_count
-        use_year_filter = self.settings.agent.apply_year_filter and year is not None
-        results: list[Docs] = []
         year_filter_note = ""
-        if not use_year_filter:
+        if self.settings.agent.apply_year_filter and year is not None:
+            results, searched, year_filter_note = await self._search_within_years(
+                index, query, offset, cleaned_min_year, cleaned_max_year, year
+            )
+        else:
+            searched = self.settings.agent.search_count
             results = await index.query(
                 query,
-                top_n=search_count,
+                top_n=searched,
                 offset=offset,
                 field_subset=[f for f in index.fields if f != "year"],
             )
-            searched = search_count
-        else:
-            # Phase 2 enhancement 1: keep only papers within the requested years,
-            # looking further down the ranking (up to a few pages) to fill the page.
-            # Papers whose year is unknown (e.g. the metadata lookup failed) are kept:
-            # a failed lookup must not hide a paper the original search would find.
-            searched = outside = unknown = 0
-            for _ in range(self.YEAR_FILTER_MAX_PAGES):
-                page: list[Docs] = await index.query(
-                    query,
-                    top_n=search_count,
-                    offset=offset + searched,
-                    field_subset=[f for f in index.fields if f != "year"],
-                )
-                searched += search_count
-                for r in page:
-                    paper_year = getattr(next(iter(r.docs.values())), "year", None)
-                    in_range = year_in_range(
-                        paper_year, cleaned_min_year, cleaned_max_year
-                    )
-                    if in_range is False:
-                        outside += 1
-                        continue
-                    results.append(r)
-                    if in_range is None:
-                        unknown += 1
-                if len(results) >= search_count or len(page) < search_count:
-                    break  # Page is full, or there are no more matches
-            # NOTE: no truncation to search_count, otherwise in-range papers on the
-            # last page would be skipped forever, as continuation starts after it
-            year_filter_note = (
-                f"Year filter {year}: kept {len(results) - unknown} paper(s) from these"
-                f" years and {unknown} with unknown year, skipped {outside} outside"
-                " these years."
-            )
-            if len(results) == unknown:  # Nothing known to be from these years
-                year_filter_note += (
-                    " No papers from these years match this query; repeating it"
-                    " will not help, so try different keywords or answer with the"
-                    " evidence you have."
-                )
-            logger.info(year_filter_note)
         logger.info(
             f"{self.TOOL_FN_NAME} for query {query!r} and offset {offset} returned"
             f" {len(results)} papers."
@@ -392,6 +419,41 @@ class GatherEvidence(NamedTool):
     summary_llm_model: LiteLLMModel
     embedding_model: EmbeddingModel
     partitioning_fn: Callable[[Embeddable], int] | None = None
+
+    def _format_evidence(self, context: Context) -> str:
+        """One piece of evidence for the agent, with its trust score if E2 is on."""
+        if self.settings.answer.use_trust_score:
+            trust = get_trust_score(context.text.doc)
+            return f"- [Trust score: {trust:.2f}/1.00] {context.context}"
+        return f"- {context.context}"
+
+    def _evidence_notes(
+        self, sorted_contexts: list[Context], state: EnvironmentState
+    ) -> str:
+        """Phase 2 enhancements 2 and 3: trust check and source diversity lines.
+
+        Phase 3 fix: no line while there is no relevant evidence. With nothing to
+        judge, the lines ("no sources yet", "Institutions=0") only nudged the agent to
+        keep searching: on an out-of-corpus question it gathered evidence 17 times
+        instead of 4 (Phase 2 regression check, 52 s -> 162 s).
+
+        Returns:
+            The lines to add to the status, each starting with a newline, or ''.
+        """
+        notes = ""
+        relevant = [c for c in sorted_contexts if c.score > 0]
+        if self.settings.answer.use_trust_score and relevant:
+            trust_check = low_trust_summary(
+                relevant, self.settings.answer.answer_max_sources
+            )
+            logger.info(trust_check)
+            notes += "\n" + trust_check
+        relevant_contexts = state.get_relevant_contexts()
+        if self.settings.agent.show_source_diversity and relevant_contexts:
+            diversity = source_diversity_summary(relevant_contexts)
+            logger.info(diversity)
+            notes += "\n" + diversity
+        return notes
 
     async def gather_evidence(self, question: str, state: EnvironmentState) -> str:
         """
@@ -459,12 +521,7 @@ class GatherEvidence(NamedTool):
         )
 
         top_contexts = "\n\n".join(
-            (
-                f"- [Trust score: {get_trust_score(sc.text.doc):.2f}/1.00]"
-                f" {sc.context}"
-                if self.settings.answer.use_trust_score
-                else f"- {sc.context}"
-            )
+            self._format_evidence(sc)
             for sc in sorted_contexts[: self.settings.agent.agent_evidence_n]
         )
 
@@ -484,25 +541,7 @@ class GatherEvidence(NamedTool):
                 )
             )
 
-        # Phase 3 fix: no trust or diversity line while there is no relevant evidence.
-        # With nothing to judge, the lines ("no sources yet", "Institutions=0") only
-        # nudged the agent to keep searching: on an out-of-corpus question it gathered
-        # evidence 17 times instead of 4 (Phase 2 regression check, 52 s -> 162 s).
-        if self.settings.answer.use_trust_score:
-            relevant = [c for c in sorted_contexts if c.score > 0]
-            if relevant:
-                trust_check = low_trust_summary(
-                    relevant, self.settings.answer.answer_max_sources
-                )
-                logger.info(trust_check)
-                status += "\n" + trust_check
-
-        if self.settings.agent.show_source_diversity:
-            relevant_contexts = state.get_relevant_contexts()
-            if relevant_contexts:
-                diversity = source_diversity_summary(relevant_contexts)
-                logger.info(diversity)
-                status += "\n" + diversity
+        status += self._evidence_notes(sorted_contexts, state)
 
         return f"Added {l1 - l0} pieces of evidence.{best_evidence}\n\n" + status
 

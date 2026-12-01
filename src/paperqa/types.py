@@ -37,7 +37,7 @@ from pydantic import (
     model_validator,
 )
 
-from paperqa.trust import get_trust_score
+from paperqa.trust import citation_with_trust, trust_score_table
 from paperqa.utils import (
     compute_unique_doc_id,
     create_bibtex_key,
@@ -472,6 +472,38 @@ class PQASession(BaseModel):
                     if k in self.DOC_DETAILS_OTHERS_TO_KEEP
                 }
 
+    def _citations_by_name(
+        self, use_trust_score: bool
+    ) -> tuple[dict[str, "Doc | DocDetails"], dict[str, str]]:
+        """Map each cited text name to its paper and to its citation.
+
+        Phase 2 enhancement 2: with trust scoring, citations show the trust score.
+        """
+        name_to_doc_map: dict[str, Doc | DocDetails] = {}
+        for context in self.contexts:
+            name_to_doc_map.setdefault(context.text.name, context.text.doc)
+        cite = citation_with_trust if use_trust_score else _formatted_citation
+        return name_to_doc_map, {
+            name: cite(doc) for name, doc in name_to_doc_map.items()
+        }
+
+    @staticmethod
+    def _trust_table(
+        all_docs: Sequence[Doc | DocDetails] | None,
+        cited_docs: Sequence[Doc | DocDetails],
+    ) -> str:
+        """Phase 2 enhancement 2: the trust table shown under the answer.
+
+        Lists all indexed papers (trust comparison question) or else the cited papers,
+        one row per paper (cited_docs has one entry per cited page range).
+        """
+        if all_docs is not None:
+            table = trust_score_table(all_docs, "Papers ranked by trust score")
+        else:
+            unique = {doc.dockey: doc for doc in cited_docs}.values()
+            table = trust_score_table(unique, "Papers cited, ranked by trust score")
+        return f"\n\n{table}" if table else ""
+
     def populate_formatted_answers_and_bib_from_raw_answer(
         self,
         use_trust_score: bool = False,
@@ -481,26 +513,9 @@ class PQASession(BaseModel):
         formatted_without_references = self.raw_answer
 
         id_to_name_map = {c.id: c.text.name for c in self.contexts}
-        name_to_citation_map: dict[str, str] = {}
-        name_to_doc_map: dict[str, Doc | DocDetails] = {}
-        for context in self.contexts:
-            name = context.text.name
-            if name in name_to_citation_map:
-                continue
-            name_to_doc_map[name] = context.text.doc
-            citation = context.text.doc.formatted_citation
-            if use_trust_score:
-                citation += (
-                    f" Trust score: {get_trust_score(context.text.doc):.2f}/1.00."
-                )
-                if affiliations := getattr(
-                    context.text.doc, "top_university_affiliations", None
-                ):
-                    citation += (
-                        " THE 2027 top-100 affiliation: "
-                        f"{', '.join(affiliations)}."
-                    )
-            name_to_citation_map[name] = citation
+        name_to_doc_map, name_to_citation_map = self._citations_by_name(
+            use_trust_score
+        )
         name_bib = {}
 
         for parenthetical in get_parenthetical_substrings(formatted_without_references):
@@ -535,44 +550,9 @@ class PQASession(BaseModel):
             )
 
         if use_trust_score:
-            if all_docs is not None:
-                docs_with_scores = [
-                    (doc.docname, doc, get_trust_score(doc)) for doc in all_docs
-                ]
-                table_heading = "Papers ranked by trust score"
-            else:
-                # One row per paper: name_bib has one entry per cited page range
-                cited_docs = {
-                    name_to_doc_map[name].dockey: name_to_doc_map[name]
-                    for name in name_bib
-                }.values()
-                docs_with_scores = [
-                    (doc.docname, doc, get_trust_score(doc)) for doc in cited_docs
-                ]
-                table_heading = "Papers cited, ranked by trust score"
-
-            if docs_with_scores:
-                docs_with_scores.sort(
-                    key=lambda item: (
-                        -item[2],
-                        (
-                            getattr(item[1], "title", None)
-                            or item[1].formatted_citation
-                        ).casefold(),
-                        item[0],
-                    )
-                )
-                table_rows = [
-                    table_heading,
-                    "",
-                    "| Rank | Paper | Trust score |",
-                    "| ---: | --- | ---: |",
-                ]
-                for rank, (_, doc, score) in enumerate(docs_with_scores, start=1):
-                    paper = getattr(doc, "title", None) or doc.formatted_citation
-                    paper = " ".join(paper.split()).replace("|", r"\|")
-                    table_rows.append(f"| {rank} | {paper} | {score:.2f} |")
-                formatted_without_references += "\n\n" + "\n".join(table_rows)
+            formatted_without_references += self._trust_table(
+                all_docs, [name_to_doc_map[name] for name in name_bib]
+            )
 
         formatted_with_references = (
             f"Question: {self.question}\n\n{formatted_without_references}"
@@ -584,6 +564,10 @@ class PQASession(BaseModel):
         self.answer = formatted_without_references
         self.formatted_answer = formatted_with_references
         self.references = bib
+
+
+def _formatted_citation(doc: "Doc | DocDetails") -> str:
+    return doc.formatted_citation
 
 
 class ChunkMetadata(BaseModel):

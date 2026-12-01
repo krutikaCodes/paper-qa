@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, MutableMapping, Sequence
+from collections.abc import Iterable, Mapping, MutableMapping, Sequence
 from datetime import datetime
 from typing import Any
 
@@ -237,6 +237,45 @@ def context_rank_score(context: Any, use_trust_score: bool = False) -> float:
     return relevance_score * get_trust_score(context.text.doc)
 
 
+def citation_with_trust(doc: Any) -> str:
+    """Phase 2 enhancement 2: a paper's citation plus its trust score.
+
+    Adds the THE 2027 top-100 affiliation when the paper has one, since it is part of
+    the score.
+    """
+    citation = f"{doc.formatted_citation} Trust score: {get_trust_score(doc):.2f}/1.00."
+    if affiliations := getattr(doc, "top_university_affiliations", None):
+        citation += f" THE 2027 top-100 affiliation: {', '.join(affiliations)}."
+    return citation
+
+
+def trust_score_table(docs: Iterable[Any], heading: str) -> str:
+    """Phase 2 enhancement 2: a Markdown table of papers ranked by trust score.
+
+    Args:
+        docs: The papers, one entry per paper.
+        heading: Line shown above the table.
+
+    Returns:
+        The heading and table, or '' when there are no papers.
+    """
+
+    def title(doc: Any) -> str:
+        return getattr(doc, "title", None) or doc.formatted_citation
+
+    scored = sorted(
+        ((doc, get_trust_score(doc)) for doc in docs),
+        key=lambda item: (-item[1], title(item[0]).casefold(), item[0].docname),
+    )
+    if not scored:
+        return ""
+    rows = [heading, "", "| Rank | Paper | Trust score |", "| ---: | --- | ---: |"]
+    for rank, (doc, score) in enumerate(scored, start=1):
+        paper = " ".join(title(doc).split()).replace("|", r"\|")
+        rows.append(f"| {rank} | {paper} | {score:.2f} |")
+    return "\n".join(rows)
+
+
 def select_answer_contexts(
     contexts: Sequence[Any], max_sources: int, use_trust_score: bool = False
 ) -> list[Any]:
@@ -252,10 +291,15 @@ def select_answer_contexts(
     two slots and push a needed paper out; a 3-paper comparison then failed, and the
     agent reset and retried until the 500 s timeout.
 
+    Also with trust scoring, evidence from retracted papers is left out (Phase 3): in
+    Phase 2 a retracted paper was only ranked last, so the answer could still cite it
+    when it was the only relevant source.
+
     Args:
         contexts: Candidate evidence (relevance cutoff already applied).
         max_sources: How many pieces of evidence the answer step receives.
-        use_trust_score: Rank by relevance x trust and give each paper a slot first.
+        use_trust_score: Rank by relevance x trust, leave out retracted papers, and
+            give each paper a slot first.
 
     Returns:
         At most max_sources contexts, ordered by rank.
@@ -264,9 +308,12 @@ def select_answer_contexts(
     def rank(c: Any) -> tuple[float, str]:
         return -context_rank_score(c, use_trust_score), c.text.name
 
-    ranked = sorted(contexts, key=rank)
     if not use_trust_score:
-        return ranked[:max_sources]
+        return sorted(contexts, key=rank)[:max_sources]
+    ranked = sorted(
+        (c for c in contexts if not getattr(c.text.doc, "is_retracted", None)),
+        key=rank,
+    )
     best_per_paper: list[Any] = []
     others: list[Any] = []
     seen: set[str] = set()
@@ -282,9 +329,11 @@ trust_score = score_trust
 
 __all__ = [
     "calculate_trust",
+    "citation_with_trust",
     "context_rank_score",
     "get_trust_score",
     "select_answer_contexts",
     "score_trust",
     "trust_score",
+    "trust_score_table",
 ]

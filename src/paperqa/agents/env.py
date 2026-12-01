@@ -81,6 +81,11 @@ def settings_to_tools(  # noqa: PLR0912
                 tool.info.get_properties()[pname]["description"] = cast(
                     "str", tool.info.get_properties()[pname]["description"]
                 ).format(current_year=get_year())
+                if settings.agent.apply_year_filter:
+                    # Phase 3 fix: only change the description when enabled
+                    tool.info.get_properties()[pname][
+                        "description"
+                    ] += PaperSearch.YEAR_ARG_GUIDANCE
         elif issubclass(tool_type, GatherEvidence):
             gather_evidence_tool = GatherEvidence(
                 settings=settings,
@@ -128,7 +133,7 @@ def settings_to_tools(  # noqa: PLR0912
             tool = make_tool(generate_answer_tool.gen_answer)
 
         elif issubclass(tool_type, Reset):
-            tool = make_tool(Reset().reset)
+            tool = make_tool(Reset(max_resets=settings.agent.max_resets).reset)
         elif issubclass(tool_type, Complete):
             tool = make_tool(Complete().complete)
         elif issubclass(tool_type, ClinicalTrialsSearch):

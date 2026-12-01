@@ -20,7 +20,7 @@ What it does:
    time (s), cost (USD), papers read, searches, cited papers and their years, etc.
 4. Saves a full log and the formatted answer for every run under logs/.
 
-Output goes to results/phase2/<feature>/. Needs ANTHROPIC_API_KEY for the questions.
+Output goes to results/phase2/<feature>/ (or results/<--phase>/<feature>/). Needs ANTHROPIC_API_KEY for the questions.
 API keys are never written to any output file.
 """
 
@@ -430,6 +430,12 @@ async def main() -> None:
     )
     parser.add_argument("--papers", required=True, type=Path)
     parser.add_argument("--profile", default="claude_cheap")
+    parser.add_argument(
+        "--phase",
+        default="phase2",
+        help="results folder: results/<phase>/<feature>/ (indexes keep the phase2_ prefix,"
+        " so Phase 3 runs can reuse a Phase 2 index with --index-from)",
+    )
     parser.add_argument("--runs", type=int, default=2)
     parser.add_argument("--only", type=int, nargs="*", help="only these question numbers (1-based)")
     parser.add_argument("--set", dest="overrides", action="append", default=[], help="setting override key=value")
@@ -461,7 +467,7 @@ async def main() -> None:
         if args.question
         else parse_questions(args.questions)
     )
-    out_dir = REPO / "results" / "phase2" / args.feature
+    out_dir = REPO / "results" / args.phase / args.feature
     (out_dir / "logs").mkdir(parents=True, exist_ok=True)
     (out_dir / "screenshots").mkdir(exist_ok=True)
 

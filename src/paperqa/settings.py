@@ -46,7 +46,7 @@ from pydantic_core.core_schema import SerializationInfo
 from pydantic_settings import BaseSettings, CliSettingsSource, SettingsConfigDict
 
 import paperqa.configs
-from paperqa.trust import context_rank_score, get_trust_score
+from paperqa.trust import get_trust_score, select_answer_contexts
 from paperqa._ldp_shims import (
     HAS_LDP_INSTALLED,
     Agent,
@@ -702,6 +702,16 @@ class AgentSettings(BaseModel):
             " the gathered evidence comes from, so the agent can widen its search."
         ),
     )
+    max_resets: int | None = Field(
+        default=None,
+        ge=0,
+        description=(
+            "Phase 3 stability fix: how many times the reset tool may clear the"
+            " evidence for one question. Further resets keep the evidence and tell the"
+            " agent to answer with it. None (default) means no limit, the original"
+            " behavior."
+        ),
+    )
     search_count: int = 8
     agent_evidence_n: int = Field(
         default=1,
@@ -1261,20 +1271,19 @@ class Settings(BaseSettings):
         answer_config = self.answer
         prompt_config = self.prompts
 
-        # Sort by effective relevance, then name.
-        filtered_contexts = sorted(
-            contexts,
-            key=lambda x: (
-                -context_rank_score(x, answer_config.use_trust_score),
-                x.text.name,
-            ),
-        )[: answer_config.answer_max_sources]
-        # remove any contexts with a score below the cutoff
-        filtered_contexts = [
-            c
-            for c in filtered_contexts
-            if c.score >= answer_config.evidence_relevance_score_cutoff
-        ]
+        # Remove contexts below the relevance cutoff, then keep the top
+        # answer_max_sources by effective relevance (with trust scoring, each paper
+        # first gets one slot). Without trust scoring this equals the original
+        # sort-slice-filter, since the lowest scores are cut either way.
+        filtered_contexts = select_answer_contexts(
+            [
+                c
+                for c in contexts
+                if c.score >= answer_config.evidence_relevance_score_cutoff
+            ],
+            answer_config.answer_max_sources,
+            answer_config.use_trust_score,
+        )
 
         context_inner_prompt = prompt_config.context_inner
 

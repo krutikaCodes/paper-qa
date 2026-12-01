@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, MutableMapping
+from collections.abc import Mapping, MutableMapping, Sequence
 from datetime import datetime
 from typing import Any
 
@@ -237,6 +237,46 @@ def context_rank_score(context: Any, use_trust_score: bool = False) -> float:
     return relevance_score * get_trust_score(context.text.doc)
 
 
+def select_answer_contexts(
+    contexts: Sequence[Any], max_sources: int, use_trust_score: bool = False
+) -> list[Any]:
+    """Pick the evidence the answer step receives, best first.
+
+    Without trust scoring this is the original behavior: the top max_sources by
+    relevance (ties broken by name). With trust scoring, every paper first gets one
+    slot (its best piece), and only then may a paper get a second slot.
+
+    Why (Phase 3, answer to the Phase 2 feedback): the trust score is one number per
+    paper, so relevance x trust puts all pieces of the most trusted paper ahead of
+    equally relevant pieces of other papers. With max_sources = 3, one paper could fill
+    two slots and push a needed paper out; a 3-paper comparison then failed, and the
+    agent reset and retried until the 500 s timeout.
+
+    Args:
+        contexts: Candidate evidence (relevance cutoff already applied).
+        max_sources: How many pieces of evidence the answer step receives.
+        use_trust_score: Rank by relevance x trust and give each paper a slot first.
+
+    Returns:
+        At most max_sources contexts, ordered by rank.
+    """
+
+    def rank(c: Any) -> tuple[float, str]:
+        return -context_rank_score(c, use_trust_score), c.text.name
+
+    ranked = sorted(contexts, key=rank)
+    if not use_trust_score:
+        return ranked[:max_sources]
+    best_per_paper: list[Any] = []
+    others: list[Any] = []
+    seen: set[str] = set()
+    for c in ranked:
+        paper = c.text.doc.dockey
+        (others if paper in seen else best_per_paper).append(c)
+        seen.add(paper)
+    return sorted((best_per_paper + others)[:max_sources], key=rank)
+
+
 calculate_trust = score_trust
 trust_score = score_trust
 
@@ -244,6 +284,7 @@ __all__ = [
     "calculate_trust",
     "context_rank_score",
     "get_trust_score",
+    "select_answer_contexts",
     "score_trust",
     "trust_score",
 ]

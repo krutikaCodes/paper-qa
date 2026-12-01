@@ -212,6 +212,14 @@ class PaperSearch(NamedTool):
     # Phase 2 enhancement 1: how many pages of search_count results the year filter
     # may look through to fill one page of in-range papers
     YEAR_FILTER_MAX_PAGES: ClassVar[int] = 5
+    # Phase 3 fix: added to the min_year/max_year descriptions if apply_year_filter.
+    # The agent added year ranges to questions that named no years; each new range was
+    # a new search that led to another round of evidence gathering on the same papers.
+    YEAR_ARG_GUIDANCE: ClassVar[str] = (
+        " Set this only when the question asks about a time period (e.g. 'since"
+        " 2023', 'recent'); otherwise leave it None, since papers outside the range"
+        " are skipped."
+    )
 
     settings: Settings
     embedding_model: EmbeddingModel
@@ -476,18 +484,25 @@ class GatherEvidence(NamedTool):
                 )
             )
 
+        # Phase 3 fix: no trust or diversity line while there is no relevant evidence.
+        # With nothing to judge, the lines ("no sources yet", "Institutions=0") only
+        # nudged the agent to keep searching: on an out-of-corpus question it gathered
+        # evidence 17 times instead of 4 (Phase 2 regression check, 52 s -> 162 s).
         if self.settings.answer.use_trust_score:
             relevant = [c for c in sorted_contexts if c.score > 0]
-            trust_check = low_trust_summary(
-                relevant, self.settings.answer.answer_max_sources
-            )
-            logger.info(trust_check)
-            status += "\n" + trust_check
+            if relevant:
+                trust_check = low_trust_summary(
+                    relevant, self.settings.answer.answer_max_sources
+                )
+                logger.info(trust_check)
+                status += "\n" + trust_check
 
         if self.settings.agent.show_source_diversity:
-            diversity = source_diversity_summary(state.get_relevant_contexts())
-            logger.info(diversity)
-            status += "\n" + diversity
+            relevant_contexts = state.get_relevant_contexts()
+            if relevant_contexts:
+                diversity = source_diversity_summary(relevant_contexts)
+                logger.info(diversity)
+                status += "\n" + diversity
 
         return f"Added {l1 - l0} pieces of evidence.{best_evidence}\n\n" + status
 
@@ -570,7 +585,12 @@ class GenerateAnswer(NamedTool):
 class Reset(NamedTool):
     TOOL_FN_NAME = "reset"
 
-    async def reset(self, state: EnvironmentState) -> None:
+    # Phase 3 stability fix: limit on resets per question (None = no limit). Tools are
+    # made fresh for each question (env.reset -> make_tools), so the count is per question.
+    max_resets: int | None = None
+    resets_done: int = 0
+
+    async def reset(self, state: EnvironmentState) -> str | None:
         """
         Reset by clearing all current evidence from the system.
 
@@ -578,9 +598,20 @@ class Reset(NamedTool):
         It does not make sense to call this tool in parallel with other tools, as its resetting all state.
         Only invoke this tool when the current evidence is above zero, or this tool will be useless.
         """  # noqa: E501,W505
+        if self.max_resets is not None and self.resets_done >= self.max_resets:
+            # Found in the Phase 2 regression check: the agent reset 10 times and timed out
+            message = (
+                f"Reset limit reached ({self.max_resets}): the evidence was kept."
+                " Resetting again will not find different evidence. Generate the best"
+                " answer you can with the current evidence, then complete."
+            )
+            logger.info(message)
+            return message
+        self.resets_done += 1
         logger.info(f"Resetting '{state.session.question}'.")
         state.session.contexts = []
         state.session.context = ""
+        return None
 
 
 class Complete(NamedTool):

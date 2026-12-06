@@ -46,7 +46,7 @@ from pydantic_core.core_schema import SerializationInfo
 from pydantic_settings import BaseSettings, CliSettingsSource, SettingsConfigDict
 
 import paperqa.configs
-from paperqa.trust import get_trust_score, select_answer_contexts
+from paperqa.trust import format_trust_score, select_answer_contexts
 from paperqa._ldp_shims import (
     HAS_LDP_INSTALLED,
     Agent,
@@ -720,6 +720,22 @@ class AgentSettings(BaseModel):
             " evidence instead of searching papers again."
         ),
     )
+    enable_arxiv_search: bool = Field(
+        default=False,
+        description=(
+            "Give the agent a tool that searches arXiv for related articles,"
+            " downloads the PDFs whose abstracts are relevant to the question,"
+            " and adds them to the session."
+        ),
+    )
+    arxiv_paper_directory: str | os.PathLike | None = Field(
+        default=None,
+        description=(
+            "Folder for PDFs downloaded by the arXiv tool. None means an"
+            " 'arxiv_papers' folder next to the paper directory, so downloads"
+            " stay out of the paper index."
+        ),
+    )
     past_answer_min_similarity: float = Field(
         default=0.6,
         ge=0,
@@ -1319,8 +1335,8 @@ class Settings(BaseSettings):
                 **(context.model_extra or {}),
             )
             if answer_config.use_trust_score:
-                trust = get_trust_score(context.text.doc)
-                return f"Source trust score: {trust:.2f}/1.00\n{formatted}"
+                trust = format_trust_score(context.text.doc)
+                return f"Source trust score: {trust}\n{formatted}"
             return formatted
 
         context_str_body = ""

@@ -4,21 +4,33 @@ import asyncio
 import inspect
 import logging
 import os
+import pathlib
 import re
 import sys
+import xml.etree.ElementTree as ET
 from collections.abc import Callable
+from datetime import datetime
 from itertools import chain
 from typing import Any, ClassVar, Self, cast
 
+import httpx
 from aviary.core import Message, ToolRequestMessage
 from lmi import Embeddable, EmbeddingModel, LiteLLMModel
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
+from paperqa.core import llm_parse_json
 from paperqa.docs import Docs
 from paperqa.settings import Settings
 from paperqa.sources.clinical_trials import add_clinical_trials_to_docs
-from paperqa.trust import LOW_TRUST_THRESHOLD, context_rank_score, get_trust_score
-from paperqa.types import Context, DocDetails, PQASession
+from paperqa.trust import (
+    LOW_TRUST_THRESHOLD,
+    context_rank_score,
+    format_trust_score,
+    get_trust_score,
+    has_trust_metadata,
+)
+from paperqa.types import Context, DocDetails, PQASession, Text
+from paperqa.utils import encode_id
 
 from . import answer_reuse
 from .search import SearchDocumentStorage, SearchIndex, get_directory_index
@@ -93,14 +105,27 @@ def low_trust_summary(ranked_contexts: list[Context], max_sources: int) -> str:
     top_docs = top_docs[:max_sources]
     if not top_docs:
         return "Trust check: no sources yet."
+    # Phase 3: a paper without metadata has unknown trust, not low trust
+    known = [doc for doc in top_docs if has_trust_metadata(doc)]
+    unknown_note = (
+        f" Trust of {len(top_docs) - len(known)} source(s) is unknown (no venue,"
+        " citation, year or retraction data); this is not a sign of a weak source."
+        if len(known) < len(top_docs)
+        else ""
+    )
+    if not known:
+        return f"Trust check:{unknown_note}"
     low = [
         (doc, score)
-        for doc in top_docs
+        for doc in known
         if (score := get_trust_score(doc)) < LOW_TRUST_THRESHOLD
     ]
     if not low:
         return (
-            f"Trust check: all top {len(top_docs)} source(s) are trusted"
+            f"Trust check: all top {len(known)} source(s) with known trust are"
+            f" trusted (trust score {LOW_TRUST_THRESHOLD:.2f} or higher).{unknown_note}"
+            if unknown_note
+            else f"Trust check: all top {len(top_docs)} source(s) are trusted"
             f" (trust score {LOW_TRUST_THRESHOLD:.2f} or higher)."
         )
     listed = ", ".join(
@@ -113,7 +138,7 @@ def low_trust_summary(ranked_contexts: list[Context], max_sources: int) -> str:
         f"Trust check: {len(low)} of your top {len(top_docs)} source(s) are"
         f" low-trust (trust score below {LOW_TRUST_THRESHOLD:.2f}): {listed}."
         " Prefer higher-trust evidence, or search for better-supported papers"
-        " before answering."
+        f" before answering.{unknown_note}"
     )
 
 
@@ -246,6 +271,17 @@ class PaperSearch(NamedTool):
     settings: Settings
     embedding_model: EmbeddingModel
     previous_searches: dict[tuple[str, str | None], int] = Field(default_factory=dict)
+
+    async def _status_after_search(
+        self, query: str, found_papers: bool, state: EnvironmentState
+    ) -> str:
+        """Status for the agent; searches arXiv instead when no paper was found."""
+        if found_papers or not self.settings.agent.enable_arxiv_search:
+            return state.status
+        return await SearchArxiv(
+            search_count=self.settings.agent.search_count,
+            settings=self.settings,
+        ).search_arxiv(query, state)
 
     async def _search_within_years(
         self,
@@ -381,7 +417,7 @@ class PaperSearch(NamedTool):
                 embedding_model=self.embedding_model,
             )
 
-        status = state.status
+        status = await self._status_after_search(query, bool(results), state)
         logger.info(status)
         # mark how far we've searched so that continuation will start at the right place
         self.previous_searches[search_key] += searched
@@ -401,6 +437,7 @@ class EmptyDocsError(RuntimeError):
 
 class GatherEvidence(NamedTool):
     TOOL_FN_NAME = "gather_evidence"
+    arxiv_fallback_attempted: bool = False
     # Phase 2 enhancement 2: added to the tool description if use_trust_score
     TRUST_DESCRIPTION: ClassVar[str] = (
         "\n\nThe result also includes a trust check of the top sources (trust score"
@@ -424,8 +461,8 @@ class GatherEvidence(NamedTool):
     def _format_evidence(self, context: Context) -> str:
         """One piece of evidence for the agent, with its trust score if E2 is on."""
         if self.settings.answer.use_trust_score:
-            trust = get_trust_score(context.text.doc)
-            return f"- [Trust score: {trust:.2f}/1.00] {context.context}"
+            trust = format_trust_score(context.text.doc)
+            return f"- [Trust score: {trust}] {context.context}"
         return f"- {context.context}"
 
     def _evidence_notes(
@@ -456,6 +493,53 @@ class GatherEvidence(NamedTool):
             notes += "\n" + diversity
         return notes
 
+    async def _collect_evidence(self, question: str, state: EnvironmentState) -> None:
+        """Run aget_evidence for a specific question, keeping the session's question."""
+        original_question = state.session.question
+        try:
+            # Swap out the question with the more specific question
+            # TODO: remove this swap, as it prevents us from supporting parallel calls
+            state.session.question = question
+
+            # TODO: refactor answer out of this...
+            state.session = await state.docs.aget_evidence(
+                query=state.session,
+                settings=self.settings,
+                embedding_model=self.embedding_model,
+                summary_llm_model=self.summary_llm_model,
+                partitioning_fn=self.partitioning_fn,
+                callbacks=self.settings.agent.callbacks.get(
+                    f"{self.TOOL_FN_NAME}_aget_evidence"
+                ),
+            )
+        finally:
+            state.session.question = original_question
+
+    async def _arxiv_fallback(self, question: str, state: EnvironmentState) -> str:
+        """Search arXiv once when a question found no relevant evidence.
+
+        Gathers evidence again only if arXiv added papers. Returns the arXiv
+        status message, or an empty string if arXiv was not searched.
+        """
+        if (
+            not self.settings.agent.enable_arxiv_search
+            or self.arxiv_fallback_attempted
+            or any(
+                c.score > 0 and (c.question is None or c.question == question)
+                for c in state.session.contexts
+            )
+        ):
+            return ""
+        self.arxiv_fallback_attempted = True
+        doc_count = len(state.docs.docs)
+        message = await SearchArxiv(
+            search_count=self.settings.agent.search_count,
+            settings=self.settings,
+        ).search_arxiv(question, state)
+        if len(state.docs.docs) > doc_count:
+            await self._collect_evidence(question, state)
+        return message
+
     async def gather_evidence(self, question: str, state: EnvironmentState) -> str:
         """
         Gather evidence from previous papers given a specific question to increase evidence and relevant paper counts.
@@ -485,31 +569,11 @@ class GatherEvidence(NamedTool):
             )
 
         logger.info(f"{self.TOOL_FN_NAME} starting for question {question!r}.")
-        original_question = state.session.question
-        l1 = l0 = len(state.session.contexts)
+        l0 = len(state.session.contexts)
+        await self._collect_evidence(question, state)
+        logger.info(state.status)
+        arxiv_fallback_message = await self._arxiv_fallback(question, state)
 
-        try:
-            # Swap out the question with the more specific question
-            # TODO: remove this swap, as it prevents us from supporting parallel calls
-            state.session.question = question
-
-            # TODO: refactor answer out of this...
-            state.session = await state.docs.aget_evidence(
-                query=state.session,
-                settings=self.settings,
-                embedding_model=self.embedding_model,
-                summary_llm_model=self.summary_llm_model,
-                partitioning_fn=self.partitioning_fn,
-                callbacks=self.settings.agent.callbacks.get(
-                    f"{self.TOOL_FN_NAME}_aget_evidence"
-                ),
-            )
-            l1 = len(state.session.contexts)
-        finally:
-            state.session.question = original_question
-
-        status = state.status
-        logger.info(status)
         # only show top n contexts for this particular question to the agent
         sorted_contexts = sorted(
             (
@@ -531,6 +595,8 @@ class GatherEvidence(NamedTool):
             if top_contexts
             else ""
         )
+        l1 = len(state.session.contexts)
+        status = state.status
 
         if f"{self.TOOL_FN_NAME}_completed" in self.settings.agent.callbacks:
             await asyncio.gather(
@@ -544,7 +610,12 @@ class GatherEvidence(NamedTool):
 
         status += self._evidence_notes(sorted_contexts, state)
 
-        return f"Added {l1 - l0} pieces of evidence.{best_evidence}\n\n" + status
+        fallback = (
+            f"\n\nArXiv fallback: {arxiv_fallback_message}"
+            if arxiv_fallback_message
+            else ""
+        )
+        return f"Added {l1 - l0} pieces of evidence.{best_evidence}\n\n{status}{fallback}"
 
 
 class GenerateAnswer(NamedTool):
@@ -938,6 +1009,299 @@ class ClinicalTrialsSearch(NamedTool):
                 f" results. {state.status}"
             )
         return f"Error in clinical trial query syntax: {error_message}"
+
+
+ARXIV_API_URL = "https://export.arxiv.org/api/query"
+ARXIV_BASE = "https://arxiv.org"
+ATOM_NS = "{http://www.w3.org/2005/Atom}"
+OPENSEARCH_NS = "{http://a9.com/-/spec/opensearch/1.1/}"
+
+
+def _arxiv_text(element: ET.Element | None, name: str) -> str:
+    if element is None:
+        return ""
+    child = element.find(f"{ATOM_NS}{name}")
+    return (child.text or "").strip() if child is not None else ""
+
+
+def parse_arxiv_feed(feed: bytes) -> tuple[int, list[dict[str, Any]]]:
+    """Parse an arXiv Atom feed into article metadata."""
+    root = ET.fromstring(feed)
+    total_element = root.find(f"{OPENSEARCH_NS}totalResults")
+    try:
+        total = int(total_element.text or "0") if total_element is not None else 0
+    except (TypeError, ValueError):
+        total = 0
+
+    articles: list[dict[str, Any]] = []
+    for entry in root.findall(f"{ATOM_NS}entry"):
+        arxiv_id = _arxiv_text(entry, "id").rsplit("/abs/", maxsplit=1)[-1]
+        if not arxiv_id:
+            continue
+        title = " ".join(_arxiv_text(entry, "title").split())
+        summary = " ".join(_arxiv_text(entry, "summary").split())
+        published = _arxiv_text(entry, "published")
+        year: int | None = None
+        if published:
+            try:
+                year = datetime.fromisoformat(published.replace("Z", "+00:00")).year
+            except ValueError:
+                year = None
+
+        authors = [
+            " ".join((author.findtext(f"{ATOM_NS}name") or "").split())
+            for author in entry.findall(f"{ATOM_NS}author")
+            if (author.findtext(f"{ATOM_NS}name") or "").strip()
+        ]
+        abstract_url = f"{ARXIV_BASE}/abs/{arxiv_id}"
+        for link in entry.findall(f"{ATOM_NS}link"):
+            if link.attrib.get("rel") == "alternate":
+                abstract_url = link.attrib.get("href", abstract_url)
+                break
+
+        articles.append(
+            {
+                "arxiv_id": arxiv_id,
+                "title": title,
+                "summary": summary,
+                "published": published,
+                "year": year,
+                "authors": authors,
+                "url": abstract_url,
+            }
+        )
+    return total, articles
+
+
+async def search_arxiv(
+    query: str,
+    limit: int = 8,
+    offset: int = 0,
+    client: httpx.AsyncClient | None = None,
+) -> tuple[int, list[dict[str, Any]]]:
+    """Search arXiv and return the total and parsed article metadata."""
+    params = {
+        "search_query": f"all:{query}",
+        "start": str(max(offset, 0)),
+        "max_results": str(max(limit, 0)),
+        "sortBy": "relevance",
+        "sortOrder": "descending",
+    }
+    owns_client = client is None
+    http_client = client or httpx.AsyncClient(
+        timeout=httpx.Timeout(20.0),
+        headers={"User-Agent": "paper-qa/2.x"},
+    )
+    try:
+        response = await http_client.get(
+            ARXIV_API_URL,
+            params=params,
+            follow_redirects=True,
+        )
+        response.raise_for_status()
+        return parse_arxiv_feed(response.content)
+    finally:
+        if owns_client:
+            await http_client.aclose()
+
+
+ARXIV_RELEVANCE_PROMPT = (
+    "Question: {question}\n\n"
+    "These are arXiv search results. For each one, rate from 0 to 10 how likely"
+    " the full paper is to contain evidence that helps answer the question."
+    " A paper that only shares words with the question but is about a different"
+    " topic scores 0.\n\n{abstracts}\n\n"
+    "Reply with only a JSON object mapping each result number to its score,"
+    ' for example {{"1": 7, "2": 0}}.'
+)
+ARXIV_ABSTRACT_CHARS = 1500
+
+
+def _arxiv_id_in_docs(arxiv_id: str, docs: Docs) -> bool:
+    return any(
+        arxiv_id in str(doc.dockey)
+        or arxiv_id in str(doc.docname)
+        or arxiv_id in str(doc.citation)
+        or arxiv_id in str(getattr(doc, "other", {}))
+        for doc in docs.docs.values()
+    )
+
+
+class SearchArxiv(NamedTool):
+    """Search arXiv and add related articles to the session."""
+
+    TOOL_FN_NAME = "search_arxiv"
+    CONCURRENCY_SAFE = True
+    MAX_PDFS_PER_CALL: ClassVar[int] = 3
+    # Lowest abstract relevance score (0-10) for a PDF to be downloaded
+    MIN_ABSTRACT_RELEVANCE: ClassVar[int] = 5
+    _searched_questions: ClassVar[set[tuple[str, str]]] = set()
+
+    model_config = ConfigDict(extra="forbid")
+
+    search_count: int = 8
+    previous_searches: dict[str, int] = Field(default_factory=dict)
+    settings: Settings = Field(default_factory=Settings)
+
+    def download_directory(self) -> pathlib.Path:
+        """Folder for downloaded PDFs, kept out of the paper index by default."""
+        configured = self.settings.agent.arxiv_paper_directory
+        if configured is not None:
+            return pathlib.Path(configured)
+        paper_directory = pathlib.Path(self.settings.agent.index.paper_directory)
+        return paper_directory.resolve().parent / "arxiv_papers"
+
+    async def _score_abstracts(
+        self, articles: list[dict[str, Any]], state: EnvironmentState
+    ) -> list[int] | None:
+        """Score each abstract's relevance to the question in one LLM call."""
+        abstracts = "\n\n".join(
+            f"{i}. {a['title']}\n{str(a['summary'])[:ARXIV_ABSTRACT_CHARS]}"
+            for i, a in enumerate(articles, start=1)
+        )
+        prompt = ARXIV_RELEVANCE_PROMPT.format(
+            question=state.session.question, abstracts=abstracts
+        )
+        try:
+            result = await self.settings.get_summary_llm().call_single(
+                messages=[Message(content=prompt)]
+            )
+            state.session.add_tokens(result)
+            scores = llm_parse_json(cast("str", result.text))
+            return [
+                int(cast("Any", scores.get(str(i), 0)))
+                for i in range(1, len(articles) + 1)
+            ]
+        except Exception as exc:  # A failed check must not stop the search
+            logger.warning(f"Could not score arXiv abstracts: {exc!r}")
+            return None
+
+    def _select_relevant(
+        self, articles: list[dict[str, Any]], scores: list[int] | None
+    ) -> list[dict[str, Any]]:
+        """Keep the best-scoring articles above the relevance cutoff."""
+        if scores is None:
+            logger.info("arXiv: relevance unknown, keeping the first results.")
+            return articles[: self.MAX_PDFS_PER_CALL]
+        for score, article in zip(scores, articles, strict=True):
+            decision = "keep" if score >= self.MIN_ABSTRACT_RELEVANCE else "skip"
+            logger.info(
+                f"arXiv: {decision} {article['arxiv_id']} (relevance {score}/10):"
+                f" {article['title']!r}"
+            )
+        ranked = sorted(
+            zip(scores, articles, strict=True), key=lambda p: p[0], reverse=True
+        )
+        return [
+            article
+            for score, article in ranked
+            if score >= self.MIN_ABSTRACT_RELEVANCE
+        ][: self.MAX_PDFS_PER_CALL]
+
+    async def _fetch_pdf(self, arxiv_id: str, pdf_path: pathlib.Path) -> None:
+        pdf_url = f"https://export.arxiv.org/pdf/{arxiv_id}.pdf"
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(30.0),
+            follow_redirects=True,
+            headers={"User-Agent": "paper-qa/2.x"},
+        ) as client:
+            response = await client.get(pdf_url)
+            response.raise_for_status()
+            if not response.content.startswith(b"%PDF"):
+                raise ValueError("Downloaded response was not a PDF")
+            pdf_path.write_bytes(response.content)
+        logger.info(f"arXiv: saved {arxiv_id} to {pdf_path}.")
+
+    async def _add_article(
+        self,
+        article: dict[str, Any],
+        directory: pathlib.Path,
+        state: EnvironmentState,
+    ) -> str:
+        """Add one article; returns 'downloaded', 'reused', 'skipped' or 'failed'."""
+        arxiv_id = str(article["arxiv_id"])
+        if _arxiv_id_in_docs(arxiv_id, state.docs):
+            return "skipped"
+
+        safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", arxiv_id).strip("._")
+        pdf_path = directory / f"{safe_id}.pdf"
+        outcome = "reused" if pdf_path.exists() else "downloaded"
+        try:
+            if outcome == "downloaded":
+                await self._fetch_pdf(arxiv_id, pdf_path)
+            else:
+                logger.info(f"arXiv: using {pdf_path}, saved by an earlier search.")
+        except (httpx.HTTPError, OSError, ValueError) as exc:
+            logger.warning(f"Failed to download arXiv PDF {arxiv_id}: {exc}")
+            return "failed"
+
+        title = str(article["title"] or f"arXiv:{arxiv_id}")
+        authors = list(article["authors"] or [])
+        try:
+            await state.docs.aadd(
+                pdf_path,
+                citation=(
+                    f"{', '.join(authors)} ({article['year'] or 'n.d.'}). {title}. arXiv."
+                ),
+                docname=title,
+                dockey=f"arxiv:{arxiv_id}",
+                title=title,
+                authors=authors or None,
+                settings=self.settings,
+                url=str(article["url"]),
+            )
+        except Exception as exc:
+            logger.warning(f"Failed to add arXiv PDF {arxiv_id}: {exc}")
+            if outcome == "downloaded":  # only remove a file this call created
+                pdf_path.unlink(missing_ok=True)
+            return "failed"
+        return outcome
+
+    async def search_arxiv(self, query: str, state: EnvironmentState) -> str:
+        """Search arXiv for articles related to the provided topic.
+
+        Args:
+            query: Topic or article text to search for on arXiv.
+            state: Current agent state.
+
+        Returns:
+            A status string describing how many articles were found and added.
+        """
+        question_key = (str(state.session.id), state.session.question.strip())
+        if question_key in self._searched_questions:
+            return f"ArXiv search already used once for this question. {state.status}"
+        self._searched_questions.add(question_key)
+
+        logger.info(f"Starting arXiv search for {query!r}.")
+        try:
+            total, articles = await search_arxiv(query, limit=self.search_count)
+        except (httpx.HTTPError, ET.ParseError) as exc:
+            logger.warning(f"Failed to search arXiv for {query!r}: {exc}")
+            return f"Error while searching arXiv: {exc}"
+        logger.info(
+            f"arXiv search for {query!r} returned {len(articles)} of {total} results."
+        )
+        if not articles:
+            return f"No arXiv articles found for {query!r}. {state.status}"
+
+        selected = self._select_relevant(
+            articles, await self._score_abstracts(articles, state)
+        )
+        directory = self.download_directory()
+        directory.mkdir(parents=True, exist_ok=True)
+        outcomes = [await self._add_article(a, directory, state) for a in selected]
+
+        message = (
+            f"ArXiv search for {query!r}: found {len(articles)} of {total} total"
+            f" result(s); {len(selected)} relevant enough to add (abstract relevance"
+            f" {self.MIN_ABSTRACT_RELEVANCE}/10 or higher); downloaded"
+            f" {outcomes.count('downloaded')} PDF(s); loaded"
+            f" {outcomes.count('reused')} saved earlier; skipped"
+            f" {outcomes.count('skipped')} already in the collection; failed"
+            f" {outcomes.count('failed')}."
+        )
+        logger.info(message)
+        return f"{message} {state.status}"
 
 
 class SearchPastAnswers(NamedTool):

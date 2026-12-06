@@ -228,6 +228,51 @@ def get_trust_score(file: Any) -> float:
     return float(trust) if trust is not None else score_trust(file)
 
 
+# Shown instead of a number when nothing the score is built from is known
+UNKNOWN_TRUST_TEXT = "unknown (no venue, citation, year or retraction data)"
+
+
+def has_trust_metadata(file: Any) -> bool:
+    """Whether any trust score input is known.
+
+    The inputs are source quality, citation count, year and retraction status.
+    Phase 3: a paper indexed without metadata (parsing.use_doc_details off, or an
+    arXiv download) would otherwise score 0.405 from neutral defaults alone, which is
+    below LOW_TRUST_THRESHOLD, so every such paper was flagged as low-trust.
+    """
+    source_quality = _get_value(
+        file,
+        "source_quality",
+        "sourceQuality",
+        "journal_quality",
+        "journalQuality",
+        "quality",
+    )
+    known = [
+        source_quality not in {None, UNKNOWN_SOURCE_QUALITY},
+        _get_value(file, "citation_count", "citationCount", "cited_by_count")
+        is not None,
+        _get_value(
+            file,
+            "year",
+            "publication_year",
+            "publicationYear",
+            "publication_date",
+            "publicationDate",
+        )
+        is not None,
+        _get_value(file, "is_retracted", "retracted", "isRetracted") is not None,
+    ]
+    return any(known)
+
+
+def format_trust_score(file: Any) -> str:
+    """A paper's trust score for display, e.g. '0.73/1.00', or that it is unknown."""
+    if not has_trust_metadata(file):
+        return UNKNOWN_TRUST_TEXT
+    return f"{get_trust_score(file):.2f}/1.00"
+
+
 def context_rank_score(context: Any, use_trust_score: bool = False) -> float:
     """Return a context's relevance, optionally weighted by its document trust."""
     relevance_score = context.score
@@ -243,7 +288,7 @@ def citation_with_trust(doc: Any) -> str:
     Adds the THE 2027 top-100 affiliation when the paper has one, since it is part of
     the score.
     """
-    citation = f"{doc.formatted_citation} Trust score: {get_trust_score(doc):.2f}/1.00."
+    citation = f"{doc.formatted_citation} Trust score: {format_trust_score(doc)}."
     if affiliations := getattr(doc, "top_university_affiliations", None):
         citation += f" THE 2027 top-100 affiliation: {', '.join(affiliations)}."
     return citation
@@ -263,16 +308,26 @@ def trust_score_table(docs: Iterable[Any], heading: str) -> str:
     def title(doc: Any) -> str:
         return getattr(doc, "title", None) or doc.formatted_citation
 
+    # Papers whose trust is unknown are listed after all scored papers
     scored = sorted(
-        ((doc, get_trust_score(doc)) for doc in docs),
-        key=lambda item: (-item[1], title(item[0]).casefold(), item[0].docname),
+        (
+            (doc, get_trust_score(doc) if has_trust_metadata(doc) else None)
+            for doc in docs
+        ),
+        key=lambda item: (
+            item[1] is None,
+            -(item[1] or 0.0),
+            title(item[0]).casefold(),
+            item[0].docname,
+        ),
     )
     if not scored:
         return ""
     rows = [heading, "", "| Rank | Paper | Trust score |", "| ---: | --- | ---: |"]
     for rank, (doc, score) in enumerate(scored, start=1):
         paper = " ".join(title(doc).split()).replace("|", r"\|")
-        rows.append(f"| {rank} | {paper} | {score:.2f} |")
+        shown = "unknown" if score is None else f"{score:.2f}"
+        rows.append(f"| {rank} | {paper} | {shown} |")
     return "\n".join(rows)
 
 
@@ -331,7 +386,9 @@ __all__ = [
     "calculate_trust",
     "citation_with_trust",
     "context_rank_score",
+    "format_trust_score",
     "get_trust_score",
+    "has_trust_metadata",
     "select_answer_contexts",
     "score_trust",
     "trust_score",

@@ -37,6 +37,7 @@ from .tools import (
     NamedTool,
     PaperSearch,
     Reset,
+    SearchArxiv,
     SearchPastAnswers,
 )
 
@@ -70,6 +71,8 @@ def settings_to_tools(  # noqa: PLR0912
     )
     if settings.agent.reuse_past_answers and SearchPastAnswers not in tool_types:
         tool_types.append(SearchPastAnswers)  # Phase 3 N1: only when enabled
+    if settings.agent.enable_arxiv_search and SearchArxiv not in tool_types:
+        tool_types.append(SearchArxiv)
     for tool_type in tool_types:
 
         def make_tool(fn: Callable, tool_type: type[NamedTool] = tool_type) -> Tool:
@@ -151,6 +154,12 @@ def settings_to_tools(  # noqa: PLR0912
                 ClinicalTrialsSearch(
                     search_count=settings.agent.search_count, settings=settings
                 ).clinical_trials_search
+            )
+        elif issubclass(tool_type, SearchArxiv):
+            tool = make_tool(
+                SearchArxiv(
+                    search_count=settings.agent.search_count, settings=settings
+                ).search_arxiv
             )
         else:
             raise NotImplementedError(f"Didn't handle tool type {tool_type}.")

@@ -1,0 +1,254 @@
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import httpx
+import pytest
+
+from paperqa.agents.arxiv_search import (
+    SearchArxiv,
+    parse_arxiv_feed,
+    search_arxiv,
+)
+from paperqa.settings import Settings
+from paperqa.agents.tools import AVAILABLE_TOOL_NAME_TO_CLASS
+from paperqa.agents.env import settings_to_tools
+
+
+ARXIV_FEED = b"""\
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <opensearch:totalResults>12</opensearch:totalResults>
+  <entry>
+    <id>http://arxiv.org/abs/2401.12345v1</id>
+    <title>  Related   Article  </title>
+    <summary> This is a useful abstract. </summary>
+    <published>2024-01-15T00:00:00Z</published>
+    <author><name>Ada Lovelace</name></author>
+    <author><name>Grace Hopper</name></author>
+    <link rel="alternate" href="http://arxiv.org/abs/2401.12345v1"/>
+  </entry>
+</feed>
+"""
+
+
+def test_parse_arxiv_feed() -> None:
+    total, articles = parse_arxiv_feed(ARXIV_FEED)
+
+    assert total == 12
+    assert len(articles) == 1
+    assert articles[0]["arxiv_id"] == "2401.12345v1"
+    assert articles[0]["title"] == "Related Article"
+    assert articles[0]["authors"] == ["Ada Lovelace", "Grace Hopper"]
+    assert articles[0]["year"] == 2024
+
+
+def test_search_arxiv_tool_registration() -> None:
+    assert AVAILABLE_TOOL_NAME_TO_CLASS["search_arxiv"] is SearchArxiv
+
+
+def test_enable_arxiv_search_defaults_false() -> None:
+    assert Settings().agent.enable_arxiv_search is False
+
+
+def test_enable_arxiv_search_adds_tool() -> None:
+    settings = Settings()
+    settings.agent.enable_arxiv_search = True
+    settings.agent.tool_names = {"gather_evidence", "gen_answer", "complete"}
+
+    tools = settings_to_tools(settings)
+
+    assert "search_arxiv" in {tool.info.name for tool in tools}
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_applies_pagination() -> None:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params["start"] == "8"
+        assert request.url.params["max_results"] == "4"
+        assert request.url.params["search_query"] == "all:retrieval"
+        return httpx.Response(200, content=ARXIV_FEED)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        total, articles = await search_arxiv(
+            "retrieval",
+            limit=4,
+            offset=8,
+            client=client,
+        )
+
+    assert total == 12
+    assert len(articles) == 1
+
+
+def _articles(count: int) -> list[dict]:
+    return [
+        {
+            "arxiv_id": f"2401.1234{i}",
+            "title": f"Article {i}",
+            "summary": "Abstract",
+            "published": "2024-01-01T00:00:00Z",
+            "year": 2024,
+            "authors": ["Ada Lovelace"],
+            "url": f"https://arxiv.org/abs/2401.1234{i}",
+        }
+        for i in range(count)
+    ]
+
+
+@pytest.fixture(name="arxiv_env")
+def fixture_arxiv_env(monkeypatch, tmp_path):
+    """A SearchArxiv tool with arXiv, PDF downloads and Docs.aadd mocked out."""
+    import paperqa.agents.tools as tools
+    from paperqa.docs import Docs
+    from paperqa.types import PQASession
+
+    settings = Settings()
+    settings.agent.index.paper_directory = tmp_path / "my_papers"
+    state = tools.EnvironmentState(
+        docs=Docs(), session=PQASession(question="retrieval")
+    )
+    aadd_mock = AsyncMock(return_value="retrieval")
+    monkeypatch.setattr(Docs, "aadd", aadd_mock)
+
+    downloads: list[str] = []
+    real_async_client = httpx.AsyncClient  # keep before patching httpx globally
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        downloads.append(str(request.url))
+        return httpx.Response(200, content=b"%PDF-1.4 mock")
+
+    def client_factory(*args, **kwargs):
+        return real_async_client(transport=httpx.MockTransport(handler), **kwargs)
+
+    monkeypatch.setattr(tools.httpx, "AsyncClient", client_factory)
+
+    def make_tool(articles: list[dict], scores: list[int] | None):
+        monkeypatch.setattr(
+            tools, "search_arxiv", AsyncMock(return_value=(len(articles), articles))
+        )
+        tool = tools.SearchArxiv(search_count=8, settings=settings)
+        monkeypatch.setattr(
+            tools.SearchArxiv, "_score_abstracts", AsyncMock(return_value=scores)
+        )
+        return tool
+
+    return make_tool, state, aadd_mock, downloads, tmp_path
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_download_limit_and_one_call(arxiv_env) -> None:
+    make_tool, state, aadd_mock, downloads, tmp_path = arxiv_env
+    tool = make_tool(_articles(4), scores=[8, 8, 8, 8])
+
+    result = await tool.search_arxiv("retrieval", state)
+
+    assert "found 4" in result
+    assert "downloaded 3" in result
+    assert aadd_mock.await_count == 3
+
+    second = await tool.search_arxiv("different query", state)
+    assert "already used once" in second
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_saves_outside_paper_directory(arxiv_env) -> None:
+    make_tool, state, _, _, tmp_path = arxiv_env
+    tool = make_tool(_articles(1), scores=[9])
+
+    await tool.search_arxiv("retrieval", state)
+
+    assert (tmp_path / "arxiv_papers" / "2401.12340.pdf").exists()
+    assert not (tmp_path / "my_papers").exists()
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_downloads_only_relevant_best_first(arxiv_env) -> None:
+    make_tool, state, aadd_mock, downloads, _ = arxiv_env
+    tool = make_tool(_articles(5), scores=[2, 9, 4, 6, 0])
+
+    result = await tool.search_arxiv("retrieval", state)
+
+    assert "2 relevant enough" in result
+    assert "downloaded 2" in result
+    assert [url.rsplit("/", 1)[-1] for url in downloads] == [
+        "2401.12341.pdf",
+        "2401.12343.pdf",
+    ]
+    assert aadd_mock.await_count == 2
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_reuses_pdf_saved_earlier(arxiv_env) -> None:
+    make_tool, state, aadd_mock, downloads, tmp_path = arxiv_env
+    saved = tmp_path / "arxiv_papers" / "2401.12340.pdf"
+    saved.parent.mkdir()
+    saved.write_bytes(b"%PDF-1.4 earlier")
+    tool = make_tool(_articles(1), scores=[7])
+
+    result = await tool.search_arxiv("retrieval", state)
+
+    assert "loaded 1 saved earlier" in result
+    assert not downloads
+    assert aadd_mock.await_count == 1
+    assert saved.read_bytes() == b"%PDF-1.4 earlier"
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_keeps_first_results_when_scoring_fails(arxiv_env) -> None:
+    make_tool, state, aadd_mock, _, _ = arxiv_env
+    tool = make_tool(_articles(5), scores=None)
+
+    result = await tool.search_arxiv("retrieval", state)
+
+    assert "downloaded 3" in result
+    assert aadd_mock.await_count == 3
+
+
+@pytest.mark.asyncio
+async def test_score_abstracts_parses_llm_reply(monkeypatch) -> None:
+    import paperqa.agents.tools as tools
+    from paperqa.docs import Docs
+    from paperqa.types import PQASession
+
+    reply = SimpleNamespace(text='```json\n{"1": 7, "2": "0"}\n```')
+    llm = SimpleNamespace(call_single=AsyncMock(return_value=reply))
+    monkeypatch.setattr(Settings, "get_summary_llm", lambda self: llm)
+    monkeypatch.setattr(PQASession, "add_tokens", lambda self, result: None)
+    state = tools.EnvironmentState(
+        docs=Docs(), session=PQASession(question="Why is the sky blue?")
+    )
+
+    scores = await tools.SearchArxiv()._score_abstracts(_articles(3), state)
+
+    assert scores == [7, 0, 0]  # a result missing from the reply scores 0
+    prompt = llm.call_single.await_args.kwargs["messages"][0].content
+    assert "Why is the sky blue?" in prompt
+    assert "3. Article 2" in prompt
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("adds_paper", "expected_regathers"), [(False, 0), (True, 1)])
+async def test_gather_evidence_arxiv_fallback_regathers_only_when_papers_added(
+    monkeypatch, adds_paper: bool, expected_regathers: int
+) -> None:
+    import paperqa.agents.tools as tools
+    from paperqa.docs import Docs
+    from paperqa.types import PQASession
+
+    settings = Settings()
+    settings.agent.enable_arxiv_search = True
+    state = tools.EnvironmentState(docs=Docs(), session=PQASession(question="q"))
+
+    async def fake_search(self, query, state):
+        if adds_paper:
+            state.docs.docs["arxiv:2401.12340"] = SimpleNamespace()
+        return "arXiv message"
+
+    monkeypatch.setattr(tools.SearchArxiv, "search_arxiv", fake_search)
+    collect = AsyncMock()
+    monkeypatch.setattr(tools.GatherEvidence, "_collect_evidence", collect)
+    tool = tools.GatherEvidence.model_construct(settings=settings)
+
+    assert await tool._arxiv_fallback("q", state) == "arXiv message"
+    assert collect.await_count == expected_regathers
+    assert await tool._arxiv_fallback("q", state) == ""  # arXiv is tried only once

@@ -16,8 +16,14 @@ from paperqa.clients.openalex import (
     parse_openalex_to_doc_details,
     to_openalex_select_fields,
 )
-from paperqa.trust import LOW_TRUST_THRESHOLD
-from paperqa.types import Context, DocDetails, PQASession, Text
+from paperqa.trust import (
+    LOW_TRUST_THRESHOLD,
+    UNKNOWN_TRUST_TEXT,
+    format_trust_score,
+    has_trust_metadata,
+    trust_score_table,
+)
+from paperqa.types import Context, Doc, DocDetails, PQASession, Text
 
 
 def _context(name: str, trust: float, retracted: bool = False, score: int = 8) -> Context:
@@ -184,3 +190,62 @@ def test_trust_table_has_one_row_per_paper() -> None:
     table = session.formatted_answer.split("ranked by trust score", maxsplit=1)[1]
     assert table.count("| ReAct |") == 1
     assert session.references.count("react pages") == 2, "References unchanged"
+
+
+# Phase 3: papers without metadata have unknown trust, not low trust
+
+
+def _bare_context(name: str, score: int = 8) -> Context:
+    """Evidence from a paper indexed without metadata (use_doc_details off)."""
+    doc = Doc(docname=name, dockey=name, citation=f"{name} citation")
+    text = Text(text=f"{name} text", name=f"{name} pages 1-2", doc=doc)
+    return Context(context=f"{name} summary", text=text, score=score)
+
+
+def test_trust_metadata_detection() -> None:
+    assert not has_trust_metadata(Doc(docname="a", dockey="a", citation="a"))
+    bare = DocDetails(docname="b", dockey="b", citation="b")
+    assert not has_trust_metadata(bare)
+    # -1 is DocDetails' "unknown venue" marker, so it counts as missing
+    assert not has_trust_metadata({"source_quality": -1})
+    assert has_trust_metadata({"source_quality": 2})
+    assert format_trust_score(bare) == UNKNOWN_TRUST_TEXT
+    assert has_trust_metadata(DocDetails(docname="c", citation="c", year=2023))
+    known = DocDetails(docname="d", citation="d", trust_score=0.73, is_retracted=False)
+    assert format_trust_score(known) == "0.73/1.00"
+
+
+def test_warning_skips_papers_without_metadata() -> None:
+    summary = low_trust_summary(
+        [_bare_context("react"), _bare_context("bose")], max_sources=5
+    )
+    assert "low-trust" not in summary
+    assert "Trust of 2 source(s) is unknown" in summary
+    assert "not a sign of a weak source" in summary
+
+
+def test_warning_mixes_known_and_unknown_trust() -> None:
+    trusted = low_trust_summary(
+        [_context("attention", 0.80), _bare_context("react")], max_sources=5
+    )
+    assert trusted.startswith(
+        "Trust check: all top 1 source(s) with known trust are trusted"
+    )
+    assert "Trust of 1 source(s) is unknown" in trusted
+
+    low = low_trust_summary(
+        [_context("preprint", 0.38), _bare_context("react")], max_sources=5
+    )
+    assert "1 of your top 2 source(s) are low-trust" in low
+    assert "preprint (0.38)" in low
+    assert "react (" not in low
+    assert "Trust of 1 source(s) is unknown" in low
+
+
+def test_trust_table_lists_unknown_last() -> None:
+    known = _context("attention", 0.30).text.doc
+    unknown = _bare_context("react").text.doc
+    table = trust_score_table([unknown, known], "Papers cited, ranked by trust score")
+    rows = table.splitlines()[-2:]
+    assert rows[0].endswith("| 0.30 |")
+    assert rows[1].endswith("| unknown |")

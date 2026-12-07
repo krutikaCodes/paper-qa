@@ -287,7 +287,7 @@ class PaperSearch(NamedTool):
         return await SearchArxiv(
             search_count=self.settings.agent.search_count,
             settings=self.settings,
-        ).search_arxiv(query, state)
+        ).run_search(query, state)
 
     async def _search_within_years(
         self,
@@ -441,12 +441,15 @@ class EmptyDocsError(RuntimeError):
     """Error to throw when we needed docs to be present."""
 
 
+# Evidence relevance (0-10) that counts as the papers answering the question. Below
+# it on all evidence, arXiv may be searched once (if agent.enable_arxiv_search is on)
+ARXIV_MIN_EVIDENCE_SCORE = 3
+
+
 class GatherEvidence(NamedTool):
     TOOL_FN_NAME = "gather_evidence"
     arxiv_fallback_attempted: bool = False
-    # Evidence relevance (0-10) that counts as answering the question; below it on
-    # all evidence, arXiv is searched once (if agent.enable_arxiv_search is on)
-    ARXIV_FALLBACK_MIN_SCORE: ClassVar[int] = 3
+    ARXIV_FALLBACK_MIN_SCORE: ClassVar[int] = ARXIV_MIN_EVIDENCE_SCORE
     # Phase 2 enhancement 2: added to the tool description if use_trust_score
     TRUST_DESCRIPTION: ClassVar[str] = (
         "\n\nThe result also includes a trust check of the top sources (trust score"
@@ -549,7 +552,7 @@ class GatherEvidence(NamedTool):
         message = await SearchArxiv(
             search_count=self.settings.agent.search_count,
             settings=self.settings,
-        ).search_arxiv(question, state)
+        ).run_search(question, state)
         if len(state.docs.docs) > doc_count:
             await self._collect_evidence(question, state)
         return message
@@ -1355,16 +1358,59 @@ class SearchArxiv(NamedTool):
             logger.info(f"arXiv: indexed {pdf_path.name} and added it to the session.")
         return not_indexed
 
+    def _not_needed_reason(self, state: EnvironmentState) -> str | None:
+        """Why the agent should not search arXiv now, or None if it may.
+
+        Phase 3: the agent called this tool at its first step, before looking at
+        the papers it had, and downloaded papers it did not need. arXiv is for
+        when the existing papers do not answer the question.
+        """
+        earlier_tools = set(chain.from_iterable(state.session.tool_history[:-1]))
+        if PaperSearch.TOOL_FN_NAME not in earlier_tools:
+            return (
+                "Not searching arXiv yet: first search the existing papers with"
+                f" {PaperSearch.TOOL_FN_NAME}."
+            )
+        if state.docs.docs and GatherEvidence.TOOL_FN_NAME not in earlier_tools:
+            return (
+                "Not searching arXiv yet: your papers may already answer this."
+                f" First call {GatherEvidence.TOOL_FN_NAME} on the papers found;"
+                " search arXiv only if that finds no relevant evidence."
+            )
+        relevant = [
+            c for c in state.session.contexts if c.score >= ARXIV_MIN_EVIDENCE_SCORE
+        ]
+        if relevant:
+            return (
+                f"Not searching arXiv: your papers already gave {len(relevant)}"
+                f" piece(s) of relevant evidence (relevance {ARXIV_MIN_EVIDENCE_SCORE}"
+                "/10 or higher). Answer from them."
+            )
+        return None
+
     async def search_arxiv(self, query: str, state: EnvironmentState) -> str:
-        """Search arXiv for articles related to the provided topic.
+        """Search arXiv for papers on the question's topic and add relevant ones to the collection.
+
+        Use this only when the existing papers do not answer the question: first
+        search them with paper_search and gather evidence with gather_evidence,
+        and call this tool only if no evidence of relevance 3/10 or higher was found.
+        It searches arXiv at most once per question; a call made too early does not
+        count, and says what to do first.
 
         Args:
-            query: Topic or article text to search for on arXiv.
+            query: A few keywords naming the question's topic.
             state: Current agent state.
 
         Returns:
             A status string describing how many articles were found and added.
-        """
+        """  # noqa: E501,W505
+        if (reason := self._not_needed_reason(state)) is not None:
+            logger.info(f"arXiv: {reason}")
+            return f"{reason} {state.status}"
+        return await self.run_search(query, state)
+
+    async def run_search(self, query: str, state: EnvironmentState) -> str:
+        """Search arXiv once per question; the fallbacks call this directly."""
         question_key = (str(state.session.id), state.session.question.strip())
         if question_key in self._searched_questions:
             return f"ArXiv search already used once for this question. {state.status}"

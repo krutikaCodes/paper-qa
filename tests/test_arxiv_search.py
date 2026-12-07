@@ -174,14 +174,14 @@ async def test_search_arxiv_download_limit_and_one_call(arxiv_env) -> None:
     make_tool, state, load_mock, downloads, tmp_path = arxiv_env
     tool = make_tool(_articles(4), scores=[8, 8, 8, 8])
 
-    result = await tool.search_arxiv("retrieval", state)
+    result = await tool.run_search("retrieval", state)
 
     assert "found 4" in result
     assert "downloaded 3 PDF(s) into the paper folder and added 3 to the index" in result
     assert "Status: Paper Count=" in result
     assert load_mock.await_count == 3
 
-    second = await tool.search_arxiv("different query", state)
+    second = await tool.run_search("different query", state)
     assert "already used once" in second
     assert load_mock.await_count == 3  # no second search, no more papers
 
@@ -193,7 +193,7 @@ async def test_search_arxiv_saves_in_paper_folder_and_loads_from_index(
     make_tool, state, load_mock, _, tmp_path = arxiv_env
     tool = make_tool(_articles(1), scores=[9])
 
-    await tool.search_arxiv("retrieval", state)
+    await tool.run_search("retrieval", state)
 
     assert (tmp_path / "my_papers" / "2401.12340.pdf").exists()
     # loaded from the index, as paper_search loads papers
@@ -205,7 +205,7 @@ async def test_search_arxiv_reports_pdf_that_could_not_be_indexed(arxiv_env) -> 
     make_tool, state, load_mock, _, tmp_path = arxiv_env
     tool = make_tool(_articles(2), scores=[9, 8], fail={"2401.12340.pdf"})
 
-    result = await tool.search_arxiv("retrieval", state)
+    result = await tool.run_search("retrieval", state)
 
     assert "downloaded 2 PDF(s) into the paper folder and added 1 to the index" in result
     assert "failed 1." in result
@@ -218,7 +218,7 @@ async def test_search_arxiv_downloads_only_relevant_best_first(arxiv_env) -> Non
     make_tool, state, load_mock, downloads, _ = arxiv_env
     tool = make_tool(_articles(5), scores=[2, 9, 4, 6, 0])
 
-    result = await tool.search_arxiv("retrieval", state)
+    result = await tool.run_search("retrieval", state)
 
     assert "2 relevant enough" in result
     assert "downloaded 2" in result
@@ -234,7 +234,7 @@ async def test_search_arxiv_keeps_first_results_when_scoring_fails(arxiv_env) ->
     make_tool, state, load_mock, _, _ = arxiv_env
     tool = make_tool(_articles(5), scores=None)
 
-    result = await tool.search_arxiv("retrieval", state)
+    result = await tool.run_search("retrieval", state)
 
     assert "downloaded 3" in result
     assert load_mock.await_count == 3
@@ -280,7 +280,7 @@ async def test_gather_evidence_arxiv_fallback_regathers_only_when_papers_added(
             state.docs.docs["arxiv:2401.12340"] = SimpleNamespace()
         return "arXiv message"
 
-    monkeypatch.setattr(tools.SearchArxiv, "search_arxiv", fake_search)
+    monkeypatch.setattr(tools.SearchArxiv, "run_search", fake_search)
     collect = AsyncMock()
     monkeypatch.setattr(tools.GatherEvidence, "_collect_evidence", collect)
     tool = tools.GatherEvidence.model_construct(settings=settings)
@@ -327,7 +327,7 @@ async def test_search_arxiv_skips_paper_in_paper_folder(arxiv_env) -> None:
     (tmp_path / "my_papers" / "sub" / "2401.12340.pdf").write_bytes(b"%PDF-1.4")
     tool = make_tool([_versioned_article("2401.12340v2")], scores=[9])
 
-    result = await tool.search_arxiv("retrieval", state)
+    result = await tool.run_search("retrieval", state)
 
     assert "skipped 1 already in the collection" in result
     assert not downloads
@@ -343,7 +343,7 @@ async def test_search_arxiv_skips_paper_loaded_in_session(arxiv_env) -> None:
     state.docs.docs[doc.dockey] = doc
     tool = make_tool([_versioned_article("2401.12340v3")], scores=[9])
 
-    result = await tool.search_arxiv("retrieval", state)
+    result = await tool.run_search("retrieval", state)
 
     assert "skipped 1 already in the collection" in result
     assert not downloads
@@ -359,7 +359,7 @@ async def test_search_arxiv_skips_earlier_download_of_other_version(
     earlier.write_bytes(b"%PDF-1.4 earlier")
     tool = make_tool([_versioned_article("2401.12340v2")], scores=[9])
 
-    result = await tool.search_arxiv("retrieval", state)
+    result = await tool.run_search("retrieval", state)
 
     assert "skipped 1 already in the collection" in result
     assert not downloads
@@ -381,7 +381,7 @@ async def test_search_arxiv_error_message_has_status(monkeypatch) -> None:
     )
     state = tools.EnvironmentState(docs=Docs(), session=PQASession(question="q"))
 
-    result = await tools.SearchArxiv().search_arxiv("q", state)
+    result = await tools.SearchArxiv().run_search("q", state)
 
     assert result.startswith("Error while searching arXiv: offline.")
     assert "Status: Paper Count=0" in result
@@ -463,7 +463,7 @@ async def test_search_arxiv_sends_keywords_to_arxiv(arxiv_env, monkeypatch) -> N
         tools.SearchArxiv, "_search_terms", AsyncMock(return_value="carbon isotopes")
     )
 
-    result = await tool.search_arxiv("What are the components of carbon?", state)
+    result = await tool.run_search("What are the components of carbon?", state)
 
     assert tools.search_arxiv.await_args.args[0] == "carbon isotopes"
     assert result.startswith("ArXiv search for 'carbon isotopes': found 1")
@@ -495,10 +495,92 @@ async def test_arxiv_fallback_bar_is_relevance_3(
         for s in scores
     ]
     search = AsyncMock(return_value="arXiv message")
-    monkeypatch.setattr(tools.SearchArxiv, "search_arxiv", search)
+    monkeypatch.setattr(tools.SearchArxiv, "run_search", search)
     tool = tools.GatherEvidence.model_construct(settings=settings)
 
     message = await tool._arxiv_fallback("q", state)
 
     assert (search.await_count == 1) is searches_arxiv
     assert (message == "arXiv message") is searches_arxiv
+
+
+# The agent may search arXiv only when its papers do not answer the question
+
+
+def _agent_state(
+    earlier_steps: list[list[str]],
+    current_step: list[str],
+    scores: list[int],
+    with_papers: bool,
+):
+    import paperqa.agents.tools as tools
+    from paperqa.docs import Docs
+    from paperqa.types import Context, PQASession, Text
+
+    state = tools.EnvironmentState(docs=Docs(), session=PQASession(question="q"))
+    doc = tools.DocDetails(docname="p")
+    if with_papers:
+        state.docs.docs[doc.dockey] = doc
+    text = Text(text="t", name="p pages 1-2", doc=doc)
+    state.session.contexts = [
+        Context(context=f"evidence {s}", text=text, score=s) for s in scores
+    ]
+    # The env records the current step's tool calls before running them
+    state.session.tool_history = [*earlier_steps, current_step]
+    return state
+
+
+ARXIV_ONLY = ["search_arxiv"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("earlier_steps", "current_step", "scores", "with_papers", "expected"),
+    [
+        ([], ARXIV_ONLY, [], False, "first search the existing papers with"),
+        # the sky run: arXiv called at the first step, next to paper_search
+        ([], ["paper_search", "search_arxiv"], [], True, "first search the existing"),
+        ([["paper_search"]], ARXIV_ONLY, [], True, "First call gather_evidence"),
+        # gather_evidence in the same step has not gathered anything yet
+        (
+            [["paper_search"]],
+            ["gather_evidence", "search_arxiv"],
+            [],
+            True,
+            "First call gather_evidence",
+        ),
+        ([["paper_search"], ["gather_evidence"]], ARXIV_ONLY, [5, 2], True, "gave 1"),
+        ([["paper_search"], ["gather_evidence"]], ARXIV_ONLY, [1, 2], True, None),
+        ([["paper_search"]], ARXIV_ONLY, [], False, None),  # no papers to gather from
+    ],
+)
+async def test_agent_searches_arxiv_only_when_papers_do_not_answer(
+    monkeypatch, earlier_steps, current_step, scores, with_papers, expected
+) -> None:
+    import paperqa.agents.tools as tools
+
+    state = _agent_state(earlier_steps, current_step, scores, with_papers)
+    run = AsyncMock(return_value="searched")
+    monkeypatch.setattr(tools.SearchArxiv, "run_search", run)
+
+    result = await tools.SearchArxiv().search_arxiv("sky", state)
+
+    if expected is None:
+        assert result == "searched"
+    else:
+        assert result.startswith("Not searching arXiv")
+        assert expected in result
+        assert "Status: Paper Count=" in result
+        assert run.await_count == 0  # an early call does not use up the search
+
+
+def test_search_arxiv_tool_description_says_when_to_use_it() -> None:
+    settings = Settings()
+    settings.agent.enable_arxiv_search = True
+    settings.agent.tool_names = {"paper_search", "gather_evidence", "gen_answer", "complete"}
+
+    (tool,) = [t for t in settings_to_tools(settings) if t.info.name == "search_arxiv"]
+
+    assert "only when the existing papers do not answer the question" in (
+        tool.info.description
+    )

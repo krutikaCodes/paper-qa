@@ -7,6 +7,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from datetime import datetime
@@ -1032,6 +1033,34 @@ ARXIV_API_URL = "https://export.arxiv.org/api/query"
 ARXIV_BASE = "https://arxiv.org"
 ATOM_NS = "{http://www.w3.org/2005/Atom}"
 OPENSEARCH_NS = "{http://a9.com/-/spec/opensearch/1.1/}"
+# arXiv asks automated clients to wait at least 3 seconds between requests
+ARXIV_REQUEST_INTERVAL_S = 3.0
+ARXIV_MAX_PDF_BYTES = 20 * 1024 * 1024
+_next_arxiv_request_at = 0.0
+
+
+async def wait_for_arxiv_turn() -> None:
+    """Space arXiv requests (searches and PDF downloads) ARXIV_REQUEST_INTERVAL_S apart.
+
+    The slot is taken before sleeping, with no await in between, so concurrent
+    callers queue up instead of all waking at once.
+    """
+    global _next_arxiv_request_at  # noqa: PLW0603
+    now = time.monotonic()
+    start = max(now, _next_arxiv_request_at)
+    _next_arxiv_request_at = start + ARXIV_REQUEST_INTERVAL_S
+    if start > now:
+        await asyncio.sleep(start - now)
+
+
+ARXIV_CONTINUE_HINT = (
+    "Continue with the papers you have: gather evidence or answer with the"
+    " evidence you have."
+)
+
+
+class ArxivPdfRejectedError(ValueError):
+    """The download is too large or not a valid PDF: skip it and go on."""
 
 
 def _arxiv_text(element: ET.Element | None, name: str) -> str:
@@ -1110,6 +1139,7 @@ async def search_arxiv(
         headers={"User-Agent": "paper-qa/2.x"},
     )
     try:
+        await wait_for_arxiv_turn()
         response = await http_client.get(
             ARXIV_API_URL,
             params=params,
@@ -1274,17 +1304,35 @@ class SearchArxiv(NamedTool):
         ][: self.MAX_PDFS_PER_CALL]
 
     async def _fetch_pdf(self, arxiv_id: str, pdf_path: pathlib.Path) -> None:
+        """Save the PDF, or raise ArxivPdfRejectedError if too large or not a PDF.
+
+        The size is checked as the bytes arrive, so a large file is not fully
+        downloaded, and nothing is written unless the whole PDF is accepted.
+        """
         pdf_url = f"https://export.arxiv.org/pdf/{arxiv_id}.pdf"
-        async with httpx.AsyncClient(
-            timeout=httpx.Timeout(30.0),
-            follow_redirects=True,
-            headers={"User-Agent": "paper-qa/2.x"},
-        ) as client:
-            response = await client.get(pdf_url)
+        too_large = ArxivPdfRejectedError(
+            f"larger than {ARXIV_MAX_PDF_BYTES // (1024 * 1024)} MB"
+        )
+        await wait_for_arxiv_turn()
+        async with (
+            httpx.AsyncClient(
+                timeout=httpx.Timeout(30.0),
+                follow_redirects=True,
+                headers={"User-Agent": "paper-qa/2.x"},
+            ) as client,
+            client.stream("GET", pdf_url) as response,
+        ):
             response.raise_for_status()
-            if not response.content.startswith(b"%PDF"):
-                raise ValueError("Downloaded response was not a PDF")
-            pdf_path.write_bytes(response.content)
+            if int(response.headers.get("content-length") or 0) > ARXIV_MAX_PDF_BYTES:
+                raise too_large
+            content = bytearray()
+            async for chunk in response.aiter_bytes():
+                content += chunk
+                if len(content) > ARXIV_MAX_PDF_BYTES:
+                    raise too_large
+        if not content.startswith(b"%PDF"):
+            raise ArxivPdfRejectedError("not a valid PDF")
+        pdf_path.write_bytes(content)
         logger.info(f"arXiv: saved {arxiv_id} to {pdf_path}.")
 
     def _collection_file_names(self) -> list[str]:
@@ -1302,7 +1350,9 @@ class SearchArxiv(NamedTool):
     ) -> pathlib.Path | str:
         """Save one article's PDF in the paper folder.
 
-        Returns the PDF's path, or 'skipped' (already in the collection) or 'failed'.
+        Returns the PDF's path, or 'skipped' (already in the collection),
+        'rejected' (too large or not a valid PDF) or 'failed' (download error).
+        A saved file is added to collection_files, so a repeat is skipped too.
         """
         arxiv_id = str(article["arxiv_id"])
         pattern = arxiv_id_pattern(arxiv_id)
@@ -1316,9 +1366,13 @@ class SearchArxiv(NamedTool):
         pdf_path = self.paper_directory() / f"{safe_id}.pdf"
         try:
             await self._fetch_pdf(arxiv_id, pdf_path)
+        except ArxivPdfRejectedError as exc:
+            logger.warning(f"arXiv: skip {arxiv_id}, {exc}.")
+            return "rejected"
         except (httpx.HTTPError, OSError, ValueError) as exc:
-            logger.warning(f"Failed to download arXiv PDF {arxiv_id}: {exc}")
+            logger.warning(f"Failed to download arXiv PDF {arxiv_id}: {exc!r}")
             return "failed"
+        collection_files.append(pdf_path.name)
         return pdf_path
 
     async def _index_and_load(
@@ -1413,21 +1467,30 @@ class SearchArxiv(NamedTool):
         """Search arXiv once per question; the fallbacks call this directly."""
         question_key = (str(state.session.id), state.session.question.strip())
         if question_key in self._searched_questions:
-            return f"ArXiv search already used once for this question. {state.status}"
+            return (
+                "ArXiv was already searched for this question; not searching again."
+                f" {ARXIV_CONTINUE_HINT} {state.status}"
+            )
         self._searched_questions.add(question_key)
 
         text, query = query, await self._search_terms(query, state)
         logger.info(f"Starting arXiv search for {query!r} (from {text!r}).")
         try:
             total, articles = await search_arxiv(query, limit=self.search_count)
-        except (httpx.HTTPError, ET.ParseError) as exc:
-            logger.warning(f"Failed to search arXiv for {query!r}: {exc}")
-            return f"Error while searching arXiv: {exc}. {state.status}"
+        except (httpx.HTTPError, ET.ParseError, ValueError) as exc:
+            logger.warning(f"Failed to search arXiv for {query!r}: {exc!r}")
+            return (
+                f"arXiv search failed ({str(exc) or type(exc).__name__}),"
+                f" answer with the evidence you have. {state.status}"
+            )
         logger.info(
             f"arXiv search for {query!r} returned {len(articles)} of {total} results."
         )
         if not articles:
-            return f"No arXiv articles found for {query!r}. {state.status}"
+            return (
+                f"No arXiv articles found for {query!r}. {ARXIV_CONTINUE_HINT}"
+                f" {state.status}"
+            )
 
         selected = self._select_relevant(
             articles, await self._score_abstracts(articles, state)
@@ -1440,17 +1503,35 @@ class SearchArxiv(NamedTool):
         downloaded = [o for o in outcomes if isinstance(o, pathlib.Path)]
         not_indexed = await self._index_and_load(downloaded, state)
 
+        message = self._report(query, total, articles, selected, outcomes, not_indexed)
+        logger.info(message)
+        return f"{message} {state.status}"
+
+    def _report(
+        self,
+        query: str,
+        total: int,
+        articles: list[dict[str, Any]],
+        selected: list[dict[str, Any]],
+        outcomes: list[pathlib.Path | str],
+        not_indexed: int,
+    ) -> str:
+        downloaded = sum(isinstance(o, pathlib.Path) for o in outcomes)
+        added = downloaded - not_indexed
         message = (
             f"ArXiv search for {query!r}: found {len(articles)} of {total} total"
             f" result(s); {len(selected)} relevant enough to add (abstract relevance"
             f" {self.MIN_ABSTRACT_RELEVANCE}/10 or higher); downloaded"
-            f" {len(downloaded)} PDF(s) into the paper folder and added"
-            f" {len(downloaded) - not_indexed} to the index; skipped"
-            f" {outcomes.count('skipped')} already in the collection; failed"
-            f" {outcomes.count('failed') + not_indexed}."
+            f" {downloaded} PDF(s) into the paper folder and added"
+            f" {added} to the index; skipped"
+            f" {outcomes.count('skipped')} already in the collection; skipped"
+            f" {outcomes.count('rejected')} too large (over"
+            f" {ARXIV_MAX_PDF_BYTES // (1024 * 1024)} MB) or not a valid PDF;"
+            f" failed {outcomes.count('failed') + not_indexed}."
         )
-        logger.info(message)
-        return f"{message} {state.status}"
+        if not added:
+            message += f" No new papers were added. {ARXIV_CONTINUE_HINT}"
+        return message
 
 
 class SearchPastAnswers(NamedTool):

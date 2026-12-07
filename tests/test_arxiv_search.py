@@ -1,3 +1,4 @@
+import xml.etree.ElementTree as ET
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -29,6 +30,15 @@ ARXIV_FEED = b"""\
   </entry>
 </feed>
 """
+
+
+@pytest.fixture(autouse=True)
+def _no_arxiv_wait(monkeypatch):
+    """Tests do not wait 3 s between fake arXiv requests (see test_arxiv_rate_limit)."""
+    import paperqa.agents.tools as tools
+
+    monkeypatch.setattr(tools, "ARXIV_REQUEST_INTERVAL_S", 0.0)
+    monkeypatch.setattr(tools, "_next_arxiv_request_at", 0.0)
 
 
 def test_parse_arxiv_feed() -> None:
@@ -141,9 +151,12 @@ def fixture_arxiv_env(monkeypatch, tmp_path):
     downloads: list[str] = []
     real_async_client = httpx.AsyncClient  # keep before patching httpx globally
 
+    pdf_responses: dict[str, httpx.Response] = {}  # by PDF file name
+
     def handler(request: httpx.Request) -> httpx.Response:
         downloads.append(str(request.url))
-        return httpx.Response(200, content=b"%PDF-1.4 mock")
+        name = str(request.url).rsplit("/", 1)[-1]
+        return pdf_responses.get(name) or httpx.Response(200, content=b"%PDF-1.4 mock")
 
     def client_factory(*args, **kwargs):
         return real_async_client(transport=httpx.MockTransport(handler), **kwargs)
@@ -166,6 +179,7 @@ def fixture_arxiv_env(monkeypatch, tmp_path):
         )
         return tool
 
+    make_tool.pdf_responses = pdf_responses  # type: ignore[attr-defined]
     return make_tool, state, load_mock, downloads, tmp_path
 
 
@@ -182,7 +196,8 @@ async def test_search_arxiv_download_limit_and_one_call(arxiv_env) -> None:
     assert load_mock.await_count == 3
 
     second = await tool.run_search("different query", state)
-    assert "already used once" in second
+    assert "already searched for this question; not searching again" in second
+    assert "Continue with the papers you have" in second
     assert load_mock.await_count == 3  # no second search, no more papers
 
 
@@ -367,15 +382,23 @@ async def test_search_arxiv_skips_earlier_download_of_other_version(
     assert earlier.read_bytes() == b"%PDF-1.4 earlier"
 
 
+@pytest.mark.parametrize(
+    ("error", "shown"),
+    [
+        (httpx.ConnectError("offline"), "offline"),
+        (httpx.ReadTimeout(""), "ReadTimeout"),
+        (ET.ParseError("bad feed"), "bad feed"),
+    ],
+)
 @pytest.mark.asyncio
-async def test_search_arxiv_error_message_has_status(monkeypatch) -> None:
+async def test_search_arxiv_failure_tells_agent_to_answer(
+    monkeypatch, error: Exception, shown: str
+) -> None:
     import paperqa.agents.tools as tools
     from paperqa.docs import Docs
     from paperqa.types import PQASession
 
-    monkeypatch.setattr(
-        tools, "search_arxiv", AsyncMock(side_effect=httpx.ConnectError("offline"))
-    )
+    monkeypatch.setattr(tools, "search_arxiv", AsyncMock(side_effect=error))
     monkeypatch.setattr(
         tools.SearchArxiv, "_search_terms", AsyncMock(side_effect=lambda q, s: q)
     )
@@ -383,8 +406,91 @@ async def test_search_arxiv_error_message_has_status(monkeypatch) -> None:
 
     result = await tools.SearchArxiv().run_search("q", state)
 
-    assert result.startswith("Error while searching arXiv: offline.")
+    assert result.startswith(
+        f"arXiv search failed ({shown}), answer with the evidence you have."
+    )
     assert "Status: Paper Count=0" in result
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_no_results_tells_agent_to_continue(arxiv_env) -> None:
+    make_tool, state, load_mock, downloads, _ = arxiv_env
+    tool = make_tool([], scores=[])
+
+    result = await tool.run_search("retrieval", state)
+
+    assert result.startswith("No arXiv articles found for 'retrieval'.")
+    assert "answer with the evidence you have" in result
+    assert "Status: Paper Count=" in result
+    assert not downloads
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        pytest.param(
+            httpx.Response(200, headers={"Content-Length": str(25 * 1024 * 1024)}),
+            id="size-header-over-20MB",
+        ),
+        pytest.param(
+            httpx.Response(200, content=b"%PDF" + b"0" * (20 * 1024 * 1024)),
+            id="body-over-20MB",
+        ),
+        pytest.param(
+            httpx.Response(200, content=b"<html>not a pdf</html>"), id="not-a-pdf"
+        ),
+    ],
+)
+@pytest.mark.asyncio
+async def test_search_arxiv_skips_bad_pdf_and_continues(arxiv_env, response) -> None:
+    make_tool, state, load_mock, downloads, tmp_path = arxiv_env
+    tool = make_tool(_articles(2), scores=[9, 8])
+    make_tool.pdf_responses["2401.12340.pdf"] = response
+
+    result = await tool.run_search("retrieval", state)
+
+    assert "skipped 1 too large (over 20 MB) or not a valid PDF" in result
+    assert "downloaded 1 PDF(s)" in result
+    assert "failed 0." in result
+    assert not (tmp_path / "my_papers" / "2401.12340.pdf").exists()
+    assert (tmp_path / "my_papers" / "2401.12341.pdf").exists()
+    assert load_mock.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_skips_duplicate_result_in_same_search(arxiv_env) -> None:
+    make_tool, state, load_mock, downloads, _ = arxiv_env
+    same = [_versioned_article("2401.12340v1"), _versioned_article("2401.12340v2")]
+    tool = make_tool(same, scores=[9, 9])
+
+    result = await tool.run_search("retrieval", state)
+
+    assert "downloaded 1 PDF(s)" in result
+    assert "skipped 1 already in the collection" in result
+    assert len(downloads) == 1
+
+
+@pytest.mark.asyncio
+async def test_arxiv_rate_limit(monkeypatch) -> None:
+    import paperqa.agents.tools as tools
+
+    monkeypatch.setattr(tools, "ARXIV_REQUEST_INTERVAL_S", 3.0)
+    clock = [100.0]
+    sleeps: list[float] = []
+
+    async def fake_sleep(seconds: float) -> None:
+        sleeps.append(seconds)
+
+    monkeypatch.setattr(tools.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(tools.asyncio, "sleep", fake_sleep)
+
+    await tools.wait_for_arxiv_turn()  # first request: no wait
+    await tools.wait_for_arxiv_turn()  # at once after: waits 3 s
+    await tools.wait_for_arxiv_turn()  # queued behind it: waits 6 s
+    clock[0] = 120.0
+    await tools.wait_for_arxiv_turn()  # long after: no wait
+
+    assert sleeps == [3.0, 6.0]
 
 
 # The arXiv query is written as keywords, not the agent's whole question

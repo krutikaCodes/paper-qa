@@ -4,6 +4,7 @@ Trust-score formula tests are in tests/test_phase2_metadata.py. Everything here 
 offline: evidence gathering is faked, so there are no API calls.
 """
 
+from datetime import datetime
 from typing import Any
 
 import httpx
@@ -324,3 +325,125 @@ async def test_openalex_title_lookup_needs_one_request_when_found() -> None:
 async def test_openalex_title_lookup_not_found_anywhere() -> None:
     with pytest.raises(DOINotFoundError):
         await _openalex_title_lookup([], [])
+
+
+# Phase 3: trust scores that separate established papers
+
+
+def test_citation_score_separates_well_cited_papers() -> None:
+    from paperqa.trust import CITATIONS_PER_YEAR_FOR_FULL_SCORE, _citation_score
+
+    year = datetime.now().year - 2  # 2 years old
+    assert CITATIONS_PER_YEAR_FOR_FULL_SCORE == 1000
+    scores = [_citation_score(per_year * 2, year) for per_year in (1, 20, 300, 1000)]
+    assert scores == sorted(scores)
+    assert len(set(scores)) == 4  # 20 per year no longer gives the full score
+    assert scores[-1] == 1.0
+    assert _citation_score(0, year) == 0.0
+
+
+@pytest.mark.parametrize(
+    "venue",
+    [
+        "international conference on learning representations",
+        # OpenAlex names of the main ACL, EMNLP and NAACL tracks
+        "proceedings of the conference - association for computational linguistics."
+        " meeting",
+        "association for computational linguistics",
+        "conference on empirical methods in natural language processing (emnlp)",
+        "conference of the north american chapter of the association for"
+        " computational linguistics: human language technologies (naacl-hlt)",
+        "north american chapter of the association for computational linguistics",
+    ],
+)
+def test_top_ml_and_nlp_venues_rated_like_neurips(venue: str) -> None:
+    from paperqa.clients.journal_quality import JournalQualityPostProcessor
+
+    processor = JournalQualityPostProcessor()
+    processor.load_data()
+    assert processor.data is not None
+    neurips = processor.data["advances in neural information processing systems"]
+    assert processor.data[venue] == neurips == 3
+
+
+PREPRINT_WORK = {
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "doi": "https://doi.org/10.48550/arxiv.2005.11401",
+    "cited_by_count": 10290,
+    "publication_year": 2020,
+    "is_retracted": False,
+    "primary_location": {"source": {"display_name": "arXiv", "type": "repository"}},
+    "locations": [],
+}
+PUBLISHED_WORK = {
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "cited_by_count": 21787,
+    "primary_location": {
+        "source": {
+            "display_name": "Neural Information Processing Systems",
+            "type": "conference",
+            "is_core": True,
+        }
+    },
+    "locations": [],
+}
+
+
+async def _doi_lookup(
+    work: dict[str, Any], published: list[dict[str, Any]], fields=("journal",)
+) -> tuple[DocDetails | None, list[str]]:
+    """Look up the arXiv DOI against a fake OpenAlex; returns details and filters."""
+    filters: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "filter" not in request.url.params:  # the DOI lookup
+            return httpx.Response(200, json=work)
+        filters.append(request.url.params["filter"])
+        return httpx.Response(200, json={"results": published})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        details = await get_doc_details_from_openalex(
+            client, doi="10.48550/arxiv.2005.11401", fields=fields
+        )
+    return details, filters
+
+
+@pytest.mark.asyncio
+async def test_preprint_gets_venue_of_published_version() -> None:
+    details, filters = await _doi_lookup(PREPRINT_WORK, [PUBLISHED_WORK])
+
+    assert filters == [
+        f"title.search:{PREPRINT_WORK['title']},"
+        "primary_location.source.type:conference|journal"
+    ]
+    assert details is not None
+    assert details.source_quality == 3
+    assert details.journal == "Neural Information Processing Systems"
+    assert details.citation_count == 21787  # the higher count, not the sum
+    assert details.doi == "10.48550/arxiv.2005.11401"  # still the work looked up
+
+
+@pytest.mark.asyncio
+async def test_preprint_without_published_version_is_unchanged() -> None:
+    other = PUBLISHED_WORK | {"title": "A different paper about retrieval"}
+    details, filters = await _doi_lookup(PREPRINT_WORK, [other])
+
+    assert len(filters) == 1
+    assert details is not None
+    assert details.source_quality in {None, DocDetails.UNDEFINED_JOURNAL_QUALITY}
+    assert details.citation_count == 10290
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("work", "fields"),
+    [
+        (PREPRINT_WORK | {"primary_location": PUBLISHED_WORK["primary_location"]},
+         ("journal",)),  # already has a rated venue
+        ({k: v for k, v in PREPRINT_WORK.items() if k not in {"primary_location", "locations"}},
+         ("citation_count",)),  # venue not requested
+    ],
+)
+async def test_no_published_version_lookup_when_not_needed(work, fields) -> None:
+    _, filters = await _doi_lookup(work, [PUBLISHED_WORK], fields=fields)
+    assert filters == []

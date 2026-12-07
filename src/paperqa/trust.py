@@ -14,6 +14,10 @@ NEUTRAL_SCORE = 0.5
 UNKNOWN_SOURCE_QUALITY = -1
 # Papers scoring below this are called low-trust in the gather_evidence warning
 LOW_TRUST_THRESHOLD = 0.6
+# Citations per year that give the full citation score, on a log scale. Phase 3:
+# was 20, so every established paper got the full score and only venue and
+# university separated them (17 papers had just 7 distinct trust scores).
+CITATIONS_PER_YEAR_FOR_FULL_SCORE = 1000.0
 
 
 def _get_value(obj: Any, *names: str, default: Any = None) -> Any:
@@ -143,7 +147,10 @@ def _citation_score(citation_count: Any, year: Any) -> float:
 
     age_years = max(1, datetime.now().year - publication_year)
     citations_per_year = citations / age_years
-    return min(1.0, math.log1p(citations_per_year) / math.log1p(20.0))
+    return min(
+        1.0,
+        math.log1p(citations_per_year) / math.log1p(CITATIONS_PER_YEAR_FOR_FULL_SCORE),
+    )
 
 
 def _paper_year(value: Any, fallback: Any = None) -> Any:

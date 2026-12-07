@@ -184,6 +184,72 @@ async def _search_openalex_title(
     raise DOINotFoundError(f"OpenAlex results did not match for title {title!r}.")
 
 
+PUBLISHED_SOURCE_TYPES = "conference|journal"
+
+
+async def _with_published_venue(
+    client: httpx.AsyncClient,
+    work: dict[str, Any],
+    params: dict[str, str],
+    title_similarity_threshold: float,
+) -> dict[str, Any]:
+    """Give a work found only as a preprint the venue of its published version.
+
+    Phase 3: OpenAlex often keeps a paper's arXiv preprint and its published
+    version as two works, and a title or arXiv DOI lookup finds the preprint
+    (seen 2026-12-06: RAG matched arXiv, not NeurIPS; BERT matched arXiv, not
+    NAACL). Its venue was then unknown, so it scored like an unrated venue. When
+    the work has no venue with a known quality, look for the same title at a
+    journal or conference and take that version's venue, and the higher of the
+    two citation counts (they are counted separately; adding them could count a
+    citation twice). The work's DOI and other fields are kept.
+    """
+    title = work.get("title")
+    if (
+        not title
+        or "primary_location" not in work  # venue not requested
+        or _openalex_source_quality(work) is not None
+    ):
+        return work
+    try:
+        data = await _get_openalex_json(
+            client,
+            f"{OPENALEX_BASE_URL}/works",
+            params
+            | {
+                "filter": (
+                    f"title.search:{title},"
+                    f"primary_location.source.type:{PUBLISHED_SOURCE_TYPES}"
+                ),
+                "select": "title,primary_location,locations,cited_by_count",
+            },
+        )
+    except Exception as exc:  # Optional: a failed lookup keeps the preprint's data
+        logger.warning(f"OpenAlex published-version lookup failed: {exc!r}")
+        return work
+    published = next(
+        (
+            result
+            for result in data.get("results") or []
+            if strings_similarity(result.get("title") or "", title)
+            >= title_similarity_threshold
+        ),
+        None,
+    )
+    if published is None:
+        return work
+    citations = [
+        count
+        for count in (work.get("cited_by_count"), published.get("cited_by_count"))
+        if count is not None
+    ]
+    return work | {
+        "primary_location": published.get("primary_location"),
+        "locations": published.get("locations") or work.get("locations"),
+        "cited_by_count": max(citations, default=None),
+    }
+
+
 async def get_doc_details_from_openalex(
     client: httpx.AsyncClient,
     doi: str | None = None,
@@ -228,6 +294,9 @@ async def get_doc_details_from_openalex(
         results_data = await _search_openalex_title(
             client, cast("str", title), params, title_similarity_threshold
         )
+    results_data = await _with_published_venue(
+        client, results_data, params, title_similarity_threshold
+    )
 
     # openalex keeps the DOI prefix on (we remove)
     if results_data.get("doi"):

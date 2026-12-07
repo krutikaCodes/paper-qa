@@ -161,6 +161,9 @@ def fixture_arxiv_env(monkeypatch, tmp_path):
         monkeypatch.setattr(
             tools.SearchArxiv, "_score_abstracts", AsyncMock(return_value=scores)
         )
+        monkeypatch.setattr(  # queries pass through unchanged, no LLM call
+            tools.SearchArxiv, "_search_terms", AsyncMock(side_effect=lambda q, s: q)
+        )
         return tool
 
     return make_tool, state, load_mock, downloads, tmp_path
@@ -373,9 +376,94 @@ async def test_search_arxiv_error_message_has_status(monkeypatch) -> None:
     monkeypatch.setattr(
         tools, "search_arxiv", AsyncMock(side_effect=httpx.ConnectError("offline"))
     )
+    monkeypatch.setattr(
+        tools.SearchArxiv, "_search_terms", AsyncMock(side_effect=lambda q, s: q)
+    )
     state = tools.EnvironmentState(docs=Docs(), session=PQASession(question="q"))
 
     result = await tools.SearchArxiv().search_arxiv("q", state)
 
     assert result.startswith("Error while searching arXiv: offline.")
     assert "Status: Paper Count=0" in result
+
+
+# The arXiv query is written as keywords, not the agent's whole question
+
+
+def _search_terms_state(monkeypatch, reply=None, error=None):
+    import paperqa.agents.tools as tools
+    from paperqa.docs import Docs
+    from paperqa.types import PQASession
+
+    call = AsyncMock(
+        side_effect=error, return_value=SimpleNamespace(text=reply)
+    )
+    monkeypatch.setattr(
+        Settings, "get_summary_llm", lambda self: SimpleNamespace(call_single=call)
+    )
+    monkeypatch.setattr(PQASession, "add_tokens", lambda self, result: None)
+    state = tools.EnvironmentState(docs=Docs(), session=PQASession(question="q"))
+    return tools.SearchArxiv(), state, call
+
+
+@pytest.mark.asyncio
+async def test_search_terms_uses_llm_keywords(monkeypatch) -> None:
+    tool, state, call = _search_terms_state(
+        monkeypatch, reply='"carbon atomic structure isotopes"\n'
+    )
+
+    terms = await tool._search_terms("What are the components of carbon?", state)
+
+    assert terms == "carbon atomic structure isotopes"
+    prompt = call.await_args.kwargs["messages"][0].content
+    assert "What are the components of carbon?" in prompt
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("reply", "error"),
+    [
+        (None, RuntimeError("LLM down")),
+        ("Here are some good keywords you could use for searching arXiv", None),
+        ("", None),
+    ],
+)
+async def test_search_terms_falls_back_to_dropping_filler(
+    monkeypatch, reply, error
+) -> None:
+    tool, state, _ = _search_terms_state(monkeypatch, reply=reply, error=error)
+
+    terms = await tool._search_terms("What are the components of carbon?", state)
+
+    assert terms == "components carbon"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("What are the components of carbon?", "components carbon"),
+        ("Why is the sky blue?", "sky blue"),
+        ("ReAct reasoning acting", "react reasoning acting"),
+        ("What is it?", "what is it"),  # only filler: keep the words
+    ],
+)
+def test_keywords_without_filler(text: str, expected: str) -> None:
+    from paperqa.agents.tools import keywords_without_filler
+
+    assert keywords_without_filler(text) == expected
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_sends_keywords_to_arxiv(arxiv_env, monkeypatch) -> None:
+    import paperqa.agents.tools as tools
+
+    make_tool, state, _, _, _ = arxiv_env
+    tool = make_tool(_articles(1), scores=[0])
+    monkeypatch.setattr(
+        tools.SearchArxiv, "_search_terms", AsyncMock(return_value="carbon isotopes")
+    )
+
+    result = await tool.search_arxiv("What are the components of carbon?", state)
+
+    assert tools.search_arxiv.await_args.args[0] == "carbon isotopes"
+    assert result.startswith("ArXiv search for 'carbon isotopes': found 1")

@@ -1121,6 +1121,26 @@ ARXIV_RELEVANCE_PROMPT = (
     ' for example {{"1": 7, "2": 0}}.'
 )
 ARXIV_ABSTRACT_CHARS = 1500
+ARXIV_QUERY_PROMPT = (
+    "Write an arXiv search query for the text below: 3 to 6 keywords that name"
+    " its scientific topic, without question words or filler words. Reply with"
+    " only the keywords, separated by spaces.\n\nText: {text}"
+)
+ARXIV_QUERY_MAX_WORDS = 8
+# Dropped when the LLM cannot write the query; arXiv matches every word, so
+# 'what', 'are' and 'the' pulled in unrelated papers
+ARXIV_FILLER_WORDS = frozenset(
+    "a an and are as at be by can do does for from how in is it its of on or"
+    " that the their this to was were what when where which who why with"
+    " you your".split()
+)
+
+
+def keywords_without_filler(text: str) -> str:
+    """'What are the components of carbon?' -> 'components carbon'."""
+    words = re.findall(r"[\w-]+", text.lower())
+    kept = [w for w in words if w not in ARXIV_FILLER_WORDS]
+    return " ".join(kept or words)
 
 
 def arxiv_id_pattern(arxiv_id: str) -> re.Pattern[str]:
@@ -1174,6 +1194,26 @@ class SearchArxiv(NamedTool):
     def paper_directory(self) -> pathlib.Path:
         """Downloads go into the paper folder, so they are indexed like any paper."""
         return pathlib.Path(self.settings.agent.index.paper_directory)
+
+    async def _search_terms(self, text: str, state: EnvironmentState) -> str:
+        """Turn a question or query into a short arXiv keyword query.
+
+        The fallbacks pass the agent's whole question, and arXiv matches every word
+        of it, so 'What are the components of carbon?' found papers about 'what'.
+        """
+        try:
+            result = await self.settings.get_summary_llm().call_single(
+                messages=[Message(content=ARXIV_QUERY_PROMPT.format(text=text))]
+            )
+            state.session.add_tokens(result)
+            lines = cast("str", result.text or "").strip().splitlines()
+            keywords = " ".join(re.findall(r"[\w-]+", lines[0] if lines else ""))
+            if 0 < len(keywords.split()) <= ARXIV_QUERY_MAX_WORDS:
+                return keywords
+            logger.info(f"arXiv: unusable query from the LLM: {result.text!r}")
+        except Exception as exc:  # A failed rewrite must not stop the search
+            logger.warning(f"Could not write an arXiv query: {exc!r}")
+        return keywords_without_filler(text)
 
     async def _score_abstracts(
         self, articles: list[dict[str, Any]], state: EnvironmentState
@@ -1322,7 +1362,8 @@ class SearchArxiv(NamedTool):
             return f"ArXiv search already used once for this question. {state.status}"
         self._searched_questions.add(question_key)
 
-        logger.info(f"Starting arXiv search for {query!r}.")
+        text, query = query, await self._search_terms(query, state)
+        logger.info(f"Starting arXiv search for {query!r} (from {text!r}).")
         try:
             total, articles = await search_arxiv(query, limit=self.search_count)
         except (httpx.HTTPError, ET.ParseError) as exc:

@@ -97,18 +97,46 @@ def _articles(count: int) -> list[dict]:
 
 @pytest.fixture(name="arxiv_env")
 def fixture_arxiv_env(monkeypatch, tmp_path):
-    """A SearchArxiv tool with arXiv, PDF downloads and Docs.aadd mocked out."""
+    """A SearchArxiv tool with arXiv, PDF downloads and the paper index faked.
+
+    The fake index holds every PDF in the paper folder, except the file names in
+    make_tool's fail_indexing, which it marks as failed like the real index does.
+    load_mock replaces Docs.aadd_texts, which loads a paper into the session.
+    """
     import paperqa.agents.tools as tools
     from paperqa.docs import Docs
     from paperqa.types import PQASession
 
     settings = Settings()
-    settings.agent.index.paper_directory = tmp_path / "my_papers"
+    paper_folder = tmp_path / "my_papers"
+    settings.agent.index.paper_directory = paper_folder
     state = tools.EnvironmentState(
         docs=Docs(), session=PQASession(question="retrieval")
     )
-    aadd_mock = AsyncMock(return_value="retrieval")
-    monkeypatch.setattr(Docs, "aadd", aadd_mock)
+    load_mock = AsyncMock(return_value=True)
+    monkeypatch.setattr(Docs, "aadd_texts", load_mock)
+    fail_indexing: set[str] = set()
+
+    class FakeIndex:
+        def __init__(self) -> None:
+            self.files = {
+                p.name: "ERROR" if p.name in fail_indexing else "filehash"
+                for p in paper_folder.glob("*.pdf")
+            }
+
+        @property
+        async def index_files(self) -> dict[str, str]:
+            return self.files
+
+        async def get_saved_object(self, file_location: str) -> SimpleNamespace:
+            doc = SimpleNamespace(file_location=file_location)
+            return SimpleNamespace(texts=[], docs={file_location: doc})
+
+    async def fake_get_directory_index(settings, build):
+        assert build, "downloads must be indexed"
+        return FakeIndex()
+
+    monkeypatch.setattr(tools, "get_directory_index", fake_get_directory_index)
 
     downloads: list[str] = []
     real_async_client = httpx.AsyncClient  # keep before patching httpx globally
@@ -122,7 +150,10 @@ def fixture_arxiv_env(monkeypatch, tmp_path):
 
     monkeypatch.setattr(tools.httpx, "AsyncClient", client_factory)
 
-    def make_tool(articles: list[dict], scores: list[int] | None):
+    def make_tool(
+        articles: list[dict], scores: list[int] | None, fail: set[str] = frozenset()
+    ):
+        fail_indexing.update(fail)
         monkeypatch.setattr(
             tools, "search_arxiv", AsyncMock(return_value=(len(articles), articles))
         )
@@ -132,38 +163,56 @@ def fixture_arxiv_env(monkeypatch, tmp_path):
         )
         return tool
 
-    return make_tool, state, aadd_mock, downloads, tmp_path
+    return make_tool, state, load_mock, downloads, tmp_path
 
 
 @pytest.mark.asyncio
 async def test_search_arxiv_download_limit_and_one_call(arxiv_env) -> None:
-    make_tool, state, aadd_mock, downloads, tmp_path = arxiv_env
+    make_tool, state, load_mock, downloads, tmp_path = arxiv_env
     tool = make_tool(_articles(4), scores=[8, 8, 8, 8])
 
     result = await tool.search_arxiv("retrieval", state)
 
     assert "found 4" in result
-    assert "downloaded 3" in result
-    assert aadd_mock.await_count == 3
+    assert "downloaded 3 PDF(s) into the paper folder and added 3 to the index" in result
+    assert "Status: Paper Count=" in result
+    assert load_mock.await_count == 3
 
     second = await tool.search_arxiv("different query", state)
     assert "already used once" in second
+    assert load_mock.await_count == 3  # no second search, no more papers
 
 
 @pytest.mark.asyncio
-async def test_search_arxiv_saves_outside_paper_directory(arxiv_env) -> None:
-    make_tool, state, _, _, tmp_path = arxiv_env
+async def test_search_arxiv_saves_in_paper_folder_and_loads_from_index(
+    arxiv_env,
+) -> None:
+    make_tool, state, load_mock, _, tmp_path = arxiv_env
     tool = make_tool(_articles(1), scores=[9])
 
     await tool.search_arxiv("retrieval", state)
 
-    assert (tmp_path / "arxiv_papers" / "2401.12340.pdf").exists()
-    assert not (tmp_path / "my_papers").exists()
+    assert (tmp_path / "my_papers" / "2401.12340.pdf").exists()
+    # loaded from the index, as paper_search loads papers
+    assert load_mock.await_args.kwargs["doc"].file_location == "2401.12340.pdf"
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_reports_pdf_that_could_not_be_indexed(arxiv_env) -> None:
+    make_tool, state, load_mock, _, tmp_path = arxiv_env
+    tool = make_tool(_articles(2), scores=[9, 8], fail={"2401.12340.pdf"})
+
+    result = await tool.search_arxiv("retrieval", state)
+
+    assert "downloaded 2 PDF(s) into the paper folder and added 1 to the index" in result
+    assert "failed 1." in result
+    assert load_mock.await_count == 1
+    assert (tmp_path / "my_papers" / "2401.12340.pdf").exists()  # kept, not deleted
 
 
 @pytest.mark.asyncio
 async def test_search_arxiv_downloads_only_relevant_best_first(arxiv_env) -> None:
-    make_tool, state, aadd_mock, downloads, _ = arxiv_env
+    make_tool, state, load_mock, downloads, _ = arxiv_env
     tool = make_tool(_articles(5), scores=[2, 9, 4, 6, 0])
 
     result = await tool.search_arxiv("retrieval", state)
@@ -174,34 +223,18 @@ async def test_search_arxiv_downloads_only_relevant_best_first(arxiv_env) -> Non
         "2401.12341.pdf",
         "2401.12343.pdf",
     ]
-    assert aadd_mock.await_count == 2
-
-
-@pytest.mark.asyncio
-async def test_search_arxiv_reuses_pdf_saved_earlier(arxiv_env) -> None:
-    make_tool, state, aadd_mock, downloads, tmp_path = arxiv_env
-    saved = tmp_path / "arxiv_papers" / "2401.12340.pdf"
-    saved.parent.mkdir()
-    saved.write_bytes(b"%PDF-1.4 earlier")
-    tool = make_tool(_articles(1), scores=[7])
-
-    result = await tool.search_arxiv("retrieval", state)
-
-    assert "loaded 1 saved earlier" in result
-    assert not downloads
-    assert aadd_mock.await_count == 1
-    assert saved.read_bytes() == b"%PDF-1.4 earlier"
+    assert load_mock.await_count == 2
 
 
 @pytest.mark.asyncio
 async def test_search_arxiv_keeps_first_results_when_scoring_fails(arxiv_env) -> None:
-    make_tool, state, aadd_mock, _, _ = arxiv_env
+    make_tool, state, load_mock, _, _ = arxiv_env
     tool = make_tool(_articles(5), scores=None)
 
     result = await tool.search_arxiv("retrieval", state)
 
     assert "downloaded 3" in result
-    assert aadd_mock.await_count == 3
+    assert load_mock.await_count == 3
 
 
 @pytest.mark.asyncio
@@ -286,7 +319,7 @@ def _versioned_article(arxiv_id: str) -> dict:
 
 @pytest.mark.asyncio
 async def test_search_arxiv_skips_paper_in_paper_folder(arxiv_env) -> None:
-    make_tool, state, aadd_mock, downloads, tmp_path = arxiv_env
+    make_tool, state, load_mock, downloads, tmp_path = arxiv_env
     (tmp_path / "my_papers" / "sub").mkdir(parents=True)
     (tmp_path / "my_papers" / "sub" / "2401.12340.pdf").write_bytes(b"%PDF-1.4")
     tool = make_tool([_versioned_article("2401.12340v2")], scores=[9])
@@ -295,14 +328,14 @@ async def test_search_arxiv_skips_paper_in_paper_folder(arxiv_env) -> None:
 
     assert "skipped 1 already in the collection" in result
     assert not downloads
-    assert aadd_mock.await_count == 0
+    assert load_mock.await_count == 0
 
 
 @pytest.mark.asyncio
 async def test_search_arxiv_skips_paper_loaded_in_session(arxiv_env) -> None:
     from paperqa.types import DocDetails
 
-    make_tool, state, aadd_mock, downloads, _ = arxiv_env
+    make_tool, state, load_mock, downloads, _ = arxiv_env
     doc = DocDetails(docname="lovelace2024", citation="c", file_location="2401.12340.pdf")
     state.docs.docs[doc.dockey] = doc
     tool = make_tool([_versioned_article("2401.12340v3")], scores=[9])
@@ -314,18 +347,21 @@ async def test_search_arxiv_skips_paper_loaded_in_session(arxiv_env) -> None:
 
 
 @pytest.mark.asyncio
-async def test_search_arxiv_reuses_other_saved_version(arxiv_env) -> None:
-    make_tool, state, aadd_mock, downloads, tmp_path = arxiv_env
-    saved = tmp_path / "arxiv_papers" / "2401.12340v1.pdf"
-    saved.parent.mkdir()
-    saved.write_bytes(b"%PDF-1.4 earlier")
+async def test_search_arxiv_skips_earlier_download_of_other_version(
+    arxiv_env,
+) -> None:
+    make_tool, state, load_mock, downloads, tmp_path = arxiv_env
+    earlier = tmp_path / "my_papers" / "2401.12340v1.pdf"
+    earlier.parent.mkdir()
+    earlier.write_bytes(b"%PDF-1.4 earlier")
     tool = make_tool([_versioned_article("2401.12340v2")], scores=[9])
 
     result = await tool.search_arxiv("retrieval", state)
 
-    assert "loaded 1 saved earlier" in result
+    assert "skipped 1 already in the collection" in result
     assert not downloads
-    assert aadd_mock.await_args.args[0] == saved
+    assert load_mock.await_count == 0
+    assert earlier.read_bytes() == b"%PDF-1.4 earlier"
 
 
 @pytest.mark.asyncio

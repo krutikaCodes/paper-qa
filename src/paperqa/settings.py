@@ -723,17 +723,10 @@ class AgentSettings(BaseModel):
     enable_arxiv_search: bool = Field(
         default=False,
         description=(
-            "Give the agent a tool that searches arXiv for related articles,"
-            " downloads the PDFs whose abstracts are relevant to the question,"
-            " and adds them to the session."
-        ),
-    )
-    arxiv_paper_directory: str | os.PathLike | None = Field(
-        default=None,
-        description=(
-            "Folder for PDFs downloaded by the arXiv tool. None means an"
-            " 'arxiv_papers' folder next to the paper directory, so downloads"
-            " stay out of the paper index."
+            "Give the agent a tool that searches arXiv for related articles"
+            " (at most once per question), downloads up to 3 PDFs whose"
+            " abstracts are relevant to the question into the paper directory,"
+            " and adds them to the index and the session like any other paper."
         ),
     )
     past_answer_min_similarity: float = Field(

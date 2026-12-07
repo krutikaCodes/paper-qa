@@ -33,7 +33,12 @@ from paperqa.types import Context, DocDetails, PQASession, Text
 from paperqa.utils import encode_id
 
 from . import answer_reuse
-from .search import SearchDocumentStorage, SearchIndex, get_directory_index
+from .search import (
+    FAILED_DOCUMENT_ADD_ID,
+    SearchDocumentStorage,
+    SearchIndex,
+    get_directory_index,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -1129,19 +1134,6 @@ def arxiv_id_pattern(arxiv_id: str) -> re.Pattern[str]:
     return re.compile(rf"(?<!\d)(?:{variants})(?!\d)", re.IGNORECASE)
 
 
-def _arxiv_pdf_path(
-    arxiv_id: str, pattern: re.Pattern[str], directory: pathlib.Path
-) -> tuple[pathlib.Path, str]:
-    """Where the PDF goes, and 'reused' if an earlier search saved any version."""
-    saved = next(
-        (p for p in sorted(directory.glob("*.pdf")) if pattern.search(p.name)), None
-    )
-    if saved is not None:
-        return saved, "reused"
-    safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", arxiv_id).strip("._")
-    return directory / f"{safe_id}.pdf", "downloaded"
-
-
 def _arxiv_id_in_docs(pattern: re.Pattern[str], docs: Docs) -> bool:
     """Whether a paper of the session has this arXiv ID, by key, name, DOI or file."""
     return any(
@@ -1179,13 +1171,9 @@ class SearchArxiv(NamedTool):
     previous_searches: dict[str, int] = Field(default_factory=dict)
     settings: Settings = Field(default_factory=Settings)
 
-    def download_directory(self) -> pathlib.Path:
-        """Folder for downloaded PDFs, kept out of the paper index by default."""
-        configured = self.settings.agent.arxiv_paper_directory
-        if configured is not None:
-            return pathlib.Path(configured)
-        paper_directory = pathlib.Path(self.settings.agent.index.paper_directory)
-        return paper_directory.resolve().parent / "arxiv_papers"
+    def paper_directory(self) -> pathlib.Path:
+        """Downloads go into the paper folder, so they are indexed like any paper."""
+        return pathlib.Path(self.settings.agent.index.paper_directory)
 
     async def _score_abstracts(
         self, articles: list[dict[str, Any]], state: EnvironmentState
@@ -1250,19 +1238,21 @@ class SearchArxiv(NamedTool):
 
     def _collection_file_names(self) -> list[str]:
         """File names in the paper folder, i.e. the papers of the collection."""
-        paper_directory = pathlib.Path(self.settings.agent.index.paper_directory)
+        paper_directory = self.paper_directory()
         if not paper_directory.is_dir():
             return []
         return [p.name for p in paper_directory.rglob("*") if p.is_file()]
 
-    async def _add_article(
+    async def _download_article(
         self,
         article: dict[str, Any],
-        directory: pathlib.Path,
         collection_files: list[str],
         state: EnvironmentState,
-    ) -> str:
-        """Add one article; returns 'downloaded', 'reused', 'skipped' or 'failed'."""
+    ) -> pathlib.Path | str:
+        """Save one article's PDF in the paper folder.
+
+        Returns the PDF's path, or 'skipped' (already in the collection) or 'failed'.
+        """
         arxiv_id = str(article["arxiv_id"])
         pattern = arxiv_id_pattern(arxiv_id)
         if _arxiv_id_in_docs(pattern, state.docs) or any(
@@ -1271,37 +1261,51 @@ class SearchArxiv(NamedTool):
             logger.info(f"arXiv: skip {arxiv_id}, already in the collection.")
             return "skipped"
 
-        pdf_path, outcome = _arxiv_pdf_path(arxiv_id, pattern, directory)
+        safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", arxiv_id).strip("._")
+        pdf_path = self.paper_directory() / f"{safe_id}.pdf"
         try:
-            if outcome == "downloaded":
-                await self._fetch_pdf(arxiv_id, pdf_path)
-            else:
-                logger.info(f"arXiv: using {pdf_path}, saved by an earlier search.")
+            await self._fetch_pdf(arxiv_id, pdf_path)
         except (httpx.HTTPError, OSError, ValueError) as exc:
             logger.warning(f"Failed to download arXiv PDF {arxiv_id}: {exc}")
             return "failed"
+        return pdf_path
 
-        title = str(article["title"] or f"arXiv:{arxiv_id}")
-        authors = list(article["authors"] or [])
+    async def _index_and_load(
+        self, pdf_paths: list[pathlib.Path], state: EnvironmentState
+    ) -> int:
+        """Index the downloaded PDFs like any paper of the folder, then load them.
+
+        The papers come into the session from the index, as paper_search loads
+        them, so they have the same metadata and trust score as the other papers.
+        Returns how many PDFs could not be indexed.
+        """
+        if not pdf_paths:
+            return 0
         try:
-            await state.docs.aadd(
-                pdf_path,
-                citation=(
-                    f"{', '.join(authors)} ({article['year'] or 'n.d.'}). {title}. arXiv."
-                ),
-                docname=title,
-                dockey=f"arxiv:{arxiv_id}",
-                title=title,
-                authors=authors or None,
-                settings=self.settings,
-                url=str(article["url"]),
-            )
+            index = await get_directory_index(settings=self.settings, build=True)
+            index_files = await index.index_files
         except Exception as exc:
-            logger.warning(f"Failed to add arXiv PDF {arxiv_id}: {exc}")
-            if outcome == "downloaded":  # only remove a file this call created
-                pdf_path.unlink(missing_ok=True)
-            return "failed"
-        return outcome
+            logger.warning(f"arXiv: could not update the paper index: {exc!r}")
+            return len(pdf_paths)
+        not_indexed = 0
+        for pdf_path in pdf_paths:
+            saved = (
+                await index.get_saved_object(pdf_path.name)
+                if index_files.get(pdf_path.name)
+                not in {None, FAILED_DOCUMENT_ADD_ID}
+                else None
+            )
+            if saved is None:
+                logger.warning(f"arXiv: {pdf_path.name} could not be indexed.")
+                not_indexed += 1
+                continue
+            await state.docs.aadd_texts(
+                texts=saved.texts,
+                doc=next(iter(saved.docs.values())),
+                settings=self.settings,
+            )
+            logger.info(f"arXiv: indexed {pdf_path.name} and added it to the session.")
+        return not_indexed
 
     async def search_arxiv(self, query: str, state: EnvironmentState) -> str:
         """Search arXiv for articles related to the provided topic.
@@ -1333,22 +1337,22 @@ class SearchArxiv(NamedTool):
         selected = self._select_relevant(
             articles, await self._score_abstracts(articles, state)
         )
-        directory = self.download_directory()
-        directory.mkdir(parents=True, exist_ok=True)
+        self.paper_directory().mkdir(parents=True, exist_ok=True)
         collection_files = self._collection_file_names()
         outcomes = [
-            await self._add_article(a, directory, collection_files, state)
-            for a in selected
+            await self._download_article(a, collection_files, state) for a in selected
         ]
+        downloaded = [o for o in outcomes if isinstance(o, pathlib.Path)]
+        not_indexed = await self._index_and_load(downloaded, state)
 
         message = (
             f"ArXiv search for {query!r}: found {len(articles)} of {total} total"
             f" result(s); {len(selected)} relevant enough to add (abstract relevance"
             f" {self.MIN_ABSTRACT_RELEVANCE}/10 or higher); downloaded"
-            f" {outcomes.count('downloaded')} PDF(s); loaded"
-            f" {outcomes.count('reused')} saved earlier; skipped"
+            f" {len(downloaded)} PDF(s) into the paper folder and added"
+            f" {len(downloaded) - not_indexed} to the index; skipped"
             f" {outcomes.count('skipped')} already in the collection; failed"
-            f" {outcomes.count('failed')}."
+            f" {outcomes.count('failed') + not_indexed}."
         )
         logger.info(message)
         return f"{message} {state.status}"

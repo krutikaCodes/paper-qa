@@ -467,3 +467,38 @@ async def test_search_arxiv_sends_keywords_to_arxiv(arxiv_env, monkeypatch) -> N
 
     assert tools.search_arxiv.await_args.args[0] == "carbon isotopes"
     assert result.startswith("ArXiv search for 'carbon isotopes': found 1")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("scores", "searches_arxiv"),
+    [
+        ([], True),  # no evidence
+        ([1, 2], True),  # only weakly relevant evidence
+        ([2, 3], False),  # evidence at the bar answers the question
+        ([9], False),
+    ],
+)
+async def test_arxiv_fallback_bar_is_relevance_3(
+    monkeypatch, scores: list[int], searches_arxiv: bool
+) -> None:
+    import paperqa.agents.tools as tools
+    from paperqa.docs import Docs
+    from paperqa.types import Context, PQASession, Text
+
+    settings = Settings()
+    settings.agent.enable_arxiv_search = True
+    state = tools.EnvironmentState(docs=Docs(), session=PQASession(question="q"))
+    text = Text(text="t", name="paper pages 1-2", doc=tools.DocDetails(docname="p"))
+    state.session.contexts = [
+        Context(context=f"evidence {s}", text=text, score=s, question="q")
+        for s in scores
+    ]
+    search = AsyncMock(return_value="arXiv message")
+    monkeypatch.setattr(tools.SearchArxiv, "search_arxiv", search)
+    tool = tools.GatherEvidence.model_construct(settings=settings)
+
+    message = await tool._arxiv_fallback("q", state)
+
+    assert (search.await_count == 1) is searches_arxiv
+    assert (message == "arXiv message") is searches_arxiv

@@ -444,6 +444,9 @@ class EmptyDocsError(RuntimeError):
 class GatherEvidence(NamedTool):
     TOOL_FN_NAME = "gather_evidence"
     arxiv_fallback_attempted: bool = False
+    # Evidence relevance (0-10) that counts as answering the question; below it on
+    # all evidence, arXiv is searched once (if agent.enable_arxiv_search is on)
+    ARXIV_FALLBACK_MIN_SCORE: ClassVar[int] = 3
     # Phase 2 enhancement 2: added to the tool description if use_trust_score
     TRUST_DESCRIPTION: ClassVar[str] = (
         "\n\nThe result also includes a trust check of the top sources (trust score"
@@ -522,7 +525,11 @@ class GatherEvidence(NamedTool):
             state.session.question = original_question
 
     async def _arxiv_fallback(self, question: str, state: EnvironmentState) -> str:
-        """Search arXiv once when a question found no relevant evidence.
+        """Search arXiv once when a question found no well-supported evidence.
+
+        That is, no evidence for the question scoring ARXIV_FALLBACK_MIN_SCORE or
+        more: weakly relevant evidence (1-2/10) used to stop the fallback even
+        when the papers did not really answer the question.
 
         Gathers evidence again only if arXiv added papers. Returns the arXiv
         status message, or an empty string if arXiv was not searched.
@@ -531,7 +538,8 @@ class GatherEvidence(NamedTool):
             not self.settings.agent.enable_arxiv_search
             or self.arxiv_fallback_attempted
             or any(
-                c.score > 0 and (c.question is None or c.question == question)
+                c.score >= self.ARXIV_FALLBACK_MIN_SCORE
+                and (c.question is None or c.question == question)
                 for c in state.session.contexts
             )
         ):

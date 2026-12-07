@@ -5,7 +5,7 @@ import os
 from collections.abc import Collection
 from datetime import datetime
 from functools import cache
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx
@@ -107,48 +107,12 @@ def to_openalex_select_fields(fields: Collection[str]) -> list[str]:
     return list(selected)
 
 
-async def get_doc_details_from_openalex(  # noqa: PLR0912
-    client: httpx.AsyncClient,
-    doi: str | None = None,
-    title: str | None = None,
-    fields: Collection[str] | None = None,
-    title_similarity_threshold: float = 0.75,
-) -> DocDetails | None:
-    """Get paper details from OpenAlex given a DOI or paper title.
-
-    Args:
-        client: Async HTTP client for any requests.
-        doi: The DOI of the paper.
-        title: The title of the paper.
-        fields: Specific fields to include in the request.
-        title_similarity_threshold: The threshold for title similarity.
-
-    Returns:
-        The details of the document if found, otherwise None.
-
-    Raises:
-        ValueError: If neither DOI nor title is provided.
-        DOINotFoundError: If the paper cannot be found.
-    """
-    mailto = get_openalex_mailto()
-    params = {"mailto": mailto} if mailto else {}
+async def _get_openalex_json(
+    client: httpx.AsyncClient, url: str, params: dict[str, str]
+) -> dict[str, Any]:
+    """One OpenAlex request, retried on timeouts and server errors."""
     api_key = get_openalex_api_key()
     headers = {"api_key": api_key} if api_key else {}
-
-    if doi is title is None:
-        raise ValueError("Either a DOI or title must be provided.")
-
-    url = f"{OPENALEX_BASE_URL}/works"
-    if doi:
-        # this looks wrong but it's now
-        # will compile to a relative url similar to:
-        # https://api.openalex.org/works/https://doi.org/10.7717/peerj.4375
-        url += f"/https://doi.org/{quote(doi, safe='')}"
-    elif title:
-        params["filter"] = f"title.search:{title}"
-
-    if fields:
-        params["select"] = ",".join(to_openalex_select_fields(fields))
     try:
         # Seen on 11/4/2025 with OpenAlex and both a client-level timeout of 15-sec
         # and API request timeout of 15-sec, we repeatedly saw httpx.ConnectTimeout
@@ -187,28 +151,87 @@ async def get_doc_details_from_openalex(  # noqa: PLR0912
     response_data = response.json()
     if response_data.get("status") == "failed":
         raise DOINotFoundError("OpenAlex API returned a failed status for the query.")
+    return response_data
 
-    results_data = response_data
 
-    if params.get("filter") is not None:
-        results_data = results_data["results"]
-        if len(results_data) == 0:
-            raise DOINotFoundError(
-                "OpenAlex API did not return any items for the query."
-            )
-        results_data = results_data[0]
+async def _search_openalex_title(
+    client: httpx.AsyncClient,
+    title: str,
+    params: dict[str, str],
+    title_similarity_threshold: float,
+) -> dict[str, Any]:
+    """Find a work by title, including a retracted one.
+
+    Phase 3: OpenAlex leaves retracted works out of a search unless the filter asks
+    for them (seen 2026-12-06: "title.search:<exact title>" returned 0 results for
+    the retracted arXiv 2306.08997). So when the plain search finds no work with a
+    matching title, search again among retracted works only; without this, every
+    retracted paper got no metadata, and so no retraction status.
+    """
+    for retracted_filter in ("", "is_retracted:true,"):
+        data = await _get_openalex_json(
+            client,
+            f"{OPENALEX_BASE_URL}/works",
+            params | {"filter": f"{retracted_filter}title.search:{title}"},
+        )
+        results = data.get("results") or []
+        if (
+            results
+            and strings_similarity(results[0].get("title") or "", title)
+            >= title_similarity_threshold
+        ):
+            return results[0]
+    raise DOINotFoundError(f"OpenAlex results did not match for title {title!r}.")
+
+
+async def get_doc_details_from_openalex(
+    client: httpx.AsyncClient,
+    doi: str | None = None,
+    title: str | None = None,
+    fields: Collection[str] | None = None,
+    title_similarity_threshold: float = 0.75,
+) -> DocDetails | None:
+    """Get paper details from OpenAlex given a DOI or paper title.
+
+    Args:
+        client: Async HTTP client for any requests.
+        doi: The DOI of the paper.
+        title: The title of the paper.
+        fields: Specific fields to include in the request.
+        title_similarity_threshold: The threshold for title similarity.
+
+    Returns:
+        The details of the document if found, otherwise None.
+
+    Raises:
+        ValueError: If neither DOI nor title is provided.
+        DOINotFoundError: If the paper cannot be found.
+    """
+    if doi is title is None:
+        raise ValueError("Either a DOI or title must be provided.")
+
+    mailto = get_openalex_mailto()
+    params = {"mailto": mailto} if mailto else {}
+    if fields:
+        params["select"] = ",".join(to_openalex_select_fields(fields))
+
+    if doi:
+        # this looks wrong but it's now
+        # will compile to a relative url similar to:
+        # https://api.openalex.org/works/https://doi.org/10.7717/peerj.4375
+        results_data = await _get_openalex_json(
+            client,
+            f"{OPENALEX_BASE_URL}/works/https://doi.org/{quote(doi, safe='')}",
+            params,
+        )
+    else:
+        results_data = await _search_openalex_title(
+            client, cast("str", title), params, title_similarity_threshold
+        )
 
     # openalex keeps the DOI prefix on (we remove)
     if results_data.get("doi"):
         results_data["doi"] = results_data["doi"].removeprefix("https://doi.org/")
-
-    if (
-        doi is None
-        and title
-        and strings_similarity(results_data.get("title", ""), title)
-        < title_similarity_threshold
-    ):
-        raise DOINotFoundError(f"OpenAlex results did not match for title {title!r}.")
 
     if doi and results_data.get("doi") != doi:
         raise DOINotFoundError(f"DOI {doi!r} not found in OpenAlex.")

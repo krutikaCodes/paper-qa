@@ -108,8 +108,9 @@ def low_trust_summary(ranked_contexts: list[Context], max_sources: int) -> str:
     # Phase 3: a paper without metadata has unknown trust, not low trust
     known = [doc for doc in top_docs if has_trust_metadata(doc)]
     unknown_note = (
-        f" Trust of {len(top_docs) - len(known)} source(s) is unknown (no venue,"
-        " citation, year or retraction data); this is not a sign of a weak source."
+        f" Trust of {len(top_docs) - len(known)} source(s) could not be checked: no"
+        " metadata was found, so venue, citations and retraction status are unknown."
+        " Prefer sources with known trust when they support the same claim."
         if len(known) < len(top_docs)
         else ""
     )

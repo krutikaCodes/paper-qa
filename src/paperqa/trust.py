@@ -229,7 +229,9 @@ def get_trust_score(file: Any) -> float:
 
 
 # Shown instead of a number when nothing the score is built from is known
-UNKNOWN_TRUST_TEXT = "unknown (no venue, citation, year or retraction data)"
+UNKNOWN_TRUST_TEXT = (
+    "unknown (no metadata found; venue, citations and retraction status unchecked)"
+)
 
 
 def has_trust_metadata(file: Any) -> bool:

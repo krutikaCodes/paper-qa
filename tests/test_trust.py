@@ -6,13 +6,16 @@ offline: evidence gathering is faked, so there are no API calls.
 
 from typing import Any
 
+import httpx
 import pytest
 from lmi import SparseEmbeddingModel
 
 from paperqa import Docs, Settings
 from paperqa.agents.env import settings_to_tools
 from paperqa.agents.tools import EnvironmentState, GatherEvidence, low_trust_summary
+from paperqa.clients.exceptions import DOINotFoundError
 from paperqa.clients.openalex import (
+    get_doc_details_from_openalex,
     parse_openalex_to_doc_details,
     to_openalex_select_fields,
 )
@@ -220,8 +223,8 @@ def test_warning_skips_papers_without_metadata() -> None:
         [_bare_context("react"), _bare_context("bose")], max_sources=5
     )
     assert "low-trust" not in summary
-    assert "Trust of 2 source(s) is unknown" in summary
-    assert "not a sign of a weak source" in summary
+    assert "Trust of 2 source(s) could not be checked" in summary
+    assert "retraction status are unknown" in summary
 
 
 def test_warning_mixes_known_and_unknown_trust() -> None:
@@ -231,7 +234,7 @@ def test_warning_mixes_known_and_unknown_trust() -> None:
     assert trusted.startswith(
         "Trust check: all top 1 source(s) with known trust are trusted"
     )
-    assert "Trust of 1 source(s) is unknown" in trusted
+    assert "Trust of 1 source(s) could not be checked" in trusted
 
     low = low_trust_summary(
         [_context("preprint", 0.38), _bare_context("react")], max_sources=5
@@ -239,7 +242,7 @@ def test_warning_mixes_known_and_unknown_trust() -> None:
     assert "1 of your top 2 source(s) are low-trust" in low
     assert "preprint (0.38)" in low
     assert "react (" not in low
-    assert "Trust of 1 source(s) is unknown" in low
+    assert "Trust of 1 source(s) could not be checked" in low
 
 
 def test_trust_table_lists_unknown_last() -> None:
@@ -249,3 +252,75 @@ def test_trust_table_lists_unknown_last() -> None:
     rows = table.splitlines()[-2:]
     assert rows[0].endswith("| 0.30 |")
     assert rows[1].endswith("| unknown |")
+
+
+# Phase 3: OpenAlex leaves retracted works out of title searches unless asked
+
+
+RETRACTED_TITLE = (
+    "Exploring the MIT Mathematics and EECS Curriculum Using Large Language Models"
+)
+RETRACTED_WORK = {
+    "title": RETRACTED_TITLE,
+    "doi": "https://doi.org/10.48550/arxiv.2306.08997",
+    "is_retracted": True,
+    "cited_by_count": 50,
+    "publication_year": 2023,
+}
+
+
+async def _openalex_title_lookup(
+    plain_results: list[dict[str, Any]], retracted_results: list[dict[str, Any]]
+) -> tuple[DocDetails | None, list[str]]:
+    """Look up RETRACTED_TITLE against a fake OpenAlex; returns details and filters."""
+    filters: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        query_filter = request.url.params["filter"]
+        filters.append(query_filter)
+        results = (
+            retracted_results
+            if query_filter.startswith("is_retracted:true,")
+            else plain_results
+        )
+        return httpx.Response(200, json={"results": results})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        details = await get_doc_details_from_openalex(client, title=RETRACTED_TITLE)
+    return details, filters
+
+
+@pytest.mark.asyncio
+async def test_openalex_title_lookup_finds_hidden_retracted_work() -> None:
+    details, filters = await _openalex_title_lookup([], [RETRACTED_WORK])
+    assert filters == [
+        f"title.search:{RETRACTED_TITLE}",
+        f"is_retracted:true,title.search:{RETRACTED_TITLE}",
+    ]
+    assert details is not None
+    assert details.is_retracted is True
+    assert details.doi == "10.48550/arxiv.2306.08997"
+
+
+@pytest.mark.asyncio
+async def test_openalex_title_lookup_retries_when_top_result_is_another_paper() -> None:
+    other = RETRACTED_WORK | {"title": "Large Language Models: A Survey"}
+    details, filters = await _openalex_title_lookup([other], [RETRACTED_WORK])
+    assert len(filters) == 2
+    assert details is not None
+    assert details.title == RETRACTED_TITLE
+
+
+@pytest.mark.asyncio
+async def test_openalex_title_lookup_needs_one_request_when_found() -> None:
+    work = RETRACTED_WORK | {"is_retracted": False}
+    details, filters = await _openalex_title_lookup([work], [])
+    assert filters == [f"title.search:{RETRACTED_TITLE}"]
+    assert details is not None
+    assert details.is_retracted is False
+
+
+@pytest.mark.asyncio
+async def test_openalex_title_lookup_not_found_anywhere() -> None:
+    with pytest.raises(DOINotFoundError):
+        await _openalex_title_lookup([], [])

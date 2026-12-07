@@ -252,3 +252,94 @@ async def test_gather_evidence_arxiv_fallback_regathers_only_when_papers_added(
     assert await tool._arxiv_fallback("q", state) == "arXiv message"
     assert collect.await_count == expected_regathers
     assert await tool._arxiv_fallback("q", state) == ""  # arXiv is tried only once
+
+
+@pytest.mark.parametrize(
+    ("text", "matches"),
+    [
+        ("2210.03629.pdf", True),
+        ("2210.03629v1.pdf", True),
+        ("arxiv:2210.03629v3", True),
+        ("10.48550/arXiv.2210.03629", True),
+        ("2004.04906_dense_passage_retrieval.pdf", False),
+        ("2210.036291.pdf", False),
+        ("12210.03629.pdf", False),
+    ],
+)
+def test_arxiv_id_pattern_ignores_version(text: str, matches: bool) -> None:
+    from paperqa.agents.tools import arxiv_id_pattern
+
+    assert bool(arxiv_id_pattern("2210.03629v3").search(text)) is matches
+
+
+def test_arxiv_id_pattern_old_style_id() -> None:
+    from paperqa.agents.tools import arxiv_id_pattern
+
+    pattern = arxiv_id_pattern("hep-ex/0412016v2")
+    assert pattern.search("hep-ex_0412016v2.pdf")
+    assert pattern.search("arxiv:hep-ex/0412016")
+
+
+def _versioned_article(arxiv_id: str) -> dict:
+    return _articles(1)[0] | {"arxiv_id": arxiv_id}
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_skips_paper_in_paper_folder(arxiv_env) -> None:
+    make_tool, state, aadd_mock, downloads, tmp_path = arxiv_env
+    (tmp_path / "my_papers" / "sub").mkdir(parents=True)
+    (tmp_path / "my_papers" / "sub" / "2401.12340.pdf").write_bytes(b"%PDF-1.4")
+    tool = make_tool([_versioned_article("2401.12340v2")], scores=[9])
+
+    result = await tool.search_arxiv("retrieval", state)
+
+    assert "skipped 1 already in the collection" in result
+    assert not downloads
+    assert aadd_mock.await_count == 0
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_skips_paper_loaded_in_session(arxiv_env) -> None:
+    from paperqa.types import DocDetails
+
+    make_tool, state, aadd_mock, downloads, _ = arxiv_env
+    doc = DocDetails(docname="lovelace2024", citation="c", file_location="2401.12340.pdf")
+    state.docs.docs[doc.dockey] = doc
+    tool = make_tool([_versioned_article("2401.12340v3")], scores=[9])
+
+    result = await tool.search_arxiv("retrieval", state)
+
+    assert "skipped 1 already in the collection" in result
+    assert not downloads
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_reuses_other_saved_version(arxiv_env) -> None:
+    make_tool, state, aadd_mock, downloads, tmp_path = arxiv_env
+    saved = tmp_path / "arxiv_papers" / "2401.12340v1.pdf"
+    saved.parent.mkdir()
+    saved.write_bytes(b"%PDF-1.4 earlier")
+    tool = make_tool([_versioned_article("2401.12340v2")], scores=[9])
+
+    result = await tool.search_arxiv("retrieval", state)
+
+    assert "loaded 1 saved earlier" in result
+    assert not downloads
+    assert aadd_mock.await_args.args[0] == saved
+
+
+@pytest.mark.asyncio
+async def test_search_arxiv_error_message_has_status(monkeypatch) -> None:
+    import paperqa.agents.tools as tools
+    from paperqa.docs import Docs
+    from paperqa.types import PQASession
+
+    monkeypatch.setattr(
+        tools, "search_arxiv", AsyncMock(side_effect=httpx.ConnectError("offline"))
+    )
+    state = tools.EnvironmentState(docs=Docs(), session=PQASession(question="q"))
+
+    result = await tools.SearchArxiv().search_arxiv("q", state)
+
+    assert result.startswith("Error while searching arXiv: offline.")
+    assert "Status: Paper Count=0" in result

@@ -1118,12 +1118,47 @@ ARXIV_RELEVANCE_PROMPT = (
 ARXIV_ABSTRACT_CHARS = 1500
 
 
-def _arxiv_id_in_docs(arxiv_id: str, docs: Docs) -> bool:
+def arxiv_id_pattern(arxiv_id: str) -> re.Pattern[str]:
+    """Match an arXiv ID in any version, e.g. '2210.03629v3' in '2210.03629.pdf'.
+
+    The version suffix is dropped, and an old-style ID's '/' may be saved as '_'
+    in a file name ('hep-ex/0412016v2' matches 'hep-ex_0412016v2.pdf').
+    """
+    base = re.sub(r"v\d+$", "", arxiv_id.strip())
+    variants = "|".join(re.escape(v) for v in sorted({base, base.replace("/", "_")}))
+    return re.compile(rf"(?<!\d)(?:{variants})(?!\d)", re.IGNORECASE)
+
+
+def _arxiv_pdf_path(
+    arxiv_id: str, pattern: re.Pattern[str], directory: pathlib.Path
+) -> tuple[pathlib.Path, str]:
+    """Where the PDF goes, and 'reused' if an earlier search saved any version."""
+    saved = next(
+        (p for p in sorted(directory.glob("*.pdf")) if pattern.search(p.name)), None
+    )
+    if saved is not None:
+        return saved, "reused"
+    safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", arxiv_id).strip("._")
+    return directory / f"{safe_id}.pdf", "downloaded"
+
+
+def _arxiv_id_in_docs(pattern: re.Pattern[str], docs: Docs) -> bool:
+    """Whether a paper of the session has this arXiv ID, by key, name, DOI or file."""
     return any(
-        arxiv_id in str(doc.dockey)
-        or arxiv_id in str(doc.docname)
-        or arxiv_id in str(doc.citation)
-        or arxiv_id in str(getattr(doc, "other", {}))
+        pattern.search(
+            " ".join(
+                str(value)
+                for value in (
+                    doc.dockey,
+                    doc.docname,
+                    doc.citation,
+                    getattr(doc, "doi", None),
+                    getattr(doc, "file_location", None),
+                    getattr(doc, "other", None),
+                )
+                if value
+            )
+        )
         for doc in docs.docs.values()
     )
 
@@ -1213,20 +1248,30 @@ class SearchArxiv(NamedTool):
             pdf_path.write_bytes(response.content)
         logger.info(f"arXiv: saved {arxiv_id} to {pdf_path}.")
 
+    def _collection_file_names(self) -> list[str]:
+        """File names in the paper folder, i.e. the papers of the collection."""
+        paper_directory = pathlib.Path(self.settings.agent.index.paper_directory)
+        if not paper_directory.is_dir():
+            return []
+        return [p.name for p in paper_directory.rglob("*") if p.is_file()]
+
     async def _add_article(
         self,
         article: dict[str, Any],
         directory: pathlib.Path,
+        collection_files: list[str],
         state: EnvironmentState,
     ) -> str:
         """Add one article; returns 'downloaded', 'reused', 'skipped' or 'failed'."""
         arxiv_id = str(article["arxiv_id"])
-        if _arxiv_id_in_docs(arxiv_id, state.docs):
+        pattern = arxiv_id_pattern(arxiv_id)
+        if _arxiv_id_in_docs(pattern, state.docs) or any(
+            pattern.search(name) for name in collection_files
+        ):
+            logger.info(f"arXiv: skip {arxiv_id}, already in the collection.")
             return "skipped"
 
-        safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", arxiv_id).strip("._")
-        pdf_path = directory / f"{safe_id}.pdf"
-        outcome = "reused" if pdf_path.exists() else "downloaded"
+        pdf_path, outcome = _arxiv_pdf_path(arxiv_id, pattern, directory)
         try:
             if outcome == "downloaded":
                 await self._fetch_pdf(arxiv_id, pdf_path)
@@ -1278,7 +1323,7 @@ class SearchArxiv(NamedTool):
             total, articles = await search_arxiv(query, limit=self.search_count)
         except (httpx.HTTPError, ET.ParseError) as exc:
             logger.warning(f"Failed to search arXiv for {query!r}: {exc}")
-            return f"Error while searching arXiv: {exc}"
+            return f"Error while searching arXiv: {exc}. {state.status}"
         logger.info(
             f"arXiv search for {query!r} returned {len(articles)} of {total} results."
         )
@@ -1290,7 +1335,11 @@ class SearchArxiv(NamedTool):
         )
         directory = self.download_directory()
         directory.mkdir(parents=True, exist_ok=True)
-        outcomes = [await self._add_article(a, directory, state) for a in selected]
+        collection_files = self._collection_file_names()
+        outcomes = [
+            await self._add_article(a, directory, collection_files, state)
+            for a in selected
+        ]
 
         message = (
             f"ArXiv search for {query!r}: found {len(articles)} of {total} total"

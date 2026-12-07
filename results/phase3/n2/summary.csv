@@ -1,0 +1,11 @@
+label,arxiv_search,question_no,question,supported_answer,papers_downloaded,downloaded_arxiv_ids,time_s,cost_usd
+n2-off,off,1,is fluid dynamics solved?,no,0,,57.7,0.0960
+n2-off,off,2,Does thermodynamics explain the big bang?,no,0,,69.7,0.1201
+n2-off,off,3,Will New York City rust?,no,0,,34.4,0.0508
+n2-off,off,4,Are we inside a black hole?,no,0,,55.6,0.1133
+n2-off,off,5,Is string theory provable?,no,0,,49.4,0.0828
+n2-on,on,1,is fluid dynamics solved?,yes,3,physics/0110046v1; 1706.00287v1; 1812.02837v1,80.4,0.0807
+n2-on,on,2,Does thermodynamics explain the big bang?,no,2,2204.11608v1; 2406.06745v3,88.4,0.1218
+n2-on,on,3,Will New York City rust?,no,0,,35.3,0.0549
+n2-on,on,4,Are we inside a black hole?,no,0,,40.9,0.0827
+n2-on,on,5,Is string theory provable?,yes,2,0912.3160v2; 1109.0955v2,56.7,0.0591

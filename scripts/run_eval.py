@@ -67,6 +67,8 @@ RESULT_COLUMNS = [
     # Phase 3 N1 (reuse past answers)
     "past_answer_reused", "past_answer_question", "past_answer_similarity",
     "past_answer_note",
+    # Phase 3 N2 (arXiv search)
+    "supported_answer", "arxiv_searches", "arxiv_downloaded", "arxiv_downloaded_ids",
 ]
 # --clients names -> metadata client classes in paperqa.clients
 CLIENT_CLASSES = {
@@ -338,6 +340,7 @@ async def run_one(
     log_text = (out_dir / "logs" / log_name).read_text(encoding="utf-8")
     low_trust_warnings = log_text.count("source(s) are low-trust")  # E2 warnings shown
     past = past_answer_result(log_text)  # Phase 3 N1
+    arxiv = arxiv_result(log_text)  # Phase 3 N2
 
     with (out_dir / "logs" / log_name).open("a", encoding="utf-8") as f:
         f.write(f"\n\n===== STATUS: {response.status} =====\n{session.formatted_answer}\n")
@@ -393,6 +396,10 @@ async def run_one(
         "cited_low_trust_names": "; ".join(low_trust),
         "low_trust_warnings": low_trust_warnings,
         **past,
+        "supported_answer": (
+            "yes" if cited_docs and CANNOT_ANSWER_PHRASE not in session.answer else "no"
+        ),
+        **arxiv,
     }
 
 
@@ -413,6 +420,17 @@ def past_answer_result(log_text: str) -> dict[str, Any]:
     }
 
 
+def arxiv_result(log_text: str) -> dict[str, Any]:
+    """Phase 3 N2: arXiv searches made and PDFs saved in the paper folder, from the log."""
+    saved = ARXIV_SAVED.findall(log_text)
+    return {
+        "arxiv_searches": log_text.count("Starting arXiv search for"),
+        "arxiv_downloaded": len(saved),
+        "arxiv_downloaded_ids": "; ".join(saved),
+    }
+
+
+ARXIV_SAVED = re.compile(r"arXiv: saved (\S+) to ")
 PAST_REUSED = re.compile(
     r"Reused evidence from a past answer: .*? from the past question (['\"])(.*?)\1"
     r" \(similarity ([0-9.]+)\)"
@@ -447,6 +465,11 @@ def summarize(results_csv: Path, label: str) -> None:
     ]:
         print(f"  avg {col:<28} {avg(col):>8} {unit}")
     print(f"  cannot_answer: {sum(r['cannot_answer'] == 'True' for r in rows)} of {len(rows)} runs")
+    if any(r.get("supported_answer") for r in rows):  # Phase 3 N2 columns
+        supported = sum(r["supported_answer"] == "yes" for r in rows)
+        downloaded = sum(int(r["arxiv_downloaded"] or 0) for r in rows)
+        print(f"  supported answer: {supported} of {len(rows)} runs")
+        print(f"  arXiv papers downloaded: {downloaded}")
     if any(r.get("past_answer_reused") for r in rows):  # Phase 3 N1 was on
         reused = sum(r["past_answer_reused"] == "True" for r in rows)
         print(f"  past answer reused: {reused} of {len(rows)} runs")

@@ -1,0 +1,66 @@
+2026-12-06 23:53:36,848 INFO paperqa.agents.tools: Starting paper search for 'fluid dynamics solved unsolved problems'.
+2026-12-06 23:53:36,848 INFO paperqa.agents.tools: Starting paper search for 'Navier-Stokes equations open problems'.
+2026-12-06 23:53:36,917 INFO paperqa.agents.tools: paper_search for query 'fluid dynamics solved unsolved problems' and offset 0 returned 8 papers.
+2026-12-06 23:53:36,917 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-06 23:53:36,917 INFO paperqa.agents.tools: paper_search for query 'Navier-Stokes equations open problems' and offset 0 returned 8 papers.
+2026-12-06 23:53:36,925 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-06 23:53:37,588 INFO paperqa.agents.tools: gather_evidence starting for question 'is fluid dynamics solved'.
+2026-12-06 23:53:43,269 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0141
+2026-12-06 23:53:43,914 INFO paperqa.agents.tools: Starting arXiv search for 'fluid dynamics Navier-Stokes equations computational fluid dynamics' (from 'is fluid dynamics solved').
+2026-12-06 23:53:45,255 INFO paperqa.agents.tools: arXiv search for 'fluid dynamics Navier-Stokes equations computational fluid dynamics' returned 8 of 1121959 results.
+2026-12-06 23:53:46,145 INFO paperqa.agents.tools: arXiv: keep 1706.00287v1 (relevance 6/10): 'Stochastic partial differential fluid equations as a diffusive limit of deterministic Lagrangian multi-time dynamics'
+2026-12-06 23:53:46,145 INFO paperqa.agents.tools: arXiv: skip 1210.4078v1 (relevance 2/10): 'Droplet break-up with negative momentum Fluid Dynamics Videos'
+2026-12-06 23:53:46,145 INFO paperqa.agents.tools: arXiv: skip 2503.13774v1 (relevance 4/10): 'Jamming of Elastoviscoplastic fluids in Elastic Turbulence'
+2026-12-06 23:53:46,145 INFO paperqa.agents.tools: arXiv: keep 1812.02837v1 (relevance 5/10): 'Modelling fluid deformable surfaces with an emphasis on biological interfaces'
+2026-12-06 23:53:46,145 INFO paperqa.agents.tools: arXiv: keep physics/0110046v1 (relevance 7/10): 'Numerical evidence of breaking of vortex lines in an ideal fluid'
+2026-12-06 23:53:46,145 INFO paperqa.agents.tools: arXiv: keep 1010.3780v3 (relevance 5/10): 'Fluid Mixing from Viscous Fingering'
+2026-12-06 23:53:46,145 INFO paperqa.agents.tools: arXiv: skip 1712.04647v8 (relevance 3/10): 'On the brachistochrone of a fluid-filled cylinder'
+2026-12-06 23:53:46,147 INFO paperqa.agents.tools: arXiv: skip physics/0304041v1 (relevance 1/10): 'Message Passing Fluids: molecules as processes in parallel computational fluids'
+2026-12-06 23:53:48,070 INFO paperqa.agents.tools: arXiv: saved physics/0110046v1 to C:\Users\mpwel\.pqa\n2_papers\n2-on\physics_0110046v1.pdf.
+2026-12-06 23:53:51,054 INFO paperqa.agents.tools: arXiv: saved 1706.00287v1 to C:\Users\mpwel\.pqa\n2_papers\n2-on\1706.00287v1.pdf.
+2026-12-06 23:53:55,132 INFO paperqa.agents.tools: arXiv: saved 1812.02837v1 to C:\Users\mpwel\.pqa\n2_papers\n2-on\1812.02837v1.pdf.
+2026-12-06 23:54:15,097 INFO paperqa.agents.tools: arXiv: indexed physics_0110046v1.pdf and added it to the session.
+2026-12-06 23:54:15,102 INFO paperqa.agents.tools: arXiv: indexed 1706.00287v1.pdf and added it to the session.
+2026-12-06 23:54:15,102 INFO paperqa.agents.tools: arXiv: indexed 1812.02837v1.pdf and added it to the session.
+2026-12-06 23:54:15,102 INFO paperqa.agents.tools: ArXiv search for 'fluid dynamics Navier-Stokes equations computational fluid dynamics': found 8 of 1121959 total result(s); 3 relevant enough to add (abstract relevance 5/10 or higher); downloaded 3 PDF(s) into the paper folder and added 3 to the index; skipped 0 already in the collection; skipped 0 too large (over 20 MB) or not a valid PDF; failed 0.
+2026-12-06 23:54:21,518 INFO paperqa.agents.tools: gather_evidence starting for question 'is fluid dynamics solved'.
+2026-12-06 23:54:27,195 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0474
+2026-12-06 23:54:27,932 INFO paperqa.agents.tools: arXiv: Not searching arXiv: your papers already gave 1 piece(s) of relevant evidence (relevance 3/10 or higher). Answer from them.
+2026-12-06 23:54:29,633 INFO paperqa.agents.tools: Starting paper search for 'turbulence modeling challenges'.
+2026-12-06 23:54:29,633 INFO paperqa.agents.tools: Starting paper search for 'computational fluid dynamics limitations'.
+2026-12-06 23:54:29,722 INFO paperqa.agents.tools: paper_search for query 'computational fluid dynamics limitations' and offset 0 returned 8 papers.
+2026-12-06 23:54:29,723 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0474
+2026-12-06 23:54:29,723 INFO paperqa.agents.tools: paper_search for query 'turbulence modeling challenges' and offset 0 returned 8 papers.
+2026-12-06 23:54:29,724 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0474
+2026-12-06 23:54:30,723 INFO paperqa.agents.tools: Starting paper search for 'Navier-Stokes existence uniqueness regularity'.
+2026-12-06 23:54:30,743 INFO paperqa.agents.tools: paper_search for query 'Navier-Stokes existence uniqueness regularity' and offset 0 returned 3 papers.
+2026-12-06 23:54:30,743 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0474
+2026-12-06 23:54:31,605 INFO paperqa.agents.tools: gather_evidence starting for question 'is fluid dynamics solved - what are the open problems and unsolved aspects'.
+2026-12-06 23:54:39,948 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=3 | Current Evidence=4 | Current Cost=$0.0626
+2026-12-06 23:54:40,755 INFO paperqa.agents.tools: gather_evidence starting for question 'is fluid dynamics solved - what are the open problems and unsolved aspects'.
+2026-12-06 23:54:48,934 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=3 | Current Evidence=4 | Current Cost=$0.0779
+2026-12-06 23:54:49,552 INFO paperqa.agents.tools: Generating answer for 'is fluid dynamics solved?'.
+2026-12-06 23:54:53,234 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=3 | Current Evidence=4 | Current Cost=$0.0807
+2026-12-06 23:54:54,059 INFO paperqa.agents.tools: Completing 'is fluid dynamics solved?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: is fluid dynamics solved?
+
+No, fluid dynamics is not solved. Multiple fundamental problems remain unresolved across different regimes and phenomena.
+
+In ideal fluid dynamics, singularity formation mechanisms remain poorly understood. Vortex line breaking occurs at timescales much shorter than the characteristic turnover time, yet the physical mechanisms driving this collapse and the emergence of multiple spatial scales remain unclear (kuznetsov2005numericalevidenceof pages 7-12). Complete understanding of these phenomena in ideal fluids is explicitly identified as an open problem.
+
+Theoretical approaches to fluid dynamics under uncertainty, such as stochastic partial differential equations derived through homogenization theory, provide frameworks for modeling fluid behavior with fast chaotic fluctuations, but these represent effective descriptions rather than complete solutions to the underlying fluid dynamics equations (cotter2017stochasticpartialdifferential pages 6-8).
+
+In biological fluid dynamics, significant gaps persist in understanding active deformable surfaces. Key unresolved questions include the mechanisms of polarization acquisition in cell migration, the persistence of cortical flows, and the interplay between interfacial flows and cell shape changes (torressanchez2019modellingfluiddeformable pages 38-41). Additionally, bulk dissipation effects at scales comparable to the Saffman-Delbrück length remain incompletely characterized, and the complex competition between myosin activity and actin turnover is not fully understood.
+
+These open problems span ideal fluids, stochastic systems, and biological interfaces, indicating that comprehensive understanding of fluid dynamics remains incomplete.
+
+References
+
+1. (kuznetsov2005numericalevidenceof pages 7-12): Evgeniy A. Kuznetsov, Olga M. Podvigina, and Vladislav A. Zheligovsky. Numerical evidence of breaking of vortex lines in an ideal fluid. Kluwer Academic Publishers eBooks, Dec 2005. URL: https://doi.org/10.1007/0-306-48420-x\_37, doi:10.1007/0-306-48420-x\_37. This article has 3 citations.
+
+2. (cotter2017stochasticpartialdifferential pages 6-8): C. J. Cotter, G. A. Gottwald, and D. D. Holm. Stochastic partial differential fluid equations as a diffusive limit of deterministic lagrangian multi-time dynamics. Proceedings of the Royal Society A Mathematical Physical and Engineering Sciences, Sep 2017. URL: https://doi.org/10.1098/rspa.2017.0388, doi:10.1098/rspa.2017.0388. This article has 85 citations and is from a highest quality peer-reviewed journal.
+
+3. (torressanchez2019modellingfluiddeformable pages 38-41): Alejandro Torres-S'anchez, Daniel Mill'an, and Marino Arroyo. Modelling fluid deformable surfaces with an emphasis on biological interfaces. Journal of Fluid Mechanics, Jun 2019. URL: https://doi.org/10.1017/jfm.2019.341, doi:10.1017/jfm.2019.341. This article has 134 citations and is from a highest quality peer-reviewed journal.

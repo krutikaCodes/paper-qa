@@ -1,0 +1,59 @@
+2026-12-06 23:57:41,853 INFO paperqa.agents.tools: Starting paper search for 'string theory provable testable'.
+2026-12-06 23:57:41,853 INFO paperqa.agents.tools: Starting paper search for 'string theory falsifiability experimental evidence'.
+2026-12-06 23:57:41,928 INFO paperqa.agents.tools: paper_search for query 'string theory provable testable' and offset 0 returned 8 papers.
+2026-12-06 23:57:41,928 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-06 23:57:41,928 INFO paperqa.agents.tools: paper_search for query 'string theory falsifiability experimental evidence' and offset 0 returned 8 papers.
+2026-12-06 23:57:41,928 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-06 23:57:42,639 INFO paperqa.agents.tools: gather_evidence starting for question 'Is string theory provable?'.
+2026-12-06 23:57:48,482 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0148
+2026-12-06 23:57:49,062 INFO paperqa.agents.tools: Starting arXiv search for 'string theory mathematical proof testability' (from 'Is string theory provable?').
+2026-12-06 23:57:50,404 INFO paperqa.agents.tools: arXiv search for 'string theory mathematical proof testability' returned 8 of 984735 results.
+2026-12-06 23:57:51,421 INFO paperqa.agents.tools: arXiv: keep 1109.0955v2 (relevance 6/10): 'Survey of mathematical foundations of QFT and perturbative string theory'
+2026-12-06 23:57:51,421 INFO paperqa.agents.tools: arXiv: skip 0802.3249v1 (relevance 4/10): 'From Dual Models to String Theory'
+2026-12-06 23:57:51,421 INFO paperqa.agents.tools: arXiv: skip hep-th/0612004v1 (relevance 2/10): 'String Theory: A Theory of Unification'
+2026-12-06 23:57:51,421 INFO paperqa.agents.tools: arXiv: skip 1201.6606v1 (relevance 3/10): 'Quantum backreaction in string theory'
+2026-12-06 23:57:51,423 INFO paperqa.agents.tools: arXiv: skip 2205.05434v1 (relevance 0/10): 'A polynomial time algorithm for local testability and its level'
+2026-12-06 23:57:51,423 INFO paperqa.agents.tools: arXiv: skip hep-th/9707234v2 (relevance 2/10): 'Variational Approach to Quantum Field Theory: Gaussian Approximation and the Perturbative Expansion around It'
+2026-12-06 23:57:51,423 INFO paperqa.agents.tools: arXiv: skip 1508.05815v1 (relevance 2/10): 'Thermo Field Dynamics of strings with definite boundary conditions'
+2026-12-06 23:57:51,423 INFO paperqa.agents.tools: arXiv: keep 0912.3160v2 (relevance 9/10): 'String Theory and General Methodology; a Reciprocal Evaluation'
+2026-12-06 23:57:53,231 INFO paperqa.agents.tools: arXiv: saved 0912.3160v2 to C:\Users\mpwel\.pqa\n2_papers\n2-on\0912.3160v2.pdf.
+2026-12-06 23:57:56,073 INFO paperqa.agents.tools: arXiv: saved 1109.0955v2 to C:\Users\mpwel\.pqa\n2_papers\n2-on\1109.0955v2.pdf.
+2026-12-06 23:57:59,380 WARNING paperqa.clients.client_models: Metadata not found for String Theory and General Methodology; a Reciprocal Evaluation in OpenAlexProvider.
+2026-12-06 23:58:05,528 WARNING paperqa.clients.client_models: HTTP 429 error for Survey of Mathematical Foundations of QFT and Perturbative String Theory in OpenAlexProvider, skipping this provider.
+2026-12-06 23:58:07,972 INFO paperqa.agents.tools: arXiv: indexed 0912.3160v2.pdf and added it to the session.
+2026-12-06 23:58:07,976 INFO paperqa.agents.tools: arXiv: indexed 1109.0955v2.pdf and added it to the session.
+2026-12-06 23:58:07,976 INFO paperqa.agents.tools: ArXiv search for 'string theory mathematical proof testability': found 8 of 984735 total result(s); 2 relevant enough to add (abstract relevance 5/10 or higher); downloaded 2 PDF(s) into the paper folder and added 2 to the index; skipped 0 already in the collection; skipped 0 too large (over 20 MB) or not a valid PDF; failed 0.
+2026-12-06 23:58:15,289 INFO paperqa.agents.tools: gather_evidence starting for question 'Is string theory provable?'.
+2026-12-06 23:58:21,987 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0431
+2026-12-06 23:58:23,589 INFO paperqa.agents.tools: Starting paper search for 'string theory mathematical consistency proof'.
+2026-12-06 23:58:23,589 INFO paperqa.agents.tools: Starting paper search for 'string theory verification problem philosophy of science'.
+2026-12-06 23:58:23,657 INFO paperqa.agents.tools: paper_search for query 'string theory verification problem philosophy of science' and offset 0 returned 8 papers.
+2026-12-06 23:58:23,657 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0431
+2026-12-06 23:58:23,659 INFO paperqa.agents.tools: paper_search for query 'string theory mathematical consistency proof' and offset 0 returned 8 papers.
+2026-12-06 23:58:23,659 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0431
+2026-12-06 23:58:24,714 INFO paperqa.agents.tools: Starting paper search for 'string theory predictions observational tests'.
+2026-12-06 23:58:24,755 INFO paperqa.agents.tools: paper_search for query 'string theory predictions observational tests' and offset 0 returned 8 papers.
+2026-12-06 23:58:24,755 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0431
+2026-12-06 23:58:25,426 INFO paperqa.agents.tools: gather_evidence starting for question 'Is string theory provable?'.
+2026-12-06 23:58:31,999 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0564
+2026-12-06 23:58:32,589 INFO paperqa.agents.tools: Generating answer for 'Is string theory provable?'.
+2026-12-06 23:58:35,926 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0591
+2026-12-06 23:58:36,689 INFO paperqa.agents.tools: Completing 'Is string theory provable?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: Is string theory provable?
+
+String theory is not currently provable. From a logical positivist perspective, string theory fails verification criteria because it has not produced new testable predictions, and the defense that it is "verifiable in principle" using larger accelerators is insufficient—actual empirical connection is required (Johansson0912 pages 6-9). While string theory could theoretically achieve status as a calculational tool if it reproduced existing data, it currently offers no advantage over existing theories and lacks the empirical support needed for proof (Johansson0912 pages 6-9).
+
+The fundamental obstacle is string theory's lack of testable predictions despite decades of research (Johansson0912 pages 1-4). Critics argue this inability to produce new testable predictions represents a fundamental problem for the theory's scientific validity (Johansson0912 pages 1-4). From a Popperian perspective, string theory has not yet produced truly scientific theory in the Popperian sense, as it currently lacks testable implications and empirical predictions (Johansson0912 pages 11-14).
+
+However, the context suggests this limitation may be temporary rather than permanent (Johansson0912 pages 11-14). Additionally, string theorists have become increasingly pessimistic about deriving unique values of natural constants, with many different string theory models potentially existing (Johansson0912 pages 6-9). Until string theory generates empirically testable predictions and demonstrates predictive power beyond existing theories, it cannot be considered provable by standard scientific methodology.
+
+References
+
+1. (Johansson0912 pages 6-9): Johansson, Lars-Göran, and Keizo Matsubara. "String Theory and General Methodology; a Reciprocal Evaluation." *arXiv*, vol. 0912.3160v2, 10 Oct. 2011, arxiv.org/abs/0912.3160.
+
+2. (Johansson0912 pages 1-4): Johansson, Lars-Göran, and Keizo Matsubara. "String Theory and General Methodology; a Reciprocal Evaluation." *arXiv*, vol. 0912.3160v2, 10 Oct. 2011, arxiv.org/abs/0912.3160.
+
+3. (Johansson0912 pages 11-14): Johansson, Lars-Göran, and Keizo Matsubara. "String Theory and General Methodology; a Reciprocal Evaluation." *arXiv*, vol. 0912.3160v2, 10 Oct. 2011, arxiv.org/abs/0912.3160.

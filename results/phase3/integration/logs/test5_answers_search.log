@@ -1,0 +1,37 @@
+﻿pqa -i phase3_integration_answers_all_on search PaperQA2
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\SENG Fall-2026\paper-qa\.venv\Scripts\pqa.exe\__main__.py", line 5, in <module>
+  File "C:\SENG Fall-2026\paper-qa\src\paperqa\agents\__init__.py", line 241, in main
+    search_query(args.query, args.index, settings)
+  File "C:\SENG Fall-2026\paper-qa\src\paperqa\agents\__init__.py", line 128, in search_query
+    return run_or_ensure(
+           ^^^^^^^^^^^^^^
+  File "C:\SENG Fall-2026\paper-qa\src\paperqa\utils.py", line 241, in run_or_ensure
+    return loop.run_until_complete(coro)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python312\Lib\asyncio\base_events.py", line 664, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\SENG Fall-2026\paper-qa\src\paperqa\agents\main.py", line 427, in index_search
+    for a in await index_to_query.query(query=query, keep_filenames=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\SENG Fall-2026\paper-qa\src\paperqa\agents\search.py", line 428, in query
+    await self.get_saved_object(
+  File "C:\SENG Fall-2026\paper-qa\src\paperqa\agents\search.py", line 387, in get_saved_object
+    async with await anyio.open_file(
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\SENG Fall-2026\paper-qa\.venv\Lib\site-packages\anyio\_core\_fileio.py", line 229, in open_file
+    fp = await to_thread.run_sync(
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\SENG Fall-2026\paper-qa\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\SENG Fall-2026\paper-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\SENG Fall-2026\paper-qa\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Krutika\\.pqa\\indexes\\phase3_integration_answers_all_on\\docs\\f2084bc2bcf5e93d4a1dbdc0eac2b4bb.zip'

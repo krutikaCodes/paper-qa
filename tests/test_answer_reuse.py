@@ -268,3 +268,36 @@ def test_module_documents_the_rules() -> None:
     assert "every paper it used is still in the current paper index" in (
         answer_reuse.__doc__ or ""
     )
+
+
+@pytest.mark.parametrize("name", ["answers", "custom_answers"])
+@pytest.mark.asyncio
+async def test_cli_search_reads_answers_index_with_any_name(tmp_path: Any, name: str) -> None:
+    """`pqa -i <name> search` reads an answers index saved under agent.answers_index_name."""
+    from paperqa.agents import search_query
+    from paperqa.agents.search import SearchDocumentStorage, SearchIndex
+
+    saved = _saved("How does Toolformer call APIs?")
+    index = SearchIndex(
+        fields=[*SearchIndex.REQUIRED_FIELDS, "question"],
+        index_name=name,
+        index_directory=tmp_path,
+        storage=SearchDocumentStorage.JSON_MODEL_DUMP,
+    )
+    await index.add_document(
+        {
+            "file_location": str(saved.session.id),
+            "body": saved.session.answer,
+            "question": saved.session.question,
+        },
+        document=saved,
+    )
+    await index.save_index()
+
+    settings = Settings()
+    settings.agent.index.index_directory = tmp_path
+    settings.agent.answers_index_name = name
+    results = await search_query("Toolformer", name, settings)
+    assert len(results) == 1
+    assert isinstance(results[0][0], AnswerResponse)
+    assert results[0][0].session.question == "How does Toolformer call APIs?"

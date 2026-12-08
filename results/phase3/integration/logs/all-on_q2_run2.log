@@ -1,0 +1,47 @@
+2026-12-08 12:23:23,500 INFO paperqa.agents.tools: Searching past answers for 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.'.
+2026-12-08 12:23:25,540 INFO paperqa.agents.tools: Reused evidence from a past answer: 4 piece(s) of evidence from 2 paper(s), from the past question 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.' (similarity 1.00). The past answer began: "# Tool Use in Language Models: ReAct, Toolformer, and PaperQA2\n\n## ReAct and Toolformer: Contrasting Approaches to Tool Integration\n\nReAct and Toolformer employ fundamentally different mechanisms for tool use. ReAct augments the agent's action space to include both environment interactions and langu". Generate an answer now from this evidence; search for papers only if the answer fails or the question asks for something the past answer did not cover.
+2026-12-08 12:23:26,047 INFO paperqa.agents.tools: Generating answer for 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.'.
+2026-12-08 12:23:30,371 INFO paperqa.agents.tools: Status: Paper Count=0 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0032
+2026-12-08 12:23:31,097 INFO paperqa.agents.tools: arXiv: Not searching arXiv yet: first search the existing papers with paper_search.
+2026-12-08 12:23:32,127 INFO paperqa.agents.tools: Starting paper search for 'ReAct reasoning acting language models tools'.
+2026-12-08 12:23:32,198 INFO paperqa.agents.tools: paper_search for query 'ReAct reasoning acting language models tools' and offset 0 returned 3 papers.
+2026-12-08 12:23:32,198 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0032
+2026-12-08 12:23:33,014 INFO paperqa.agents.tools: gather_evidence starting for question 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.'.
+2026-12-08 12:23:44,152 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=9 | Current Cost=$0.0195
+2026-12-08 12:23:57,284 INFO paperqa.agents.tools: Trust check: all top 2 source(s) are trusted (trust score 0.60 or higher).
+2026-12-08 12:23:57,284 INFO paperqa.agents.tools: Source diversity: Institutions=4 | Countries=1 (from 3 relevant paper(s), 1 without affiliation data).
+2026-12-08 12:23:57,810 INFO paperqa.agents.tools: Generating answer for 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.'.
+2026-12-08 12:24:02,006 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=9 | Current Cost=$0.0232
+2026-12-08 12:24:02,710 INFO paperqa.agents.tools: Completing 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.' as 'certain'.
+
+
+===== STATUS: success =====
+Question: Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.
+
+# Tool Use and Agent Architectures in Language Models
+
+**ReAct and Toolformer: Contrasting Approaches to Tool Use**
+
+ReAct combines reasoning and acting by augmenting the agent's action space to include both environment actions and language-based reasoning traces, generating verbal reasoning and actions in an interleaved manner (yao2023reactsynergizingreasoning pages 2-3). This allows dynamic reasoning to create plans while interacting with external environments like Wikipedia to incorporate information. ReAct improves interpretability by allowing humans to distinguish internal knowledge from external information (yao2023reactsynergizingreasoning pages 2-3).
+
+Toolformer employs a self-supervised approach requiring only minimal demonstrations per API (schick2023toolformerlanguagemodels pages 1-2). It operates through three steps: sampling potential API calls via in-context learning, executing these calls, and filtering calls that reduce prediction loss on future tokens (schick2023toolformerlanguagemodels pages 1-2). The model autonomously learns which APIs to call, when to invoke them, what arguments to pass, and how to incorporate results, while preserving the model's generality and language modeling abilities (schick2023toolformerlanguagemodels pages 1-2).
+
+**PaperQA2's Agent Architecture**
+
+PaperQA2 treats retrieval and response generation as multi-step tasks using an agent architecture with decomposed tools: Paper Search, Gather Evidence, Generate Answer, and Citation Traversal (skarlinski2024languageagentsachieve pages 3-5). The agent iteratively revises search parameters and examines candidate answers, significantly outperforming non-agentic versions (skarlinski2024languageagentsachieve pages 3-5).
+
+Papers cited, ranked by trust score
+
+| Rank | Paper | Trust score |
+| ---: | --- | ---: |
+| 1 | ReAct: Synergizing Reasoning and Acting in Language Models | 1.00 |
+| 2 | Toolformer: Language Models Can Teach Themselves to Use Tools | 0.90 |
+| 3 | Language agents achieve superhuman synthesis of scientific knowledge | 0.71 |
+
+References
+
+1. (yao2023reactsynergizingreasoning pages 2-3): Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao. React: synergizing reasoning and acting in language models. International Conference on Learning Representations, May 2023. URL: https://doi.org/10.48550/arxiv.2210.03629, doi:10.48550/arxiv.2210.03629. This article has 15379 citations and is from a highest quality peer-reviewed journal. Trust score: 1.00/1.00. THE 2027 top-100 affiliation: Princeton University.
+
+2. (schick2023toolformerlanguagemodels pages 1-2): Timo Schick, Jane Dwivedi-Yu, Roberto Dessi, Roberta Raileanu, Maria Lomeli, Eric Hambro, Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom. Toolformer: language models can teach themselves to use tools. neural information processing systems, Jan 2023. URL: https://doi.org/10.52202/075280-2997, doi:10.52202/075280-2997. This article has 8698 citations and is from a highest quality peer-reviewed journal. Trust score: 0.90/1.00.
+
+3. (skarlinski2024languageagentsachieve pages 3-5): Michael D. Skarlinski, Sam Cox, Jon M. Laurent, James D. Braza, Michaela Hinks, Michael J. Hammerling, Manvitha Ponnapati, Samuel G. Rodriques, and Andrew D. White. Language agents achieve superhuman synthesis of scientific knowledge. arXiv, Sep 2024. URL: https://doi.org/10.48550/arxiv.2409.13740, doi:10.48550/arxiv.2409.13740. This article has 331 citations. Trust score: 0.71/1.00.

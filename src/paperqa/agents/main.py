@@ -406,24 +406,30 @@ async def run_ldp_agent(
 
 
 async def index_search(
-    query: str, index_name: str = "answers", **index_kwargs
+    query: str,
+    index_name: str = "answers",
+    answers_index: bool | None = None,
+    **index_kwargs,
 ) -> list[tuple[AnswerResponse, str] | tuple[Any, str]]:
+    # Answers indexes (named by agent.answers_index_name) store JSON answers;
+    # paper indexes store compressed pickles. Default: only "answers" is one.
+    is_answers = index_name == "answers" if answers_index is None else answers_index
     fields = [*SearchIndex.REQUIRED_FIELDS]
-    if index_name == "answers":
+    if is_answers:
         fields.append("question")
     index_to_query = SearchIndex(
         fields=fields,
         index_name=index_name,
         storage=(
             SearchDocumentStorage.JSON_MODEL_DUMP
-            if index_name == "answers"
+            if is_answers
             else SearchDocumentStorage.PICKLE_COMPRESSED
         ),
         **index_kwargs,
     )
 
     results = [
-        (AnswerResponse(**a[0]) if index_name == "answers" else a[0], a[1])
+        (AnswerResponse(**a[0]) if is_answers else a[0], a[1])
         for a in await index_to_query.query(query=query, keep_filenames=True)
     ]
     if results:

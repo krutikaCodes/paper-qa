@@ -40,11 +40,28 @@ def _get_value(obj: Any, *names: str, default: Any = None) -> Any:
     return default
 
 
+def _set_field(obj: Any, name: str, value: Any) -> None:
+    """Set a field on a record without re-validating the whole record.
+
+    Phase 3 fix: DocDetails has validate_assignment=True, so a plain setattr re-runs
+    all its validators, which rebuild the BibTeX citation; pybtex then scans every
+    installed package for plugins (about 1.2 s per assignment on Windows). Three
+    assignments per paper added about 13 s after every gather_evidence call with the
+    trust score on. These fields do not affect any other field, so validation is skipped.
+    """
+    model_fields = getattr(type(obj), "model_fields", None)
+    if model_fields is not None and name in model_fields:
+        obj.__dict__[name] = value
+        obj.__pydantic_fields_set__.add(name)
+    else:
+        setattr(obj, name, value)
+
+
 def _store_trust_score(obj: Any, score: float) -> float:
     if isinstance(obj, MutableMapping):
         obj["trust_score"] = score
     elif hasattr(obj, "trust_score"):
-        setattr(obj, "trust_score", score)
+        _set_field(obj, "trust_score", score)
     return score
 
 
@@ -58,11 +75,13 @@ def _store_university_matches(
         obj["top_university_rank"] = matches[0][1] if matches else None
     else:
         if hasattr(obj, "top_university_affiliations"):
-            obj.top_university_affiliations = (
-                [name for name, _ in matches] if institutions is not None else None
+            _set_field(
+                obj,
+                "top_university_affiliations",
+                [name for name, _ in matches] if institutions is not None else None,
             )
         if hasattr(obj, "top_university_rank"):
-            obj.top_university_rank = matches[0][1] if matches else None
+            _set_field(obj, "top_university_rank", matches[0][1] if matches else None)
 
 
 def _normalize_bool(value: Any) -> bool | None:

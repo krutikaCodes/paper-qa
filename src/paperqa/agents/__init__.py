@@ -129,6 +129,7 @@ def search_query(
         coro=index_search(
             query if isinstance(query, str) else query.question_prompt,
             index_name=index_name,
+            answers_index=index_name in {"answers", settings.agent.answers_index_name},
             index_directory=settings.agent.index.index_directory,
         )
     )

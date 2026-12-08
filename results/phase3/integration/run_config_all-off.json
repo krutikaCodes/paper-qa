@@ -1,0 +1,18 @@
+{
+  "profile": "claude_cheap",
+  "overrides": [
+    "parsing.use_doc_details=true",
+    "agent.answers_index_name=phase3_integration_answers_all_off"
+  ],
+  "metadata_clients": [
+    "OpenAlexProvider",
+    "JournalQualityPostProcessor"
+  ],
+  "papers": "C:\\Users\\Krutika\\.pqa\\integration_papers\\all-off",
+  "questions": "C:\\SENG Fall-2026\\paper-qa\\test_questions\\regression_questions.txt",
+  "runs": 2,
+  "index": "phase2_integration_all_off",
+  "llm": "anthropic/claude-haiku-4-5",
+  "agent_llm": "anthropic/claude-haiku-4-5",
+  "embedding": "sparse"
+}

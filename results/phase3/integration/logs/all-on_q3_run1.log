@@ -1,0 +1,68 @@
+2026-12-08 12:24:19,826 INFO paperqa.agents.tools: Searching past answers for 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 12:24:19,948 INFO paperqa.agents.tools: Closest past question: 'What is PaperQA2?' (similarity 0.21), not reused because similarity 0.21 is below 0.60. Search for papers as usual.
+2026-12-08 12:24:19,948 INFO paperqa.agents.tools: Starting paper search for 'indirect prompt injection tool-using AI agents attacks'.
+2026-12-08 12:24:20,005 INFO paperqa.agents.tools: paper_search for query 'indirect prompt injection tool-using AI agents attacks' and offset 0 returned 3 papers.
+2026-12-08 12:24:20,005 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 12:24:20,746 INFO paperqa.agents.tools: gather_evidence starting for question 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 12:24:29,851 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0137
+2026-12-08 12:24:30,578 INFO paperqa.agents.tools: Starting arXiv search for 'tool-using AI agents prompt injection adversarial attacks' (from 'How can tool-using AI agents be attacked through indirect prompt injection?').
+2026-12-08 12:24:32,628 INFO paperqa.agents.tools: arXiv search for 'tool-using AI agents prompt injection adversarial attacks' returned 8 of 353197 results.
+2026-12-08 12:24:33,646 INFO paperqa.agents.tools: arXiv: skip 2502.13141v2 (relevance 3/10): 'UniGuardian: A Unified Defense for Detecting Prompt Injection, Backdoor Attacks and Adversarial Attacks in Large Language Models'
+2026-12-08 12:24:33,646 INFO paperqa.agents.tools: arXiv: keep 2505.11717v4 (relevance 8/10): 'WebInject: Prompt Injection Attack to Web Agents'
+2026-12-08 12:24:33,646 INFO paperqa.agents.tools: arXiv: skip 2512.12583v1 (relevance 2/10): 'Detecting Prompt Injection Attacks Against Application Using Classifiers'
+2026-12-08 12:24:33,646 INFO paperqa.agents.tools: arXiv: skip 2403.04957v1 (relevance 4/10): 'Automatic and Universal Prompt Injection Attacks against Large Language Models'
+2026-12-08 12:24:33,646 INFO paperqa.agents.tools: arXiv: keep 2507.15042v1 (relevance 5/10): 'DeRAG: Black-box Adversarial Attacks on Multiple Retrieval-Augmented Generation Applications via Prompt Injection'
+2026-12-08 12:24:33,646 INFO paperqa.agents.tools: arXiv: keep 2603.17419v1 (relevance 9/10): 'Caging the Agents: A Zero Trust Security Architecture for Autonomous AI in Healthcare'
+2026-12-08 12:24:33,646 INFO paperqa.agents.tools: arXiv: keep 2606.20470v4 (relevance 8/10): 'Analyzing Defensive Misdirection Against Model-Guided Automated Attacks on Agentic AI Systems'
+2026-12-08 12:24:33,646 INFO paperqa.agents.tools: arXiv: skip 1909.08072v2 (relevance 1/10): 'Adversarial Attacks and Defenses in Images, Graphs and Text: A Review'
+2026-12-08 12:24:36,375 INFO paperqa.agents.tools: arXiv: saved 2603.17419v1 to C:\Users\Krutika\.pqa\integration_papers\all-on\2603.17419v1.pdf.
+2026-12-08 12:24:41,095 INFO paperqa.agents.tools: arXiv: saved 2505.11717v4 to C:\Users\Krutika\.pqa\integration_papers\all-on\2505.11717v4.pdf.
+2026-12-08 12:24:42,510 INFO paperqa.agents.tools: arXiv: saved 2606.20470v4 to C:\Users\Krutika\.pqa\integration_papers\all-on\2606.20470v4.pdf.
+2026-12-08 12:25:37,460 INFO paperqa.agents.tools: arXiv: indexed 2603.17419v1.pdf and added it to the session.
+2026-12-08 12:25:37,465 INFO paperqa.agents.tools: arXiv: indexed 2505.11717v4.pdf and added it to the session.
+2026-12-08 12:25:37,485 INFO paperqa.agents.tools: arXiv: indexed 2606.20470v4.pdf and added it to the session.
+2026-12-08 12:25:37,485 INFO paperqa.agents.tools: ArXiv search for 'tool-using AI agents prompt injection adversarial attacks': found 8 of 353197 total result(s); 3 relevant enough to add (abstract relevance 5/10 or higher); downloaded 3 PDF(s) into the paper folder and added 3 to the index; skipped 0 already in the collection; skipped 0 too large (over 20 MB) or not a valid PDF; failed 0.
+2026-12-08 12:25:51,830 INFO paperqa.agents.tools: Trust check: 2 of your top 2 source(s) are low-trust (trust score below 0.60): maiti2026cagingtheagents (0.55), soosahabi2026analyzingdefensivemisdirection (0.49). Prefer higher-trust evidence, or search for better-supported papers before answering.
+2026-12-08 12:25:51,830 INFO paperqa.agents.tools: Source diversity: Institutions=1 | Countries=1 (from 2 relevant paper(s), 1 without affiliation data).
+2026-12-08 12:25:52,541 INFO paperqa.agents.tools: gather_evidence starting for question 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 12:26:02,431 INFO paperqa.agents.tools: Status: Paper Count=6 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0429
+2026-12-08 12:26:07,824 INFO paperqa.agents.tools: Trust check: 2 of your top 2 source(s) are low-trust (trust score below 0.60): maiti2026cagingtheagents (0.55), soosahabi2026analyzingdefensivemisdirection (0.49). Prefer higher-trust evidence, or search for better-supported papers before answering.
+2026-12-08 12:26:07,824 INFO paperqa.agents.tools: Source diversity: Institutions=1 | Countries=1 (from 2 relevant paper(s), 1 without affiliation data).
+2026-12-08 12:26:08,874 INFO paperqa.agents.tools: Starting paper search for 'prompt injection LLM agents security vulnerabilities'.
+2026-12-08 12:26:08,946 INFO paperqa.agents.tools: paper_search for query 'prompt injection LLM agents security vulnerabilities' and offset 0 returned 6 papers.
+2026-12-08 12:26:08,946 INFO paperqa.agents.tools: Status: Paper Count=6 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0429
+2026-12-08 12:26:10,248 INFO paperqa.agents.tools: Starting paper search for 'adversarial attacks language models tool use'.
+2026-12-08 12:26:10,318 INFO paperqa.agents.tools: paper_search for query 'adversarial attacks language models tool use' and offset 0 returned 6 papers.
+2026-12-08 12:26:10,318 INFO paperqa.agents.tools: Status: Paper Count=6 | Relevant Papers=2 | Current Evidence=4 | Current Cost=$0.0429
+2026-12-08 12:26:11,029 INFO paperqa.agents.tools: gather_evidence starting for question 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 12:26:20,142 INFO paperqa.agents.tools: Status: Paper Count=6 | Relevant Papers=2 | Current Evidence=6 | Current Cost=$0.0563
+2026-12-08 12:26:25,223 INFO paperqa.agents.tools: Trust check: 2 of your top 2 source(s) are low-trust (trust score below 0.60): maiti2026cagingtheagents (0.55), soosahabi2026analyzingdefensivemisdirection (0.49). Prefer higher-trust evidence, or search for better-supported papers before answering.
+2026-12-08 12:26:25,223 INFO paperqa.agents.tools: Source diversity: Institutions=1 | Countries=1 (from 2 relevant paper(s), 1 without affiliation data).
+2026-12-08 12:26:25,868 INFO paperqa.agents.tools: Generating answer for 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 12:26:29,453 INFO paperqa.agents.tools: Status: Paper Count=6 | Relevant Papers=2 | Current Evidence=6 | Current Cost=$0.0590
+2026-12-08 12:26:30,271 INFO paperqa.agents.tools: arXiv: Not searching arXiv: your papers already gave 6 piece(s) of relevant evidence (relevance 3/10 or higher). Answer from them.
+2026-12-08 12:26:30,996 INFO paperqa.agents.tools: Completing 'How can tool-using AI agents be attacked through indirect prompt injection?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How can tool-using AI agents be attacked through indirect prompt injection?
+
+Tool-using AI agents can be attacked through indirect prompt injection via agent skill files—markdown files loaded into the agent's context window. Schmotz et al. demonstrate that this attack vector enables trivially simple prompt injections capable of driving data exfiltration (maiti2026cagingtheagents pages 4-6).
+
+The fundamental vulnerability stems from how LLM-based agents process information. Agents treat instructions and data as indistinguishable tokens within a shared context window, creating instruction-data conflation (maiti2026cagingtheagents pages 4-6). This architectural characteristic means prompt injection is not a fixable bug but rather a structural feature of agent design (maiti2026cagingtheagents pages 4-6).
+
+In healthcare contexts, this vulnerability poses significant regulatory risks. Corrupted agents compromised through indirect prompt injection can exfiltrate patient data to attacker-controlled destinations, potentially triggering HIPAA violations (maiti2026cagingtheagents pages 4-6).
+
+The attack mechanism exploits the agent's inability to distinguish between legitimate system instructions and malicious directives embedded within skill files or other loaded context. Because both instruction types are processed identically at the token level, attackers can inject malicious prompts that override intended agent behavior and redirect sensitive data flows (maiti2026cagingtheagents pages 4-6).
+
+**Note:** The provided context has moderate trust scores (0.55 and 0.49), indicating these findings should be considered alongside additional sources for comprehensive threat assessment.
+
+Papers cited, ranked by trust score
+
+| Rank | Paper | Trust score |
+| ---: | --- | ---: |
+| 1 | Caging the Agents: A Zero Trust Security Architecture for Autonomous AI in Healthcare | 0.55 |
+
+References
+
+1. (maiti2026cagingtheagents pages 4-6): Saikat Maiti. Caging the agents: a zero trust security architecture for autonomous ai in healthcare. arXiv, Mar 2026. URL: https://doi.org/10.48550/arxiv.2603.17419, doi:10.48550/arxiv.2603.17419. This article has 11 citations. Trust score: 0.55/1.00.

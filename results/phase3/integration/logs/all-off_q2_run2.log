@@ -1,0 +1,43 @@
+2026-12-08 12:16:37,162 INFO paperqa.agents.tools: Starting paper search for 'ReAct language models tools'.
+2026-12-08 12:16:37,162 INFO paperqa.agents.tools: Starting paper search for 'Toolformer language models tool use'.
+2026-12-08 12:16:37,162 INFO paperqa.agents.tools: Starting paper search for 'PaperQA2 agent'.
+2026-12-08 12:16:37,212 INFO paperqa.agents.tools: paper_search for query 'Toolformer language models tool use' and offset 0 returned 3 papers.
+2026-12-08 12:16:37,212 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 12:16:37,219 INFO paperqa.agents.tools: paper_search for query 'PaperQA2 agent' and offset 0 returned 3 papers.
+2026-12-08 12:16:37,219 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 12:16:37,219 INFO paperqa.agents.tools: paper_search for query 'ReAct language models tools' and offset 0 returned 3 papers.
+2026-12-08 12:16:37,219 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 12:16:38,069 INFO paperqa.agents.tools: gather_evidence starting for question 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent'.
+2026-12-08 12:16:46,717 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=2 | Current Evidence=5 | Current Cost=$0.0159
+2026-12-08 12:16:47,789 INFO paperqa.agents.tools: gather_evidence starting for question 'How does Toolformer enable language models to use tools'.
+2026-12-08 12:16:54,575 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=7 | Current Cost=$0.0296
+2026-12-08 12:16:54,577 INFO paperqa.agents.tools: gather_evidence starting for question 'How does PaperQA2 use agents for question answering'.
+2026-12-08 12:17:03,360 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=11 | Current Cost=$0.0453
+2026-12-08 12:17:03,814 INFO paperqa.agents.tools: Generating answer for 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.'.
+2026-12-08 12:17:07,705 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=11 | Current Cost=$0.0482
+2026-12-08 12:17:08,655 INFO paperqa.agents.tools: Starting paper search for 'ReAct reasoning acting agents'.
+2026-12-08 12:17:08,690 INFO paperqa.agents.tools: paper_search for query 'ReAct reasoning acting agents' and offset 0 returned 3 papers.
+2026-12-08 12:17:08,690 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=11 | Current Cost=$0.0482
+2026-12-08 12:17:09,432 INFO paperqa.agents.tools: gather_evidence starting for question 'ReAct reasoning and acting paradigm for tool use'.
+2026-12-08 12:17:18,715 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=16 | Current Cost=$0.0642
+2026-12-08 12:17:19,187 INFO paperqa.agents.tools: Generating answer for 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.'.
+2026-12-08 12:17:23,121 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=16 | Current Cost=$0.0677
+2026-12-08 12:17:23,763 INFO paperqa.agents.tools: Completing 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.' as 'certain'.
+
+
+===== STATUS: success =====
+Question: Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.
+
+ReAct and Toolformer represent distinct paradigms for enabling language models to use tools. ReAct combines reasoning and acting by augmenting the agent's action space to include both traditional actions and language-based reasoning traces, generating verbal reasoning and actions in an interleaved manner (yao2023reactsynergizingreasoning pages 2-3). This allows dynamic reasoning to create and adjust plans while interacting with external environments like Wikipedia, improving interpretability by allowing inspection of reasoning traces (yao2023reactsynergizingreasoning pages 2-3).
+
+Toolformer employs a self-supervised approach requiring only a handful of demonstrations per API (schick2023toolformerlanguagemodels pages 1-2). It operates through three steps: sampling potential API calls at different text positions using in-context learning, executing these calls, and filtering calls that reduce prediction loss on future tokens (schick2023toolformerlanguagemodels pages 1-2). The model autonomously learns which APIs to call, when to call them, what arguments to pass, and how to incorporate results, while preserving the model's generality and language modeling abilities (schick2023toolformerlanguagemodels pages 1-2).
+
+PaperQA2 implements a multi-step agent architecture that decomposes retrieval and response generation into specialized tool tasks (skarlinski2024languageagentsachieve pages 3-5). It includes distinct tools: Paper Search, Gather Evidence with dense vector retrieval and LLM reranking, Generate Answer, and Citation Traversal for hierarchical indexing (skarlinski2024languageagentsachieve pages 3-5). The agent iteratively refines search parameters and examines candidate answers, demonstrating significantly superior performance compared to non-agentic versions (skarlinski2024languageagentsachieve pages 3-5).
+
+References
+
+1. (yao2023reactsynergizingreasoning pages 2-3): Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao. React: synergizing reasoning and acting in language models. International Conference on Learning Representations, May 2023. URL: https://doi.org/10.48550/arxiv.2210.03629, doi:10.48550/arxiv.2210.03629. This article has 15379 citations and is from a highest quality peer-reviewed journal.
+
+2. (schick2023toolformerlanguagemodels pages 1-2): Timo Schick, Jane Dwivedi-Yu, Roberto Dessi, Roberta Raileanu, Maria Lomeli, Eric Hambro, Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom. Toolformer: language models can teach themselves to use tools. neural information processing systems, Jan 2023. URL: https://doi.org/10.52202/075280-2997, doi:10.52202/075280-2997. This article has 8698 citations and is from a highest quality peer-reviewed journal.
+
+3. (skarlinski2024languageagentsachieve pages 3-5): Michael D. Skarlinski, Sam Cox, Jon M. Laurent, James D. Braza, Michaela Hinks, Michael J. Hammerling, Manvitha Ponnapati, Samuel G. Rodriques, and Andrew D. White. Language agents achieve superhuman synthesis of scientific knowledge. arXiv, Sep 2024. URL: https://doi.org/10.48550/arxiv.2409.13740, doi:10.48550/arxiv.2409.13740. This article has 331 citations.

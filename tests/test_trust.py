@@ -447,3 +447,29 @@ async def test_preprint_without_published_version_is_unchanged() -> None:
 async def test_no_published_version_lookup_when_not_needed(work, fields) -> None:
     _, filters = await _doi_lookup(work, [PUBLISHED_WORK], fields=fields)
     assert filters == []
+
+
+def test_storing_trust_does_not_revalidate_doc_details(monkeypatch) -> None:
+    """Phase 3 fix: saving the trust score must not rebuild the BibTeX citation.
+
+    DocDetails re-runs its validators on every assignment; rebuilding the citation
+    through pybtex took about 1.2 s each time, about 13 s per gather_evidence call.
+    """
+    from paperqa import types
+    from paperqa.trust import score_trust
+    from paperqa.types import DocDetails
+
+    doc = DocDetails(
+        docname="react", dockey="react", citation="ReAct citation",
+        title="ReAct", authors=["Shunyu Yao"], year=2023, citation_count=500,
+        source_quality=2, is_retracted=False, institutions=["Princeton University"],
+    )
+    rebuilt: list[object] = []
+    monkeypatch.setattr(types, "format_bibtex", lambda *a, **k: rebuilt.append(a) or "x")
+
+    score = score_trust(doc)
+
+    assert not rebuilt
+    assert doc.trust_score == score
+    assert doc.top_university_affiliations == ["Princeton University"]
+    assert doc.model_dump()["trust_score"] == score

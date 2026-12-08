@@ -1,0 +1,52 @@
+2026-11-30 23:26:16,570 INFO paperqa.agents.tools: Starting paper search for 'DPR retriever training open-domain question answering'.
+2026-11-30 23:26:16,616 INFO paperqa.agents.tools: paper_search for query 'DPR retriever training open-domain question answering' and offset 0 returned 8 papers.
+2026-11-30 23:26:16,616 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:26:17,343 INFO paperqa.agents.tools: gather_evidence starting for question 'How is the DPR retriever trained for open-domain question answering?'.
+2026-11-30 23:26:22,418 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0112
+2026-11-30 23:26:23,370 INFO paperqa.agents.tools: Starting paper search for 'Dense Passage Retrieval DPR training'.
+2026-11-30 23:26:23,404 INFO paperqa.agents.tools: paper_search for query 'Dense Passage Retrieval DPR training' and offset 0 returned 8 papers.
+2026-11-30 23:26:23,404 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0112
+2026-11-30 23:26:24,108 INFO paperqa.agents.tools: gather_evidence starting for question 'How is the DPR retriever trained for open-domain question answering?'.
+2026-11-30 23:26:29,299 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0221
+2026-11-30 23:26:30,237 INFO paperqa.agents.tools: Starting paper search for '"Dense Passage Retrieval" training method'.
+2026-11-30 23:26:30,284 INFO paperqa.agents.tools: paper_search for query '"Dense Passage Retrieval" training method' and offset 0 returned 8 papers.
+2026-11-30 23:26:30,284 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0221
+2026-11-30 23:26:31,296 INFO paperqa.agents.tools: Starting paper search for 'dense retriever question answering training'.
+2026-11-30 23:26:31,328 INFO paperqa.agents.tools: paper_search for query 'dense retriever question answering training' and offset 0 returned 8 papers.
+2026-11-30 23:26:31,328 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0221
+2026-11-30 23:26:31,855 INFO paperqa.agents.tools: Resetting 'How is the DPR retriever trained for open-domain question answering?'.
+2026-11-30 23:26:32,880 INFO paperqa.agents.tools: Starting paper search for 'DPR dense passage retrieval'.
+2026-11-30 23:26:32,912 INFO paperqa.agents.tools: paper_search for query 'DPR dense passage retrieval' and offset 0 returned 8 papers.
+2026-11-30 23:26:32,912 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0221
+2026-11-30 23:26:33,612 INFO paperqa.agents.tools: gather_evidence starting for question 'How is the DPR retriever trained?'.
+2026-11-30 23:26:39,978 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0337
+2026-11-30 23:26:40,866 INFO paperqa.agents.tools: Starting paper search for 'retriever training open domain QA'.
+2026-11-30 23:26:40,905 INFO paperqa.agents.tools: paper_search for query 'retriever training open domain QA' and offset 0 returned 8 papers.
+2026-11-30 23:26:40,905 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0337
+2026-11-30 23:26:41,419 INFO paperqa.agents.tools: Generating answer for 'How is the DPR retriever trained for open-domain question answering?'.
+2026-11-30 23:26:46,681 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0446
+2026-11-30 23:26:47,196 INFO paperqa.agents.tools: Resetting 'How is the DPR retriever trained for open-domain question answering?'.
+2026-11-30 23:26:48,148 INFO paperqa.agents.tools: Starting paper search for 'Karpukhin dense passage retrieval'.
+2026-11-30 23:26:48,184 INFO paperqa.agents.tools: paper_search for query 'Karpukhin dense passage retrieval' and offset 0 returned 8 papers.
+2026-11-30 23:26:48,184 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0446
+2026-11-30 23:26:48,857 INFO paperqa.agents.tools: gather_evidence starting for question 'DPR training'.
+2026-11-30 23:26:57,075 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=2 | Current Evidence=3 | Current Cost=$0.0613
+2026-11-30 23:26:57,906 INFO paperqa.agents.tools: gather_evidence starting for question 'How is the DPR retriever trained for open-domain question answering?'.
+2026-11-30 23:27:03,088 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=2 | Current Evidence=3 | Current Cost=$0.0722
+2026-11-30 23:27:03,629 INFO paperqa.agents.tools: Generating answer for 'How is the DPR retriever trained for open-domain question answering?'.
+2026-11-30 23:27:07,852 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=2 | Current Evidence=3 | Current Cost=$0.0752
+2026-11-30 23:27:08,581 INFO paperqa.agents.tools: Completing 'How is the DPR retriever trained for open-domain question answering?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How is the DPR retriever trained for open-domain question answering?
+
+DPR (Dense Passage Retrieval) training employs a dual-encoder architecture that learns dense embeddings for both questions and passages (karpukhin2020densepassageretrieval pages 7-8). The training procedure samples one positive passage and m-1 negative passages (where m=24) from the top 100 retrieved passages per question (karpukhin2020densepassageretrieval pages 7-8). The training objective maximizes the marginal log-likelihood of correct answer spans and positive passage selection (karpukhin2020densepassageretrieval pages 7-8).
+
+Computationally, embedding 21 million passages requires approximately 8.8 hours on 8 GPUs, while constructing the FAISS index takes 8.5 hours on a single server (karpukhin2020densepassageretrieval pages 7-8). Training employs batch sizes of 16 for large datasets and 4 for small datasets (karpukhin2020densepassageretrieval pages 7-8).
+
+A critical architectural choice is the pipeline training approach, where the retriever and reader components are trained separately rather than jointly end-to-end (karpukhin2020densepassageretrieval pages 7-8). The reader component, implemented using BERT, is trained independently to assign passage selection scores and extract answer spans (karpukhin2020densepassageretrieval pages 7-8). This pipeline approach outperforms joint end-to-end training, achieving 39.8+ EM (Exact Match) on the Natural Questions benchmark (karpukhin2020densepassageretrieval pages 7-8).
+
+References
+
+1. (karpukhin2020densepassageretrieval pages 7-8): Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen-tau Yih. Dense passage retrieval for open-domain question answering. Conference on Empirical Methods in Natural Language Processing (EMNLP), Jan 2020. URL: https://doi.org/10.18653/v1/2020.emnlp-main.550, doi:10.18653/v1/2020.emnlp-main.550. This article has 5429 citations.

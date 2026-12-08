@@ -1,0 +1,46 @@
+2026-11-30 23:27:12,218 INFO paperqa.agents.tools: Starting paper search for 'chain-of-thought prompting large language models reasoning'.
+2026-11-30 23:27:12,254 INFO paperqa.agents.tools: paper_search for query 'chain-of-thought prompting large language models reasoning' and offset 0 returned 8 papers.
+2026-11-30 23:27:12,254 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:27:12,973 INFO paperqa.agents.tools: gather_evidence starting for question 'Why does chain-of-thought prompting help large language models reason better?'.
+2026-11-30 23:27:21,756 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0156
+2026-11-30 23:27:22,761 INFO paperqa.agents.tools: Starting paper search for 'chain-of-thought reasoning mechanism intermediate steps computation'.
+2026-11-30 23:27:22,793 INFO paperqa.agents.tools: paper_search for query 'chain-of-thought reasoning mechanism intermediate steps computation' and offset 0 returned 8 papers.
+2026-11-30 23:27:22,793 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0156
+2026-11-30 23:27:23,483 INFO paperqa.agents.tools: gather_evidence starting for question 'Why does chain-of-thought prompting help large language models reason better?'.
+2026-11-30 23:27:32,125 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0312
+2026-11-30 23:27:33,152 INFO paperqa.agents.tools: Starting paper search for 'why chain-of-thought prompting works LLM reasoning explanation'.
+2026-11-30 23:27:33,206 INFO paperqa.agents.tools: paper_search for query 'why chain-of-thought prompting works LLM reasoning explanation' and offset 0 returned 8 papers.
+2026-11-30 23:27:33,206 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0312
+2026-11-30 23:27:33,893 INFO paperqa.agents.tools: gather_evidence starting for question 'Why does chain-of-thought prompting help large language models reason better?'.
+2026-11-30 23:27:42,741 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0468
+2026-11-30 23:27:43,683 INFO paperqa.agents.tools: Starting paper search for 'chain-of-thought prompting mathematical reasoning problem solving'.
+2026-11-30 23:27:43,717 INFO paperqa.agents.tools: paper_search for query 'chain-of-thought prompting mathematical reasoning problem solving' and offset 0 returned 8 papers.
+2026-11-30 23:27:43,717 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0468
+2026-11-30 23:27:44,750 INFO paperqa.agents.tools: Starting paper search for 'step-by-step reasoning language models decomposition'.
+2026-11-30 23:27:44,809 INFO paperqa.agents.tools: paper_search for query 'step-by-step reasoning language models decomposition' and offset 0 returned 8 papers.
+2026-11-30 23:27:44,809 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0468
+2026-11-30 23:27:45,349 INFO paperqa.agents.tools: Generating answer for 'Why does chain-of-thought prompting help large language models reason better?'.
+2026-11-30 23:27:49,227 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0497
+2026-11-30 23:27:49,940 INFO paperqa.agents.tools: Completing 'Why does chain-of-thought prompting help large language models reason better?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: Why does chain-of-thought prompting help large language models reason better?
+
+Chain-of-thought prompting enhances reasoning in large language models through multiple complementary mechanisms.
+
+The primary benefit is problem decomposition: by generating intermediate reasoning steps before reaching a final answer, models allocate additional computation to complex problems requiring multi-step reasoning (wei2022chainofthoughtpromptingelicits pages 3-4). This approach mirrors human problem-solving by breaking down complex tasks into manageable components rather than attempting direct inference (wei2022chainofthoughtpromptingelicits pages 1-3, wei2022chainofthoughtpromptingelicits pages 3-4).
+
+The natural language reasoning steps themselves are critical to this improvement (wei2022chainofthoughtpromptingelicits pages 4-6). Ablation studies demonstrate that the intermediate steps—not merely variable computation or equations—drive performance gains. When models produce correct answers, their reasoning chains exhibit logical soundness, and scaling resolves semantic understanding and reasoning errors (wei2022chainofthoughtpromptingelicits pages 4-6).
+
+Chain-of-thought prompting is an emergent ability that manifests primarily in models with approximately 100 billion or more parameters; smaller models generate fluent but illogical chains (wei2022chainofthoughtpromptingelicits pages 4-6). The approach provides larger performance improvements for problems with higher reasoning complexity (wei2022chainofthoughtpromptingelicits pages 4-6).
+
+Additionally, chain-of-thought prompting offers interpretability benefits by providing a transparent window into model behavior, enabling researchers to observe how models arrive at answers and debug reasoning paths (wei2022chainofthoughtpromptingelicits pages 3-4). This method unlocks reasoning capabilities that model scaling alone cannot achieve, particularly for arithmetic, commonsense, and symbolic reasoning tasks (wei2022chainofthoughtpromptingelicits pages 1-3).
+
+References
+
+1. (wei2022chainofthoughtpromptingelicits pages 3-4): Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed Chi, Quoc V Le, and Denny Zhou. Chain-of-thought prompting elicits reasoning in large language models. neural information processing systems, Jan 2022. URL: https://doi.org/10.52202/068431-1800, doi:10.52202/068431-1800. This article has 14051 citations.
+
+2. (wei2022chainofthoughtpromptingelicits pages 1-3): Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed Chi, Quoc V Le, and Denny Zhou. Chain-of-thought prompting elicits reasoning in large language models. neural information processing systems, Jan 2022. URL: https://doi.org/10.52202/068431-1800, doi:10.52202/068431-1800. This article has 14051 citations.
+
+3. (wei2022chainofthoughtpromptingelicits pages 4-6): Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed Chi, Quoc V Le, and Denny Zhou. Chain-of-thought prompting elicits reasoning in large language models. neural information processing systems, Jan 2022. URL: https://doi.org/10.52202/068431-1800, doi:10.52202/068431-1800. This article has 14051 citations.

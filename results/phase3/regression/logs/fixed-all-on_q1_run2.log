@@ -1,0 +1,34 @@
+2026-11-30 22:29:46,265 INFO paperqa.agents.tools: Starting paper search for 'PaperQA2'.
+2026-11-30 22:29:46,285 INFO paperqa.agents.tools: paper_search for query 'PaperQA2' and offset 0 returned 1 papers.
+2026-11-30 22:29:46,285 INFO paperqa.agents.tools: Status: Paper Count=1 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 22:29:47,145 INFO paperqa.agents.tools: gather_evidence starting for question 'What is PaperQA2?'.
+2026-11-30 22:29:55,811 INFO paperqa.agents.tools: Status: Paper Count=1 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0154
+2026-11-30 22:30:01,802 INFO paperqa.agents.tools: Trust check: all top 1 source(s) are trusted (trust score 0.60 or higher).
+2026-11-30 22:30:01,802 INFO paperqa.agents.tools: Source diversity: Institutions=2 | Countries=1 (from 1 relevant paper(s), 0 without affiliation data).
+2026-11-30 22:30:02,405 INFO paperqa.agents.tools: Generating answer for 'What is PaperQA2?'.
+2026-11-30 22:30:05,858 INFO paperqa.agents.tools: Status: Paper Count=1 | Relevant Papers=1 | Current Evidence=5 | Current Cost=$0.0187
+2026-11-30 22:30:06,640 INFO paperqa.agents.tools: Completing 'What is PaperQA2?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: What is PaperQA2?
+
+PaperQA2 is a retrieval-augmented generation (RAG) agent system designed to answer scientific questions by synthesizing information from academic literature (skarlinski2024languageagentsachieve pages 3-5, skarlinski2024languageagentsachieve pages 17-19). The system decomposes scientific literature search and synthesis into multi-step agent tasks with four primary components: Paper Search, which transforms user queries into keyword searches; Gather Evidence, which ranks paper chunks using dense vector retrieval, LLM reranking, and contextual summarization (RCS); Generate Answer, which produces final responses using top-ranked evidence; and Citation Traversal, which exploits citation graphs for hierarchical indexing (skarlinski2024languageagentsachieve pages 3-5).
+
+PaperQA2 employs frontier language models such as GPT-4-Turbo or Claude-3-Opus and incorporates Grobid document parsing for information extraction (skarlinski2024languageagentsachieve pages 17-19). A key distinguishing feature is its substantial transformation of retrieved chunks through contextual summarization, differentiating it from similar systems like Perplexity or Elicit (skarlinski2024languageagentsachieve pages 3-5).
+
+On the LitQA2 benchmark, PaperQA2 achieved 85.2% precision and 66.0% accuracy, outperforming other RAG systems and achieving superhuman precision compared to PhD-level human annotators at 73.8% (skarlinski2024languageagentsachieve pages 3-5). The system demonstrates performance matching or exceeding subject matter experts on real-world scientific literature tasks, including writing cited summaries and identifying contradictions in scientific papers (skarlinski2024languageagentsachieve pages 1-3).
+
+Papers cited, ranked by trust score
+
+| Rank | Paper | Trust score |
+| ---: | --- | ---: |
+| 1 | Language agents achieve superhuman synthesis of scientific knowledge | 0.72 |
+
+References
+
+1. (skarlinski2024languageagentsachieve pages 3-5): Michael D. Skarlinski, Sam Cox, Jon M. Laurent, James D. Braza, Michaela Hinks, Michael J. Hammerling, Manvitha Ponnapati, Samuel G. Rodriques, and Andrew D. White. Language agents achieve superhuman synthesis of scientific knowledge. arXiv (Cornell University), Sep 2024. URL: https://doi.org/10.48550/arxiv.2409.13740, doi:10.48550/arxiv.2409.13740. This article has 304 citations. Trust score: 0.72/1.00.
+
+2. (skarlinski2024languageagentsachieve pages 17-19): Michael D. Skarlinski, Sam Cox, Jon M. Laurent, James D. Braza, Michaela Hinks, Michael J. Hammerling, Manvitha Ponnapati, Samuel G. Rodriques, and Andrew D. White. Language agents achieve superhuman synthesis of scientific knowledge. arXiv (Cornell University), Sep 2024. URL: https://doi.org/10.48550/arxiv.2409.13740, doi:10.48550/arxiv.2409.13740. This article has 304 citations. Trust score: 0.72/1.00.
+
+3. (skarlinski2024languageagentsachieve pages 1-3): Michael D. Skarlinski, Sam Cox, Jon M. Laurent, James D. Braza, Michaela Hinks, Michael J. Hammerling, Manvitha Ponnapati, Samuel G. Rodriques, and Andrew D. White. Language agents achieve superhuman synthesis of scientific knowledge. arXiv (Cornell University), Sep 2024. URL: https://doi.org/10.48550/arxiv.2409.13740, doi:10.48550/arxiv.2409.13740. This article has 304 citations. Trust score: 0.72/1.00.

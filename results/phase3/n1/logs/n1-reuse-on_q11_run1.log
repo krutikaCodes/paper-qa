@@ -1,0 +1,41 @@
+2026-11-30 23:24:24,036 INFO paperqa.agents.tools: Searching past answers for 'How does the Transformer architecture differ from BERT?'.
+2026-11-30 23:24:24,060 INFO paperqa.agents.tools: Closest past question: 'How does the Transformer architecture replace recurrence with attention?' (similarity 0.60), not reused because it does not mention every name in the current question. Search for papers as usual.
+2026-11-30 23:24:25,047 INFO paperqa.agents.tools: Starting paper search for 'Transformer architecture BERT differences'.
+2026-11-30 23:24:25,089 INFO paperqa.agents.tools: paper_search for query 'Transformer architecture BERT differences' and offset 0 returned 8 papers.
+2026-11-30 23:24:25,089 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:24:25,774 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer architecture differ from BERT?'.
+2026-11-30 23:24:31,791 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0123
+2026-11-30 23:24:32,715 INFO paperqa.agents.tools: Starting paper search for 'Transformer encoder decoder architecture'.
+2026-11-30 23:24:32,761 INFO paperqa.agents.tools: paper_search for query 'Transformer encoder decoder architecture' and offset 0 returned 8 papers.
+2026-11-30 23:24:32,763 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0123
+2026-11-30 23:24:33,438 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer architecture differ from BERT?'.
+2026-11-30 23:24:39,722 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0251
+2026-11-30 23:24:40,636 INFO paperqa.agents.tools: Starting paper search for 'BERT pre-training masked language modeling'.
+2026-11-30 23:24:40,684 INFO paperqa.agents.tools: paper_search for query 'BERT pre-training masked language modeling' and offset 0 returned 8 papers.
+2026-11-30 23:24:40,684 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0251
+2026-11-30 23:24:41,354 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer architecture differ from BERT?'.
+2026-11-30 23:24:47,562 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0377
+2026-11-30 23:24:48,491 INFO paperqa.agents.tools: Starting paper search for 'Transformer attention mechanism self-attention'.
+2026-11-30 23:24:48,522 INFO paperqa.agents.tools: paper_search for query 'Transformer attention mechanism self-attention' and offset 0 returned 8 papers.
+2026-11-30 23:24:48,522 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0377
+2026-11-30 23:24:49,191 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer architecture differ from BERT?'.
+2026-11-30 23:24:55,608 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0504
+2026-11-30 23:24:56,245 INFO paperqa.agents.tools: Generating answer for 'How does the Transformer architecture differ from BERT?'.
+2026-11-30 23:24:59,630 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0529
+2026-11-30 23:25:00,369 INFO paperqa.agents.tools: Completing 'How does the Transformer architecture differ from BERT?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How does the Transformer architecture differ from BERT?
+
+The Transformer architecture and BERT represent different levels of abstraction in neural network design. The Transformer is a foundational architecture comprising an encoder-decoder stack with N=6 identical layers, multi-head self-attention mechanisms (h=8 heads), and position-wise feed-forward networks (vaswani2017attentionisall pages 2-5). It employs scaled dot-product attention and includes decoder masking to prevent attending to future positions, enabling autoregressive sequence generation (vaswani2017attentionisall pages 2-5).
+
+BERT, by contrast, is not an alternative architecture but rather an application of the Transformer encoder built upon Transformer components (devlin2018bertpretrainingof pages 4-5). The architectural distinction lies not in structural innovation but in pre-training methodology. While the original Transformer uses traditional left-to-right language modeling, BERT employs masked language modeling (MLM) and next sentence prediction (NSP) tasks to enable bidirectional context modeling (devlin2018bertpretrainingof pages 4-5). BERT utilizes only the Transformer's encoder stack, applying self-attention to unify encoding of text pairs and enable bidirectional cross-attention between sentences during fine-tuning (devlin2018bertpretrainingof pages 4-5).
+
+In summary, the Transformer is a complete encoder-decoder architecture for sequence-to-sequence tasks, while BERT is a pre-trained encoder-only model derived from Transformer components, distinguished primarily by its bidirectional pre-training objectives rather than architectural modifications.
+
+References
+
+1. (vaswani2017attentionisall pages 2-5): Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N.Gomez, Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. arXiv (Cornell University), Jun 2017. URL: https://doi.org/10.48550/arxiv.1706.03762, doi:10.48550/arxiv.1706.03762. This article has 136318 citations.
+
+2. (devlin2018bertpretrainingof pages 4-5): Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova. Bert: pre-training of deep bidirectional transformers for language understanding. arXiv (Cornell University), Oct 2018. URL: https://doi.org/10.48550/arxiv.1810.04805, doi:10.48550/arxiv.1810.04805. This article has 76993 citations.

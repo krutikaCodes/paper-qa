@@ -1,0 +1,57 @@
+2026-11-30 22:04:55,927 INFO paperqa.agents.tools: Starting paper search for 'ReAct language models tools'.
+2026-11-30 22:04:55,927 INFO paperqa.agents.tools: Starting paper search for 'Toolformer language models tool use'.
+2026-11-30 22:04:55,928 INFO paperqa.agents.tools: Starting paper search for 'PaperQA2 agent'.
+2026-11-30 22:04:56,089 INFO paperqa.agents.tools: Year filter 2020-2026: kept 3 paper(s) from these years and 0 with unknown year, skipped 0 outside these years.
+2026-11-30 22:04:56,089 INFO paperqa.agents.tools: paper_search for query 'PaperQA2 agent' and offset 0 returned 3 papers.
+2026-11-30 22:04:56,091 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 22:04:56,091 INFO paperqa.agents.tools: Year filter 2020-2026: kept 3 paper(s) from these years and 0 with unknown year, skipped 0 outside these years.
+2026-11-30 22:04:56,091 INFO paperqa.agents.tools: paper_search for query 'ReAct language models tools' and offset 0 returned 3 papers.
+2026-11-30 22:04:56,091 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 22:04:56,095 INFO paperqa.agents.tools: Year filter 2020-2026: kept 3 paper(s) from these years and 0 with unknown year, skipped 0 outside these years.
+2026-11-30 22:04:56,095 INFO paperqa.agents.tools: paper_search for query 'Toolformer language models tool use' and offset 0 returned 3 papers.
+2026-11-30 22:04:56,095 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 22:04:57,242 INFO paperqa.agents.tools: gather_evidence starting for question 'How do ReAct and Toolformer let language models use tools?'.
+2026-11-30 22:05:07,409 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0146
+2026-11-30 22:05:07,409 INFO paperqa.agents.tools: gather_evidence starting for question 'How does PaperQA2 use an agent?'.
+2026-11-30 22:05:16,162 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=2 | Current Evidence=5 | Current Cost=$0.0292
+2026-11-30 22:05:17,044 INFO paperqa.agents.tools: gather_evidence starting for question 'What is the difference between ReAct and Toolformer approaches to tool use?'.
+2026-11-30 22:05:44,195 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=2 | Current Evidence=5 | Current Cost=$0.0428
+2026-11-30 22:05:45,368 INFO paperqa.agents.tools: Starting paper search for 'Toolformer tool use training language models'.
+2026-11-30 22:05:45,405 INFO paperqa.agents.tools: Year filter 2020-2026: kept 3 paper(s) from these years and 0 with unknown year, skipped 0 outside these years.
+2026-11-30 22:05:45,405 INFO paperqa.agents.tools: paper_search for query 'Toolformer tool use training language models' and offset 0 returned 3 papers.
+2026-11-30 22:05:45,405 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=2 | Current Evidence=5 | Current Cost=$0.0428
+2026-11-30 22:05:46,144 INFO paperqa.agents.tools: gather_evidence starting for question 'How does Toolformer train language models to use tools?'.
+2026-11-30 22:05:54,379 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=7 | Current Cost=$0.0566
+2026-11-30 22:05:55,095 INFO paperqa.agents.tools: Generating answer for 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.'.
+2026-11-30 22:05:59,605 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=7 | Current Cost=$0.0598
+2026-11-30 22:06:00,736 INFO paperqa.agents.tools: Starting paper search for 'ReAct reasoning acting prompting'.
+2026-11-30 22:06:00,770 INFO paperqa.agents.tools: Year filter 2020-2026: kept 3 paper(s) from these years and 0 with unknown year, skipped 0 outside these years.
+2026-11-30 22:06:00,770 INFO paperqa.agents.tools: paper_search for query 'ReAct reasoning acting prompting' and offset 0 returned 3 papers.
+2026-11-30 22:06:00,770 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=7 | Current Cost=$0.0598
+2026-11-30 22:06:01,750 INFO paperqa.agents.tools: gather_evidence starting for question 'What is ReAct and how does it enable tool use in language models?'.
+2026-11-30 22:06:11,314 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=11 | Current Cost=$0.0747
+2026-11-30 22:06:12,186 INFO paperqa.agents.tools: Generating answer for 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.'.
+2026-11-30 22:06:16,114 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=3 | Current Evidence=11 | Current Cost=$0.0784
+2026-11-30 22:06:17,111 INFO paperqa.agents.tools: Completing 'Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.' as 'certain'.
+
+
+===== STATUS: success =====
+Question: Compare how ReAct and Toolformer let language models use tools, and how PaperQA2 uses an agent.
+
+**Tool Use in ReAct and Toolformer**
+
+ReAct and Toolformer employ distinct mechanisms for enabling language models to use tools. ReAct combines reasoning and acting by augmenting the agent's action space to include both traditional actions and language-based reasoning traces, which are generated in an interleaved manner (yao2022reactsynergizingreasoning pages 2-3). This synergistic approach allows models to reason dynamically to create and adjust plans while interacting with external environments like Wikipedia to incorporate additional information (yao2022reactsynergizingreasoning pages 2-3).
+
+Toolformer uses a self-supervised approach requiring minimal human annotation through a three-step process: sampling potential API calls at various text positions using in-context learning, executing these calls, and filtering calls that reduce prediction loss on future tokens (schick2023toolformerlanguagemodels pages 1-2). The filtered API calls are interleaved into the original text, and the model is finetuned on this augmented dataset to autonomously decide which APIs to call, when to invoke them, what arguments to provide, and how to incorporate results (schick2023toolformerlanguagemodels pages 1-2).
+
+**PaperQA2's Agentic Approach**
+
+PaperQA2 treats retrieval and response generation as a multi-step agentic task rather than a direct procedure (skarlinski2024languageagentsachieve pages 3-5). The agent has access to multiple specialized tools: Paper Search, Gather Evidence, Generate Answer, and Citation Traversal (skarlinski2024languageagentsachieve pages 3-5). The agent can revise search parameters and examine candidate answers iteratively, demonstrating significant performance improvements over non-agentic baselines (skarlinski2024languageagentsachieve pages 3-5).
+
+References
+
+1. (yao2022reactsynergizingreasoning pages 2-3): Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao. React: synergizing reasoning and acting in language models. arXiv (Cornell University), Oct 2022. URL: https://doi.org/10.48550/arxiv.2210.03629, doi:10.48550/arxiv.2210.03629. This article has 9617 citations.
+
+2. (schick2023toolformerlanguagemodels pages 1-2): Timo Schick, Jane Dwivedi-Yu, Roberto Dessi, Roberta Raileanu, Maria Lomeli, Eric Hambro, Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom. Toolformer: language models can teach themselves to use tools. neural information processing systems, Jan 2023. URL: https://doi.org/10.52202/075280-2997, doi:10.52202/075280-2997. This article has 7661 citations and is from a highest quality peer-reviewed journal.
+
+3. (skarlinski2024languageagentsachieve pages 3-5): Michael D. Skarlinski, Sam Cox, Jon M. Laurent, James D. Braza, Michaela Hinks, Michael J. Hammerling, Manvitha Ponnapati, Samuel G. Rodriques, and Andrew D. White. Language agents achieve superhuman synthesis of scientific knowledge. arXiv (Cornell University), Sep 2024. URL: https://doi.org/10.48550/arxiv.2409.13740, doi:10.48550/arxiv.2409.13740. This article has 304 citations.

@@ -323,3 +323,6 @@ test_papers/**/*.pdf
 !results/phase2/e2/logs/*.log
 !results/phase2/e3/logs/*.log
 !results/phase2/regression/logs/*.log
+# Phase 3 evidence: keep the evaluation logs too
+!results/phase3/*/logs/*.log
+!results/phase3/*/*/logs/*.log

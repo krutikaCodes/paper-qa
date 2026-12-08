@@ -1,0 +1,31 @@
+2026-11-30 23:21:44,099 INFO paperqa.agents.tools: Starting paper search for 'Self-RAG retrieve passages critique output'.
+2026-11-30 23:21:44,099 INFO paperqa.agents.tools: Starting paper search for 'Self-RAG retrieval augmented generation'.
+2026-11-30 23:21:44,166 INFO paperqa.agents.tools: paper_search for query 'Self-RAG retrieval augmented generation' and offset 0 returned 8 papers.
+2026-11-30 23:21:44,167 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:21:44,167 INFO paperqa.agents.tools: paper_search for query 'Self-RAG retrieve passages critique output' and offset 0 returned 8 papers.
+2026-11-30 23:21:44,167 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:21:44,882 INFO paperqa.agents.tools: gather_evidence starting for question 'How does Self-RAG decide when to retrieve passages and critique its own output?'.
+2026-11-30 23:21:52,639 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=1 | Current Evidence=4 | Current Cost=$0.0147
+2026-11-30 23:21:53,322 INFO paperqa.agents.tools: gather_evidence starting for question 'How does Self-RAG decide when to retrieve passages and critique its own output?'.
+2026-11-30 23:22:01,554 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=1 | Current Evidence=4 | Current Cost=$0.0293
+2026-11-30 23:22:02,092 INFO paperqa.agents.tools: Generating answer for 'How does Self-RAG decide when to retrieve passages and critique its own output?'.
+2026-11-30 23:22:05,492 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=1 | Current Evidence=4 | Current Cost=$0.0322
+2026-11-30 23:22:06,162 INFO paperqa.agents.tools: Completing 'How does Self-RAG decide when to retrieve passages and critique its own output?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How does Self-RAG decide when to retrieve passages and critique its own output?
+
+Self-RAG decides when to retrieve passages and critique output through special tokens called reflection tokens that the model generates as part of its output (asai2023selfraglearningto pages 1-2, asai2023selfraglearningto pages 2-3). The framework trains a language model to predict two categories of reflection tokens alongside regular vocabulary tokens: retrieval tokens that indicate whether augmenting generation with retrieved passages would be helpful, and critique tokens that assess generation quality (asai2023selfraglearningto pages 1-2).
+
+Specifically, the model learns to generate reflection tokens designated ISREL for relevance and ISSUP for support (asai2023selfraglearningto pages 10-11). During inference, a customizable decoding algorithm uses reflection token predictions to satisfy constraints, enabling flexible adjustment of retrieval frequency (asai2023selfraglearningto pages 2-3). Practitioners can adjust retrieval behavior by setting a threshold δ on the token probability of reward tokens—larger δ values result in less frequent retrieval (asai2023selfraglearningto pages 10-11).
+
+The model generates reflection tokens after each segment, allowing fine-grained self-evaluation without requiring an external critic model at inference time (asai2023selfraglearningto pages 2-3). This adaptive approach enables segment-level beam search weighted by reflection token probabilities, allowing the model to select the best output based on its own assessments of relevance and support (asai2023selfraglearningto pages 2-3). Human evaluations confirm that predicted reflection tokens mostly align with human assessments (asai2023selfraglearningto pages 10-11).
+
+References
+
+1. (asai2023selfraglearningto pages 1-2): Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. Self-rag: learning to retrieve, generate, and critique through self-reflection. arXiv (Cornell University), Oct 2023. URL: https://doi.org/10.48550/arxiv.2310.11511, doi:10.48550/arxiv.2310.11511. This article has 1088 citations.
+
+2. (asai2023selfraglearningto pages 2-3): Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. Self-rag: learning to retrieve, generate, and critique through self-reflection. arXiv (Cornell University), Oct 2023. URL: https://doi.org/10.48550/arxiv.2310.11511, doi:10.48550/arxiv.2310.11511. This article has 1088 citations.
+
+3. (asai2023selfraglearningto pages 10-11): Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. Self-rag: learning to retrieve, generate, and critique through self-reflection. arXiv (Cornell University), Oct 2023. URL: https://doi.org/10.48550/arxiv.2310.11511, doi:10.48550/arxiv.2310.11511. This article has 1088 citations.

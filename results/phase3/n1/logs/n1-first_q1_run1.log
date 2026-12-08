@@ -1,0 +1,37 @@
+2026-11-30 23:18:53,112 INFO paperqa.agents.tools: Starting paper search for 'Transformer architecture attention mechanism replace recurrence'.
+2026-11-30 23:18:53,276 INFO paperqa.agents.tools: paper_search for query 'Transformer architecture attention mechanism replace recurrence' and offset 0 returned 8 papers.
+2026-11-30 23:18:53,276 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:18:53,806 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer architecture replace recurrence with attention?'.
+2026-11-30 23:18:59,890 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0112
+2026-11-30 23:19:00,503 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer architecture replace recurrence with attention?'.
+2026-11-30 23:19:07,101 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0224
+2026-11-30 23:19:07,911 INFO paperqa.agents.tools: Starting paper search for 'self-attention mechanism parallel processing sequence modeling'.
+2026-11-30 23:19:07,957 INFO paperqa.agents.tools: paper_search for query 'self-attention mechanism parallel processing sequence modeling' and offset 0 returned 8 papers.
+2026-11-30 23:19:07,957 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0224
+2026-11-30 23:19:08,475 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer architecture replace recurrence with attention?'.
+2026-11-30 23:19:14,372 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0337
+2026-11-30 23:19:15,254 INFO paperqa.agents.tools: Starting paper search for 'attention is all you need Vaswani Transformer'.
+2026-11-30 23:19:15,291 INFO paperqa.agents.tools: paper_search for query 'attention is all you need Vaswani Transformer' and offset 0 returned 8 papers.
+2026-11-30 23:19:15,292 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0337
+2026-11-30 23:19:16,191 INFO paperqa.agents.tools: Starting paper search for 'recurrent neural networks vs attention mechanisms sequence-to-sequence'.
+2026-11-30 23:19:16,227 INFO paperqa.agents.tools: paper_search for query 'recurrent neural networks vs attention mechanisms sequence-to-sequence' and offset 0 returned 8 papers.
+2026-11-30 23:19:16,227 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0337
+2026-11-30 23:19:16,793 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer architecture replace recurrence with attention?'.
+2026-11-30 23:19:23,025 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0449
+2026-11-30 23:19:23,520 INFO paperqa.agents.tools: Generating answer for 'How does the Transformer architecture replace recurrence with attention?'.
+2026-11-30 23:19:26,352 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0470
+2026-11-30 23:19:26,975 INFO paperqa.agents.tools: Completing 'How does the Transformer architecture replace recurrence with attention?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How does the Transformer architecture replace recurrence with attention?
+
+The Transformer architecture replaces recurrence by substituting stacked self-attention and feed-forward layers for recurrent connections (vaswani2017attentionisall pages 2-5). This fundamental shift enables parallel processing of entire sequences through attention mechanisms rather than sequential processing through recurrence (vaswani2017attentionisall pages 2-5).
+
+The architecture employs multi-head attention with h=8 parallel attention heads, allowing the model to jointly attend to information from different representation subspaces at different positions (vaswani2017attentionisall pages 2-5). Both encoder and decoder consist of N=6 identical layers incorporating these multi-head self-attention mechanisms, which enable positions to attend to all other positions or previous positions in the decoder (vaswani2017attentionisall pages 2-5).
+
+The encoder utilizes self-attention where keys, values, and queries originate from the same layer, facilitating direct position-to-position communication (vaswani2017attentionisall pages 2-5). The decoder employs masked self-attention to preserve auto-regressive properties while using encoder-decoder attention to attend over input sequences (vaswani2017attentionisall pages 2-5). This design eliminates the sequential dependency constraints inherent in recurrent architectures, allowing the model to process information in parallel while maintaining the ability to model complex dependencies through attention weights computed across all positions simultaneously (vaswani2017attentionisall pages 2-5).
+
+References
+
+1. (vaswani2017attentionisall pages 2-5): Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N.Gomez, Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. arXiv (Cornell University), Jun 2017. URL: https://doi.org/10.48550/arxiv.1706.03762, doi:10.48550/arxiv.1706.03762. This article has 136318 citations.

@@ -1,0 +1,40 @@
+2026-11-30 23:28:36,128 INFO paperqa.agents.tools: Starting paper search for 'Self-RAG retrieve critique outputs'.
+2026-11-30 23:28:36,229 INFO paperqa.agents.tools: paper_search for query 'Self-RAG retrieve critique outputs' and offset 0 returned 8 papers.
+2026-11-30 23:28:36,229 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:28:36,988 INFO paperqa.agents.tools: gather_evidence starting for question 'How does Self-RAG decide when to retrieve, and how does it critique its own outputs?'.
+2026-11-30 23:28:45,991 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0154
+2026-11-30 23:28:46,748 INFO paperqa.agents.tools: gather_evidence starting for question 'How does Self-RAG decide when to retrieve, and how does it critique its own outputs?'.
+2026-11-30 23:28:55,575 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0309
+2026-11-30 23:28:56,515 INFO paperqa.agents.tools: Starting paper search for 'Self-RAG reflection tokens retrieval decision'.
+2026-11-30 23:28:56,583 INFO paperqa.agents.tools: paper_search for query 'Self-RAG reflection tokens retrieval decision' and offset 0 returned 8 papers.
+2026-11-30 23:28:56,583 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0309
+2026-11-30 23:28:57,301 INFO paperqa.agents.tools: gather_evidence starting for question 'How does Self-RAG decide when to retrieve, and how does it critique its own outputs?'.
+2026-11-30 23:29:06,324 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0473
+2026-11-30 23:29:07,243 INFO paperqa.agents.tools: Starting paper search for 'Self-RAG factuality critique quality evaluation'.
+2026-11-30 23:29:07,312 INFO paperqa.agents.tools: paper_search for query 'Self-RAG factuality critique quality evaluation' and offset 0 returned 8 papers.
+2026-11-30 23:29:07,312 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0473
+2026-11-30 23:29:08,606 INFO paperqa.agents.tools: gather_evidence starting for question 'How does Self-RAG decide when to retrieve, and how does it critique its own outputs?'.
+2026-11-30 23:29:17,364 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0636
+2026-11-30 23:29:17,920 INFO paperqa.agents.tools: Generating answer for 'How does Self-RAG decide when to retrieve, and how does it critique its own outputs?'.
+2026-11-30 23:29:20,904 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0663
+2026-11-30 23:29:21,643 INFO paperqa.agents.tools: Completing 'How does Self-RAG decide when to retrieve, and how does it critique its own outputs?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How does Self-RAG decide when to retrieve, and how does it critique its own outputs?
+
+Self-RAG employs reflection tokens—special tokens that function as control mechanisms for both retrieval and output evaluation (asai2023selfraglearningto pages 1-2, asai2023selfraglearningto pages 10-11).
+
+**Retrieval Decision-Making:**
+Self-RAG determines when to retrieve by predicting retrieval tokens that indicate whether retrieval would be helpful (asai2023selfraglearningto pages 1-2). The model learns to call the retriever on-demand based on these tokens. At inference time, practitioners can control retrieval frequency by adjusting a threshold δ applied to the token probability of reward tokens, where larger δ values result in decreased retrieval calls (asai2023selfraglearningto pages 10-11).
+
+**Output Critique:**
+Self-RAG critiques its outputs through critique tokens that evaluate generation quality across two dimensions: factuality and overall quality (asai2023selfraglearningto pages 1-2). Specifically, the model predicts reflection tokens including ISREL (indicating relevance) and ISSUP (indicating support by evidence) alongside regular vocabulary tokens (asai2023selfraglearningto pages 10-11). The framework processes multiple retrieved passages in parallel, evaluating their relevance and generating corresponding outputs, then selects the best output based on critique token predictions (asai2023selfraglearningto pages 1-2).
+
+Human evaluations demonstrate that Self-RAG's reflection token predictions for relevance and evidence support largely align with human assessments (asai2023selfraglearningto pages 10-11). This self-reflection approach enables controllable inference behavior tailored to diverse task requirements (asai2023selfraglearningto pages 1-2).
+
+References
+
+1. (asai2023selfraglearningto pages 1-2): Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. Self-rag: learning to retrieve, generate, and critique through self-reflection. arXiv (Cornell University), Oct 2023. URL: https://doi.org/10.48550/arxiv.2310.11511, doi:10.48550/arxiv.2310.11511. This article has 1088 citations.
+
+2. (asai2023selfraglearningto pages 10-11): Akari Asai, Zeqiu Wu, Yizhong Wang, Avirup Sil, and Hannaneh Hajishirzi. Self-rag: learning to retrieve, generate, and critique through self-reflection. arXiv (Cornell University), Oct 2023. URL: https://doi.org/10.48550/arxiv.2310.11511, doi:10.48550/arxiv.2310.11511. This article has 1088 citations.

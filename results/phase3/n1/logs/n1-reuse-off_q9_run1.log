@@ -1,0 +1,36 @@
+2026-11-30 23:27:55,079 INFO paperqa.agents.tools: Starting paper search for 'Reflexion agents learning from mistakes'.
+2026-11-30 23:27:55,136 INFO paperqa.agents.tools: paper_search for query 'Reflexion agents learning from mistakes' and offset 0 returned 8 papers.
+2026-11-30 23:27:55,136 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:27:55,678 INFO paperqa.agents.tools: gather_evidence starting for question 'How do Reflexion agents learn from their own mistakes?'.
+2026-11-30 23:28:03,088 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0144
+2026-11-30 23:28:03,592 INFO paperqa.agents.tools: gather_evidence starting for question 'How do Reflexion agents learn from their own mistakes?'.
+2026-11-30 23:28:11,601 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0288
+2026-11-30 23:28:12,393 INFO paperqa.agents.tools: Starting paper search for 'Reflexion framework self-reflection episodic memory'.
+2026-11-30 23:28:12,476 INFO paperqa.agents.tools: paper_search for query 'Reflexion framework self-reflection episodic memory' and offset 0 returned 8 papers.
+2026-11-30 23:28:12,476 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0288
+2026-11-30 23:28:13,090 INFO paperqa.agents.tools: gather_evidence starting for question 'How do Reflexion agents learn from their own mistakes?'.
+2026-11-30 23:28:20,958 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0432
+2026-11-30 23:28:21,752 INFO paperqa.agents.tools: Starting paper search for 'verbal reinforcement learning language models feedback'.
+2026-11-30 23:28:21,811 INFO paperqa.agents.tools: paper_search for query 'verbal reinforcement learning language models feedback' and offset 0 returned 8 papers.
+2026-11-30 23:28:21,813 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0432
+2026-11-30 23:28:22,318 INFO paperqa.agents.tools: gather_evidence starting for question 'How do Reflexion agents learn from their own mistakes?'.
+2026-11-30 23:28:29,608 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0576
+2026-11-30 23:28:30,174 INFO paperqa.agents.tools: Generating answer for 'How do Reflexion agents learn from their own mistakes?'.
+2026-11-30 23:28:33,497 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0598
+2026-11-30 23:28:34,099 INFO paperqa.agents.tools: Completing 'How do Reflexion agents learn from their own mistakes?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How do Reflexion agents learn from their own mistakes?
+
+Reflexion agents learn from mistakes through verbal reinforcement learning, a mechanism that operates independently of weight updates (shinn2023reflexionlanguageagents pages 1-2). When agents encounter task failures, they engage in verbal reflection on task feedback signals and store these reflections in an episodic memory buffer (shinn2023reflexionlanguageagents pages 1-2).
+
+The core innovation is the conversion of binary or scalar environmental feedback into natural language summaries, which function as semantic gradient signals (shinn2023reflexionlanguageagents pages 1-2). These reflective texts provide concrete, interpretable directions for improvement that guide subsequent attempts (shinn2023reflexionlanguageagents pages 1-2). This approach is contextually integrated into the agent's next iteration, enabling iterative refinement of task strategies (shinn2023reflexionlanguageagents pages 1-2).
+
+The framework leverages multiple feedback sources to generate these reflections, including direct environment feedback, pre-defined heuristics, and self-evaluation methods such as LLM-based classification or unit tests (shinn2023reflexionlanguageagents pages 1-2). This multi-source approach mirrors human learning processes, wherein individuals iteratively improve complex task performance by reflecting on previous failures to formulate enhanced plans (shinn2023reflexionlanguageagents pages 1-2).
+
+By grounding learning in natural language rather than gradient-based weight adjustments, Reflexion agents achieve a form of semantic learning that is both interpretable and generalizable across diverse task domains.
+
+References
+
+1. (shinn2023reflexionlanguageagents pages 1-2): Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, and Shunyu Yao. Reflexion: language agents with verbal reinforcement learning. neural information processing systems, Jan 2023. URL: https://doi.org/10.52202/075280-0377, doi:10.52202/075280-0377. This article has 3334 citations.

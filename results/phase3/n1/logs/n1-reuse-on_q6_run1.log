@@ -1,0 +1,38 @@
+2026-11-30 23:22:19,466 INFO paperqa.agents.tools: Searching past answers for 'How does the Transformer use attention instead of recurrence?'.
+2026-11-30 23:22:19,542 INFO paperqa.agents.tools: Closest past question: 'How does the Transformer architecture replace recurrence with attention?' (similarity 0.70), not reused because it failed, has too little strong evidence, or used papers that are not in the current collection. Search for papers as usual.
+2026-11-30 23:22:20,539 INFO paperqa.agents.tools: Starting paper search for 'Transformer attention mechanism instead of recurrence'.
+2026-11-30 23:22:20,608 INFO paperqa.agents.tools: paper_search for query 'Transformer attention mechanism instead of recurrence' and offset 0 returned 8 papers.
+2026-11-30 23:22:20,610 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:22:21,387 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer use attention instead of recurrence?'.
+2026-11-30 23:22:28,417 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0112
+2026-11-30 23:22:29,867 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer use attention instead of recurrence?'.
+2026-11-30 23:22:36,640 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0224
+2026-11-30 23:22:37,570 INFO paperqa.agents.tools: Starting paper search for 'self-attention parallel processing sequence modeling'.
+2026-11-30 23:22:37,618 INFO paperqa.agents.tools: paper_search for query 'self-attention parallel processing sequence modeling' and offset 0 returned 8 papers.
+2026-11-30 23:22:37,618 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0224
+2026-11-30 23:22:38,363 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer use attention instead of recurrence?'.
+2026-11-30 23:22:44,655 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0335
+2026-11-30 23:22:45,660 INFO paperqa.agents.tools: Starting paper search for 'Attention is All You Need Transformer architecture'.
+2026-11-30 23:22:45,688 INFO paperqa.agents.tools: paper_search for query 'Attention is All You Need Transformer architecture' and offset 0 returned 8 papers.
+2026-11-30 23:22:45,688 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0335
+2026-11-30 23:22:46,355 INFO paperqa.agents.tools: gather_evidence starting for question 'How does the Transformer use attention instead of recurrence?'.
+2026-11-30 23:22:53,095 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0446
+2026-11-30 23:22:53,631 INFO paperqa.agents.tools: Generating answer for 'How does the Transformer use attention instead of recurrence?'.
+2026-11-30 23:22:56,461 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=2 | Current Cost=$0.0470
+2026-11-30 23:22:57,196 INFO paperqa.agents.tools: Completing 'How does the Transformer use attention instead of recurrence?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How does the Transformer use attention instead of recurrence?
+
+The Transformer replaces recurrence with stacked self-attention and feed-forward layers in both encoder and decoder components (vaswani2017attentionisall pages 2-5). This architectural shift provides substantial computational advantages: self-attention layers connect all positions with constant sequential operations O(1), whereas recurrent layers require O(n) sequential operations proportional to sequence length (vaswani2017attentionisall pages 5-7).
+
+In the encoder, multi-head self-attention enables each position to attend to all positions in the previous layer simultaneously (vaswani2017attentionisall pages 2-5). The decoder employs masked self-attention to preserve auto-regressive properties by preventing attention to future positions, while encoder-decoder attention allows decoder positions to attend over all input sequence positions (vaswani2017attentionisall pages 2-5).
+
+The elimination of recurrence enables parallel processing across all positions, which is computationally more efficient than the sequential processing required by recurrent architectures (vaswani2017attentionisall pages 5-7). Self-attention outperforms recurrence in speed when sequence length n is smaller than representation dimensionality d, a condition typical for modern NLP models (vaswani2017attentionisall pages 5-7). Additionally, self-attention creates shorter path lengths for learning long-range dependencies compared to recurrent architectures, which must process information sequentially through each position (vaswani2017attentionisall pages 5-7).
+
+References
+
+1. (vaswani2017attentionisall pages 2-5): Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N.Gomez, Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. arXiv (Cornell University), Jun 2017. URL: https://doi.org/10.48550/arxiv.1706.03762, doi:10.48550/arxiv.1706.03762. This article has 136318 citations.
+
+2. (vaswani2017attentionisall pages 5-7): Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N.Gomez, Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. arXiv (Cornell University), Jun 2017. URL: https://doi.org/10.48550/arxiv.1706.03762, doi:10.48550/arxiv.1706.03762. This article has 136318 citations.

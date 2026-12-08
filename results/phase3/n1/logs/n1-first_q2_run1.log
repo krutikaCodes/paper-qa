@@ -1,0 +1,40 @@
+2026-11-30 23:19:28,824 INFO paperqa.agents.tools: Starting paper search for 'dense passage retrieval DPR retriever training open-domain question answering'.
+2026-11-30 23:19:28,865 INFO paperqa.agents.tools: paper_search for query 'dense passage retrieval DPR retriever training open-domain question answering' and offset 0 returned 8 papers.
+2026-11-30 23:19:28,865 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:19:29,744 INFO paperqa.agents.tools: gather_evidence starting for question 'How does dense passage retrieval (DPR) train its retriever for open-domain question answering?'.
+2026-11-30 23:19:36,380 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=3 | Current Cost=$0.0154
+2026-11-30 23:19:37,184 INFO paperqa.agents.tools: gather_evidence starting for question 'How does dense passage retrieval (DPR) train its retriever for open-domain question answering?'.
+2026-11-30 23:19:43,719 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=3 | Current Cost=$0.0308
+2026-11-30 23:19:44,671 INFO paperqa.agents.tools: Starting paper search for 'DPR dense passage retrieval metric learning negative sampling'.
+2026-11-30 23:19:44,718 INFO paperqa.agents.tools: paper_search for query 'DPR dense passage retrieval metric learning negative sampling' and offset 0 returned 8 papers.
+2026-11-30 23:19:44,718 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=3 | Current Cost=$0.0308
+2026-11-30 23:19:45,459 INFO paperqa.agents.tools: gather_evidence starting for question 'How does dense passage retrieval (DPR) train its retriever for open-domain question answering?'.
+2026-11-30 23:19:52,006 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=3 | Current Cost=$0.0461
+2026-11-30 23:19:53,029 INFO paperqa.agents.tools: Starting paper search for '"dense passage retrieval" encoder architecture BERT'.
+2026-11-30 23:19:53,059 INFO paperqa.agents.tools: paper_search for query '"dense passage retrieval" encoder architecture BERT' and offset 0 returned 8 papers.
+2026-11-30 23:19:53,059 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=3 | Current Cost=$0.0461
+2026-11-30 23:19:53,859 INFO paperqa.agents.tools: gather_evidence starting for question 'How does dense passage retrieval (DPR) train its retriever for open-domain question answering?'.
+2026-11-30 23:20:00,362 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=3 | Current Cost=$0.0615
+2026-11-30 23:20:00,883 INFO paperqa.agents.tools: Generating answer for 'How does dense passage retrieval (DPR) train its retriever for open-domain question answering?'.
+2026-11-30 23:20:05,306 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=3 | Current Cost=$0.0648
+2026-11-30 23:20:05,979 INFO paperqa.agents.tools: Completing 'How does dense passage retrieval (DPR) train its retriever for open-domain question answering?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How does dense passage retrieval (DPR) train its retriever for open-domain question answering?
+
+Dense Passage Retrieval (DPR) employs a dual-encoder framework to train its retriever for open-domain question answering (karpukhin2020densepassageretrieval pages 1-2, karpukhin2020densepassageretrieval pages 8-10). The method fine-tunes separate question and passage encoders using existing question-passage pairs, leveraging standard BERT pretraining without requiring additional pretraining (karpukhin2020densepassageretrieval pages 1-2).
+
+The training objective optimizes dot-product similarity between questions and passages using metric learning (karpukhin2020densepassageretrieval pages 2-4). Specifically, DPR maximizes inner products of question and relevant passage vectors while minimizing similarity to irrelevant passages (karpukhin2020densepassageretrieval pages 1-2). The loss function is negative log likelihood of the positive passage (karpukhin2020densepassageretrieval pages 2-4).
+
+A critical component of DPR's success is its hard negative mining strategy (karpukhin2020densepassageretrieval pages 8-10). Negative examples are selected from three sources: random passages, BM25 top passages without answers, and gold passages from other questions (karpukhin2020densepassageretrieval pages 2-4). The optimal configuration combines gold passages from the same mini-batch with one BM25 negative (karpukhin2020densepassageretrieval pages 2-4).
+
+DPR employs an efficient in-batch negatives strategy that reuses computation by treating all B passages in a batch as potential negatives for each question, effectively training on B² question-passage pairs per batch (karpukhin2020densepassageretrieval pages 2-4). This approach achieves state-of-the-art results on multiple open-domain QA benchmarks, substantially outperforming sparse retrieval methods like BM25 (karpukhin2020densepassageretrieval pages 1-2, karpukhin2020densepassageretrieval pages 8-10).
+
+References
+
+1. (karpukhin2020densepassageretrieval pages 1-2): Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen-tau Yih. Dense passage retrieval for open-domain question answering. Conference on Empirical Methods in Natural Language Processing (EMNLP), Jan 2020. URL: https://doi.org/10.18653/v1/2020.emnlp-main.550, doi:10.18653/v1/2020.emnlp-main.550. This article has 5429 citations.
+
+2. (karpukhin2020densepassageretrieval pages 8-10): Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen-tau Yih. Dense passage retrieval for open-domain question answering. Conference on Empirical Methods in Natural Language Processing (EMNLP), Jan 2020. URL: https://doi.org/10.18653/v1/2020.emnlp-main.550, doi:10.18653/v1/2020.emnlp-main.550. This article has 5429 citations.
+
+3. (karpukhin2020densepassageretrieval pages 2-4): Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen-tau Yih. Dense passage retrieval for open-domain question answering. Conference on Empirical Methods in Natural Language Processing (EMNLP), Jan 2020. URL: https://doi.org/10.18653/v1/2020.emnlp-main.550, doi:10.18653/v1/2020.emnlp-main.550. This article has 5429 citations.

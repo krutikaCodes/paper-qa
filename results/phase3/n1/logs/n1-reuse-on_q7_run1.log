@@ -1,0 +1,25 @@
+2026-11-30 23:22:59,333 INFO paperqa.agents.tools: Searching past answers for 'How is the DPR retriever trained for open-domain question answering?'.
+2026-11-30 23:22:59,714 INFO paperqa.agents.tools: Reused evidence from a past answer: 3 piece(s) of evidence from 1 paper(s), from the past question 'How does dense passage retrieval (DPR) train its retriever for open-domain question answering?' (similarity 0.61). The past answer began: 'Dense Passage Retrieval (DPR) employs a dual-encoder framework to train its retriever for open-domain question answering (karpukhin2020densepassageretrieval pages 1-2, karpukhin2020densepassageretrieval pages 8-10). The method fine-tunes separate question and passage encoders using existing question'. Generate an answer now from this evidence; search for papers only if the answer fails or the question asks for something the past answer did not cover.
+2026-11-30 23:23:00,275 INFO paperqa.agents.tools: Generating answer for 'How is the DPR retriever trained for open-domain question answering?'.
+2026-11-30 23:23:04,843 INFO paperqa.agents.tools: Status: Paper Count=0 | Relevant Papers=1 | Current Evidence=3 | Current Cost=$0.0033
+2026-11-30 23:23:05,521 INFO paperqa.agents.tools: Completing 'How is the DPR retriever trained for open-domain question answering?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How is the DPR retriever trained for open-domain question answering?
+
+DPR (Dense Passage Retrieval) employs a dual-encoder framework to train its retriever for open-domain question answering (karpukhin2020densepassageretrieval pages 1-2, karpukhin2020densepassageretrieval pages 8-10). The approach fine-tunes separate question and passage encoders initialized from standard BERT pretraining, without requiring additional pretraining steps (karpukhin2020densepassageretrieval pages 1-2).
+
+The training objective optimizes dot-product similarity between question and passage embeddings using metric learning (karpukhin2020densepassageretrieval pages 2-4). Specifically, the loss function is negative log likelihood of the positive passage, comparing all question-passage pairs within a batch (karpukhin2020densepassageretrieval pages 2-4, karpukhin2020densepassageretrieval pages 1-2). This in-batch negatives strategy efficiently reuses computation by treating all B passages in a batch as potential negatives for each question, effectively training on B² question-passage pairs per batch (karpukhin2020densepassageretrieval pages 2-4).
+
+Negative examples are strategically selected from three sources: random passages, BM25 top passages without answers, and gold passages from other questions (karpukhin2020densepassageretrieval pages 2-4). The optimal configuration combines gold passages from the same mini-batch with one BM25 negative (karpukhin2020densepassageretrieval pages 2-4). This hard negative mining approach is critical for training success (karpukhin2020densepassageretrieval pages 8-10).
+
+The method achieves substantial improvements over sparse retrieval baselines, reaching 65.2% Top-5 accuracy compared to BM25's 42.9%, and attains state-of-the-art results on multiple open-domain QA benchmarks (karpukhin2020densepassageretrieval pages 1-2, karpukhin2020densepassageretrieval pages 8-10).
+
+References
+
+1. (karpukhin2020densepassageretrieval pages 1-2): Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen-tau Yih. Dense passage retrieval for open-domain question answering. Conference on Empirical Methods in Natural Language Processing (EMNLP), Jan 2020. URL: https://doi.org/10.18653/v1/2020.emnlp-main.550, doi:10.18653/v1/2020.emnlp-main.550. This article has 5429 citations.
+
+2. (karpukhin2020densepassageretrieval pages 8-10): Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen-tau Yih. Dense passage retrieval for open-domain question answering. Conference on Empirical Methods in Natural Language Processing (EMNLP), Jan 2020. URL: https://doi.org/10.18653/v1/2020.emnlp-main.550, doi:10.18653/v1/2020.emnlp-main.550. This article has 5429 citations.
+
+3. (karpukhin2020densepassageretrieval pages 2-4): Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, and Wen-tau Yih. Dense passage retrieval for open-domain question answering. Conference on Empirical Methods in Natural Language Processing (EMNLP), Jan 2020. URL: https://doi.org/10.18653/v1/2020.emnlp-main.550, doi:10.18653/v1/2020.emnlp-main.550. This article has 5429 citations.

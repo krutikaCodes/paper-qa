@@ -1,0 +1,28 @@
+2026-11-30 23:25:02,516 INFO paperqa.agents.tools: Searching past answers for 'How does REALM train its retriever for open-domain question answering?'.
+2026-11-30 23:25:02,531 INFO paperqa.agents.tools: Closest past question: 'How does dense passage retrieval (DPR) train its retriever for open-domain question answering?' (similarity 0.76), not reused because it does not mention every name in the current question. Search for papers as usual.
+2026-11-30 23:25:03,574 INFO paperqa.agents.tools: Starting paper search for 'REALM retriever open-domain question answering training'.
+2026-11-30 23:25:03,623 INFO paperqa.agents.tools: paper_search for query 'REALM retriever open-domain question answering training' and offset 0 returned 8 papers.
+2026-11-30 23:25:03,623 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-11-30 23:25:04,371 INFO paperqa.agents.tools: gather_evidence starting for question 'How does REALM train its retriever for open-domain question answering?'.
+2026-11-30 23:25:10,763 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0151
+2026-11-30 23:25:11,432 INFO paperqa.agents.tools: gather_evidence starting for question 'How does REALM train its retriever for open-domain question answering?'.
+2026-11-30 23:25:17,873 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0302
+2026-11-30 23:25:18,405 INFO paperqa.agents.tools: Generating answer for 'How does REALM train its retriever for open-domain question answering?'.
+2026-11-30 23:25:22,278 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0333
+2026-11-30 23:25:22,967 INFO paperqa.agents.tools: Completing 'How does REALM train its retriever for open-domain question answering?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How does REALM train its retriever for open-domain question answering?
+
+REALM trains its retriever using a performance-based signal derived from unsupervised text through masked language modeling (guu2020realmretrievalaugmentedlanguage pages 1-2). The training approach models the retrieve-then-predict process as a latent variable language model, optimizing the marginal likelihood over all possible retrieved documents (guu2020realmretrievalaugmentedlanguage pages 2-4). Retrievals that improve the language model's perplexity are rewarded, while uninformative retrievals are penalized (guu2020realmretrievalaugmentedlanguage pages 1-2).
+
+The retriever is implemented as a dense inner product model using BERT-style Transformers that map inputs and documents to d-dimensional vectors (guu2020realmretrievalaugmentedlanguage pages 2-4). Relevance scores between input and document are computed as inner products of their embeddings, with retrieval probability defined as softmax over all relevance scores (guu2020realmretrievalaugmentedlanguage pages 2-4). The embedding functions leverage BERT's [CLS] token representation with linear projection matrices (guu2020realmretrievalaugmentedlanguage pages 2-4).
+
+REALM trains the retriever and knowledge-augmented encoder end-to-end through joint likelihood maximization of the retrieve-then-predict generative process (guu2020realmretrievalaugmentedlanguage pages 2-4). To address computational challenges when backpropagating through retrieval steps across millions of documents, the system employs cached computations and Maximum Inner Product Search (MIPS) for efficient document selection (guu2020realmretrievalaugmentedlanguage pages 1-2). Critically, the learned retriever is designed to transfer to downstream tasks like open-domain question answering, distinguishing REALM from prior work using non-learned retrievers (guu2020realmretrievalaugmentedlanguage pages 1-2).
+
+References
+
+1. (guu2020realmretrievalaugmentedlanguage pages 1-2): Kelvin Guu, Kenton Lee, Zora Tung, Panupong Pasupat, and Ming-Wei Chang. Realm: retrieval-augmented language model pre-training. arXiv (Cornell University), Feb 2020. URL: https://doi.org/10.48550/arxiv.2002.08909, doi:10.48550/arxiv.2002.08909. This article has 965 citations.
+
+2. (guu2020realmretrievalaugmentedlanguage pages 2-4): Kelvin Guu, Kenton Lee, Zora Tung, Panupong Pasupat, and Ming-Wei Chang. Realm: retrieval-augmented language model pre-training. arXiv (Cornell University), Feb 2020. URL: https://doi.org/10.48550/arxiv.2002.08909, doi:10.48550/arxiv.2002.08909. This article has 965 citations.

@@ -1,0 +1,284 @@
+﻿pqa --agent.answers_index_name=phase3_integration_answers_all_on -i phase3_integration_answers_all_on search PaperQA2
+                                 Prior Answers                                 
++-----------------------------------------------------------------------------+
+| Question                             | Answer                               |
+|--------------------------------------+--------------------------------------|
+| What is PaperQA2?                    | PaperQA2 is a frontier language      |
+|                                      | model agent optimized for factuality |
+|                                      | in scientific research tasks         |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 1-3). It functions as a        |
+|                                      | retrieval-augmented generation (RAG) |
+|                                      | system designed to synthesize        |
+|                                      | scientific knowledge from academic   |
+|                                      | literature by decomposing RAG into   |
+|                                      | multi-step agent tools               |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 1-3,                           |
+|                                      | skarlinski2024languageagentsachieve  |
+|                                      | pages 3-5).                          |
+|                                      |                                      |
+|                                      | The system comprises several key     |
+|                                      | components: a "Paper Search" tool    |
+|                                      | that transforms user queries into    |
+|                                      | keyword searches, a "Gather          |
+|                                      | Evidence" tool that ranks paper      |
+|                                      | chunks using dense vector retrieval  |
+|                                      | followed by LLM reranking and        |
+|                                      | contextual summarization (RCS), a    |
+|                                      | "Generate Answer" tool that produces |
+|                                      | final responses, and a "Citation     |
+|                                      | Traversal" tool that exploits        |
+|                                      | citation graphs for hierarchical     |
+|                                      | indexing                             |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5). PaperQA2 substantially   |
+|                                      | transforms retrieved chunks through  |
+|                                      | RCS to prevent irrelevant content,   |
+|                                      | distinguishing it from similar       |
+|                                      | systems like Perplexity or Elicit    |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5).                          |
+|                                      |                                      |
+|                                      | On the LitQA2 benchmark, PaperQA2    |
+|                                      | achieved 85.2% precision and 66.0%   |
+|                                      | accuracy, outperforming other RAG    |
+|                                      | systems and achieving superhuman     |
+|                                      | precision compared to PhD-level      |
+|                                      | human annotators (73.8%)             |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5). With GPT-4-Turbo, it     |
+|                                      | achieved 64.4% accuracy on LitQA2,   |
+|                                      | significantly outperforming the      |
+|                                      | prior PaperQA version (36.7%         |
+|                                      | accuracy)                            |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 17-19). The system             |
+|                                      | demonstrates superhuman performance  |
+|                                      | on information retrieval, scientific |
+|                                      | topic summarization, and             |
+|                                      | contradiction detection within       |
+|                                      | scientific papers                    |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 1-3).                          |
+|                                      |                                      |
+|                                      | Papers cited, ranked by trust score  |
+|                                      |                                      |
+|                                      | | Rank | Paper | Trust score |       |
+|                                      | | ---: | --- | ---: |                |
+|                                      | | 1 | Language agents achieve        |
+|                                      | superhuman synthesis of scientific   |
+|                                      | knowledge | 0.71 |                   |
+| What is PaperQA2?                    | PaperQA2 is a frontier language      |
+|                                      | model agent optimized for factuality |
+|                                      | in scientific research tasks         |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 1-3). It functions as a        |
+|                                      | retrieval-augmented generation (RAG) |
+|                                      | system designed to synthesize        |
+|                                      | scientific knowledge from academic   |
+|                                      | literature by decomposing RAG into   |
+|                                      | multi-step agent tools               |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 1-3,                           |
+|                                      | skarlinski2024languageagentsachieve  |
+|                                      | pages 3-5).                          |
+|                                      |                                      |
+|                                      | The system comprises several key     |
+|                                      | components: a "Paper Search" tool    |
+|                                      | that transforms user queries into    |
+|                                      | keyword searches, a "Gather          |
+|                                      | Evidence" tool that ranks paper      |
+|                                      | chunks using dense vector retrieval  |
+|                                      | followed by LLM reranking and        |
+|                                      | contextual summarization (RCS), a    |
+|                                      | "Generate Answer" tool that produces |
+|                                      | final responses, and a "Citation     |
+|                                      | Traversal" tool that exploits        |
+|                                      | citation graphs for hierarchical     |
+|                                      | indexing                             |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5). PaperQA2 substantially   |
+|                                      | transforms retrieved chunks through  |
+|                                      | RCS to prevent irrelevant content,   |
+|                                      | distinguishing it from similar       |
+|                                      | systems like Perplexity or Elicit    |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5).                          |
+|                                      |                                      |
+|                                      | On the LitQA2 benchmark, PaperQA2    |
+|                                      | achieved 85.2% precision and 66.0%   |
+|                                      | accuracy, outperforming other RAG    |
+|                                      | systems and achieving superhuman     |
+|                                      | precision compared to PhD-level      |
+|                                      | human annotators (73.8%)             |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5). With GPT-4-Turbo, it     |
+|                                      | achieved 64.4% accuracy on LitQA2,   |
+|                                      | significantly outperforming the      |
+|                                      | prior PaperQA version (36.7%         |
+|                                      | accuracy)                            |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 17-19). The system             |
+|                                      | demonstrates superhuman performance  |
+|                                      | on information retrieval, scientific |
+|                                      | topic summarization, and             |
+|                                      | contradiction detection within       |
+|                                      | scientific papers                    |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 1-3).                          |
+|                                      |                                      |
+|                                      | Papers cited, ranked by trust score  |
+|                                      |                                      |
+|                                      | | Rank | Paper | Trust score |       |
+|                                      | | ---: | --- | ---: |                |
+|                                      | | 1 | Language agents achieve        |
+|                                      | superhuman synthesis of scientific   |
+|                                      | knowledge | 0.71 |                   |
+| Compare how ReAct and Toolformer let | # Tool Use in Language Models:       |
+| language models use tools, and how   | ReAct, Toolformer, and PaperQA2      |
+| PaperQA2 uses an agent.              |                                      |
+|                                      | ## ReAct and Toolformer: Contrasting |
+|                                      | Approaches to Tool Integration       |
+|                                      |                                      |
+|                                      | ReAct and Toolformer employ          |
+|                                      | fundamentally different mechanisms   |
+|                                      | for tool use. ReAct augments the     |
+|                                      | agent's action space to include both |
+|                                      | environment interactions and         |
+|                                      | language-based reasoning, generating |
+|                                      | verbal reasoning traces and actions  |
+|                                      | in an interleaved manner             |
+|                                      | (yao2023reactsynergizingreasoning    |
+|                                      | pages 2-3). This approach            |
+|                                      | dynamically maintains plans through  |
+|                                      | reasoning while incorporating        |
+|                                      | external information through acting, |
+|                                      | improving interpretability by        |
+|                                      | distinguishing internal knowledge    |
+|                                      | from external sources                |
+|                                      | (yao2023reactsynergizingreasoning    |
+|                                      | pages 2-3).                          |
+|                                      |                                      |
+|                                      | Toolformer uses a self-supervised    |
+|                                      | approach requiring only minimal      |
+|                                      | demonstrations per API               |
+|                                      | (schick2023toolformerlanguagemodels  |
+|                                      | pages 1-2). The method operates      |
+|                                      | through three steps: sampling        |
+|                                      | potential API calls via in-context   |
+|                                      | learning, executing these calls, and |
+|                                      | filtering those reducing prediction  |
+|                                      | loss on future tokens                |
+|                                      | (schick2023toolformerlanguagemodels  |
+|                                      | pages 1-2). Critically, Toolformer   |
+|                                      | enables models to autonomously       |
+|                                      | decide which APIs to invoke, when to |
+|                                      | call them, what arguments to pass,   |
+|                                      | and how to incorporate results,      |
+|                                      | while preserving the model's         |
+|                                      | generality                           |
+|                                      | (schick2023toolformerlanguagemodels  |
+|                                      | pages 1-2).                          |
+|                                      |                                      |
+|                                      | ## PaperQA2's Agentic Architecture   |
+|                                      |                                      |
+|                                      | PaperQA2 decomposes                  |
+|                                      | retrieval-augmented generation (RAG) |
+|                                      | into discrete tools: Paper Search,   |
+|                                      | Gather Evidence, Generate Answer,    |
+|                                      | and Citation Traversal               |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5). The agent iteratively    |
+|                                      | revises search parameters and        |
+|                                      | examines candidate answers,          |
+|                                      | performing approximately 1.26        |
+|                                      | searches and 0.46 citation           |
+|                                      | traversals per question              |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5). This multi-step          |
+|                                      | decomposition significantly          |
+|                                      | outperforms non-agentic approaches   |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5).                          |
+|                                      |                                      |
+|                                      | Papers cited, ranked by trust score  |
+|                                      |                                      |
+|                                      | | Rank | Paper | Trust score |       |
+|                                      | | ---: | --- | ---: |                |
+|                                      | | 1 | ReAct: Synergizing Reasoning a |
+| Compare how ReAct and Toolformer let | # Tool Use and Agent Architectures   |
+| language models use tools, and how   | in Language Models                   |
+| PaperQA2 uses an agent.              |                                      |
+|                                      | **ReAct and Toolformer: Contrasting  |
+|                                      | Approaches to Tool Use**             |
+|                                      |                                      |
+|                                      | ReAct combines reasoning and acting  |
+|                                      | by augmenting the agent's action     |
+|                                      | space to include both environment    |
+|                                      | actions and language-based reasoning |
+|                                      | traces, generating verbal reasoning  |
+|                                      | and actions in an interleaved manner |
+|                                      | (yao2023reactsynergizingreasoning    |
+|                                      | pages 2-3). This allows dynamic      |
+|                                      | reasoning to create plans while      |
+|                                      | interacting with external            |
+|                                      | environments like Wikipedia to       |
+|                                      | incorporate information. ReAct       |
+|                                      | improves interpretability by         |
+|                                      | allowing humans to distinguish       |
+|                                      | internal knowledge from external     |
+|                                      | information                          |
+|                                      | (yao2023reactsynergizingreasoning    |
+|                                      | pages 2-3).                          |
+|                                      |                                      |
+|                                      | Toolformer employs a self-supervised |
+|                                      | approach requiring only minimal      |
+|                                      | demonstrations per API               |
+|                                      | (schick2023toolformerlanguagemodels  |
+|                                      | pages 1-2). It operates through      |
+|                                      | three steps: sampling potential API  |
+|                                      | calls via in-context learning,       |
+|                                      | executing these calls, and filtering |
+|                                      | calls that reduce prediction loss on |
+|                                      | future tokens                        |
+|                                      | (schick2023toolformerlanguagemodels  |
+|                                      | pages 1-2). The model autonomously   |
+|                                      | learns which APIs to call, when to   |
+|                                      | invoke them, what arguments to pass, |
+|                                      | and how to incorporate results,      |
+|                                      | while preserving the model's         |
+|                                      | generality and language modeling     |
+|                                      | abilities                            |
+|                                      | (schick2023toolformerlanguagemodels  |
+|                                      | pages 1-2).                          |
+|                                      |                                      |
+|                                      | **PaperQA2's Agent Architecture**    |
+|                                      |                                      |
+|                                      | PaperQA2 treats retrieval and        |
+|                                      | response generation as multi-step    |
+|                                      | tasks using an agent architecture    |
+|                                      | with decomposed tools: Paper Search, |
+|                                      | Gather Evidence, Generate Answer,    |
+|                                      | and Citation Traversal               |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5). The agent iteratively    |
+|                                      | revises search parameters and        |
+|                                      | examines candidate answers,          |
+|                                      | significantly outperforming          |
+|                                      | non-agentic versions                 |
+|                                      | (skarlinski2024languageagentsachieve |
+|                                      | pages 3-5).                          |
+|                                      |                                      |
+|                                      | Papers cited, ranked by trust score  |
+|                                      |                                      |
+|                                      | | Rank | Paper | Trust score |       |
+|                                      | | ---: | --- | ---: |                |
+|                                      | | 1 | ReAct: Synergizing Reasoning   |
+|                                      | and Acting in Language Models | 1.00 |
+|                                      | |                                    |
+|                                      | | 2 | Toolformer: Language Models    |
+|                                      | Can Teach Themselves to Use Tools |  |
+|                                      | 0.90 |                               |
+|                                      | | 3 | Language agents ach            |
++-----------------------------------------------------------------------------+

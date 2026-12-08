@@ -1,0 +1,24 @@
+{
+  "profile": "claude_cheap",
+  "overrides": [
+    "parsing.use_doc_details=true",
+    "agent.apply_year_filter=true",
+    "answer.use_trust_score=true",
+    "agent.show_source_diversity=true",
+    "agent.enable_arxiv_search=true",
+    "agent.max_resets=2",
+    "agent.max_timesteps=3",
+    "agent.answers_index_name=phase3_integration_answers_all_on_steps3"
+  ],
+  "metadata_clients": [
+    "OpenAlexProvider",
+    "JournalQualityPostProcessor"
+  ],
+  "papers": "C:\\Users\\Krutika\\.pqa\\integration_papers\\all-on-steps3",
+  "questions": "test_questions\\regression_questions.txt",
+  "runs": 1,
+  "index": "phase2_integration_all_on_steps3",
+  "llm": "anthropic/claude-haiku-4-5",
+  "agent_llm": "anthropic/claude-haiku-4-5",
+  "embedding": "sparse"
+}

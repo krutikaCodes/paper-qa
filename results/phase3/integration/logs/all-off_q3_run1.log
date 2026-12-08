@@ -1,0 +1,83 @@
+2026-12-08 13:03:46,869 INFO paperqa.agents.tools: Starting paper search for 'indirect prompt injection tool-using AI agents attacks'.
+2026-12-08 13:03:46,869 INFO paperqa.agents.tools: Starting paper search for 'prompt injection attacks language models'.
+2026-12-08 13:03:46,964 INFO paperqa.agents.tools: paper_search for query 'indirect prompt injection tool-using AI agents attacks' and offset 0 returned 3 papers.
+2026-12-08 13:03:46,964 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 13:03:46,968 INFO paperqa.agents.tools: paper_search for query 'prompt injection attacks language models' and offset 0 returned 3 papers.
+2026-12-08 13:03:46,968 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 13:03:47,793 INFO paperqa.agents.tools: gather_evidence starting for question 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 13:03:56,994 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0137
+2026-12-08 13:03:58,855 INFO paperqa.agents.tools: Starting paper search for 'prompt injection vulnerabilities AI systems'.
+2026-12-08 13:03:58,864 INFO paperqa.agents.tools: Starting paper search for 'tool use agents security vulnerabilities'.
+2026-12-08 13:03:58,951 INFO paperqa.agents.tools: paper_search for query 'tool use agents security vulnerabilities' and offset 0 returned 3 papers.
+2026-12-08 13:03:58,951 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0137
+2026-12-08 13:03:58,951 INFO paperqa.agents.tools: paper_search for query 'prompt injection vulnerabilities AI systems' and offset 0 returned 3 papers.
+2026-12-08 13:03:58,951 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0137
+2026-12-08 13:04:00,078 INFO paperqa.agents.tools: Starting paper search for 'indirect prompt injection'.
+2026-12-08 13:04:00,126 INFO paperqa.agents.tools: paper_search for query 'indirect prompt injection' and offset 0 returned 3 papers.
+2026-12-08 13:04:00,126 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0137
+2026-12-08 13:04:01,104 INFO paperqa.agents.tools: Starting paper search for 'adversarial attacks language models tool use'.
+2026-12-08 13:04:01,151 INFO paperqa.agents.tools: paper_search for query 'adversarial attacks language models tool use' and offset 0 returned 3 papers.
+2026-12-08 13:04:01,151 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0137
+2026-12-08 13:04:02,019 INFO paperqa.agents.tools: gather_evidence starting for question 'indirect prompt injection attacks on AI agents'.
+2026-12-08 13:04:11,528 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0276
+2026-12-08 13:04:12,587 INFO paperqa.agents.tools: Starting paper search for 'prompt injection attacks external data sources'.
+2026-12-08 13:04:12,651 INFO paperqa.agents.tools: paper_search for query 'prompt injection attacks external data sources' and offset 0 returned 3 papers.
+2026-12-08 13:04:12,651 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0276
+2026-12-08 13:04:13,893 INFO paperqa.agents.tools: Starting paper search for 'LLM agents security threats'.
+2026-12-08 13:04:13,945 INFO paperqa.agents.tools: paper_search for query 'LLM agents security threats' and offset 0 returned 2 papers.
+2026-12-08 13:04:13,945 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0276
+2026-12-08 13:04:14,404 INFO paperqa.agents.tools: Generating answer for 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 13:04:23,208 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0413
+2026-12-08 13:04:23,839 INFO paperqa.agents.tools: Resetting 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 13:04:26,194 INFO paperqa.agents.tools: Starting paper search for 'prompt injection'.
+2026-12-08 13:04:26,194 INFO paperqa.agents.tools: Starting paper search for 'AI agent attacks vulnerabilities'.
+2026-12-08 13:04:26,194 INFO paperqa.agents.tools: Starting paper search for 'tool-using language models security'.
+2026-12-08 13:04:26,302 INFO paperqa.agents.tools: paper_search for query 'tool-using language models security' and offset 0 returned 3 papers.
+2026-12-08 13:04:26,305 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0413
+2026-12-08 13:04:26,310 INFO paperqa.agents.tools: paper_search for query 'AI agent attacks vulnerabilities' and offset 0 returned 3 papers.
+2026-12-08 13:04:26,310 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0413
+2026-12-08 13:04:26,310 INFO paperqa.agents.tools: paper_search for query 'prompt injection' and offset 0 returned 3 papers.
+2026-12-08 13:04:26,310 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0413
+2026-12-08 13:04:27,168 INFO paperqa.agents.tools: gather_evidence starting for question 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 13:04:35,904 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0551
+2026-12-08 13:04:37,458 INFO paperqa.agents.tools: Starting paper search for 'adversarial prompts language models'.
+2026-12-08 13:04:37,458 INFO paperqa.agents.tools: Starting paper search for 'retrieval augmented generation attacks'.
+2026-12-08 13:04:37,538 INFO paperqa.agents.tools: paper_search for query 'adversarial prompts language models' and offset 0 returned 3 papers.
+2026-12-08 13:04:37,538 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0551
+2026-12-08 13:04:37,538 INFO paperqa.agents.tools: paper_search for query 'retrieval augmented generation attacks' and offset 0 returned 3 papers.
+2026-12-08 13:04:37,538 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0551
+2026-12-08 13:04:38,963 INFO paperqa.agents.tools: Starting paper search for 'LLM function calling attacks'.
+2026-12-08 13:04:38,963 INFO paperqa.agents.tools: Starting paper search for 'prompt injection web search'.
+2026-12-08 13:04:39,064 INFO paperqa.agents.tools: paper_search for query 'prompt injection web search' and offset 0 returned 3 papers.
+2026-12-08 13:04:39,064 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0551
+2026-12-08 13:04:39,064 INFO paperqa.agents.tools: paper_search for query 'LLM function calling attacks' and offset 0 returned 3 papers.
+2026-12-08 13:04:39,064 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0551
+2026-12-08 13:04:39,709 INFO paperqa.agents.tools: Generating answer for 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 13:04:48,856 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0688
+2026-12-08 13:04:49,539 INFO paperqa.agents.tools: Resetting 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 13:04:51,689 INFO paperqa.agents.tools: Starting paper search for 'prompt injection attack'.
+2026-12-08 13:04:51,691 INFO paperqa.agents.tools: Starting paper search for 'agent tool use security'.
+2026-12-08 13:04:51,691 INFO paperqa.agents.tools: Starting paper search for 'LLM security vulnerabilities'.
+2026-12-08 13:04:51,772 INFO paperqa.agents.tools: paper_search for query 'LLM security vulnerabilities' and offset 0 returned 2 papers.
+2026-12-08 13:04:51,772 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0688
+2026-12-08 13:04:51,772 INFO paperqa.agents.tools: paper_search for query 'agent tool use security' and offset 0 returned 3 papers.
+2026-12-08 13:04:51,772 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0688
+2026-12-08 13:04:51,787 INFO paperqa.agents.tools: paper_search for query 'prompt injection attack' and offset 0 returned 3 papers.
+2026-12-08 13:04:51,787 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0688
+2026-12-08 13:04:52,694 INFO paperqa.agents.tools: gather_evidence starting for question 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 13:05:01,103 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0826
+2026-12-08 13:05:02,590 INFO paperqa.agents.tools: Starting paper search for 'indirect attacks language models'.
+2026-12-08 13:05:02,604 INFO paperqa.agents.tools: Starting paper search for 'data poisoning prompt injection'.
+2026-12-08 13:05:02,687 INFO paperqa.agents.tools: paper_search for query 'data poisoning prompt injection' and offset 0 returned 3 papers.
+2026-12-08 13:05:02,687 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0826
+2026-12-08 13:05:02,699 INFO paperqa.agents.tools: paper_search for query 'indirect attacks language models' and offset 0 returned 3 papers.
+2026-12-08 13:05:02,699 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0826
+2026-12-08 13:05:03,259 INFO paperqa.agents.tools: Generating answer for 'How can tool-using AI agents be attacked through indirect prompt injection?'.
+2026-12-08 13:05:11,837 INFO paperqa.agents.tools: Status: Paper Count=3 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0963
+2026-12-08 13:05:12,627 INFO paperqa.agents.tools: Completing 'How can tool-using AI agents be attacked through indirect prompt injection?' as 'unsure'.
+
+
+===== STATUS: unsure =====
+Question: How can tool-using AI agents be attacked through indirect prompt injection?
+
+I cannot answer this question due to insufficient information..

@@ -33,7 +33,7 @@ from paperqa.prompts import (
     author_affiliation_prompt,
 )
 from paperqa.readers import read_doc
-from paperqa.settings import MaybeSettings, get_settings
+from paperqa.settings import MaybeSettings, Settings, get_settings
 from paperqa.types import Doc, DocDetails, DocKey, PQASession, Text
 from paperqa.utils import (
     citation_to_docname,
@@ -44,6 +44,15 @@ from paperqa.utils import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _as_session(query: PQASession | str, settings: Settings) -> PQASession:
+    """A new session for a question, or the given session."""
+    return (
+        PQASession(question=query, config_md5=settings.md5)
+        if isinstance(query, str)
+        else query
+    )
 
 
 def _is_trust_score_comparison(question: str) -> bool:
@@ -663,6 +672,31 @@ class Docs(BaseModel):  # noqa: PLW1641  # TODO: add __hash__
         )
         return session
 
+    def _answered_trust_comparison(
+        self, session: PQASession, use_trust_score: bool
+    ) -> bool:
+        """Phase 2 enhancement 2: answer a trust score comparison without the LLM.
+
+        A question such as "compare the trust scores of the papers" is answered with
+        the table of all indexed papers ranked by trust score.
+
+        Returns:
+            True if the session was answered this way (the caller returns it).
+        """
+        if not (use_trust_score and _is_trust_score_comparison(session.question)):
+            return False
+        session.contexts = []
+        session.raw_answer = (
+            "Trust score comparison of indexed papers:"
+            if self.docs
+            else "No indexed papers are available to compare trust scores."
+        )
+        session.populate_formatted_answers_and_bib_from_raw_answer(
+            use_trust_score=True,
+            all_docs=list(self.docs.values()),
+        )
+        return True
+
     async def aquery(
         self,
         query: PQASession | str,
@@ -677,24 +711,8 @@ class Docs(BaseModel):  # noqa: PLW1641  # TODO: add __hash__
         answer_config = query_settings.answer
         prompt_config = query_settings.prompts
 
-        session = (
-            PQASession(question=query, config_md5=query_settings.md5)
-            if isinstance(query, str)
-            else query
-        )
-        if answer_config.use_trust_score and _is_trust_score_comparison(
-            session.question
-        ):
-            session.contexts = []
-            session.raw_answer = (
-                "Trust score comparison of indexed papers:"
-                if self.docs
-                else "No indexed papers are available to compare trust scores."
-            )
-            session.populate_formatted_answers_and_bib_from_raw_answer(
-                use_trust_score=True,
-                all_docs=list(self.docs.values()),
-            )
+        session = _as_session(query, query_settings)
+        if self._answered_trust_comparison(session, answer_config.use_trust_score):
             return session
 
         if llm_model is None:

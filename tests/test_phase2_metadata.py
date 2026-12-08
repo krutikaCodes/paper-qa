@@ -560,6 +560,32 @@ def test_trust_score_comparison_lists_all_indexed_papers() -> None:
     assert session.contexts == []
 
 
+def test_trust_score_comparison_without_papers() -> None:
+    session = asyncio.run(
+        Docs().aquery(
+            PQASession(question="Compare the trust scores of the papers"),
+            settings=Settings(answer={"use_trust_score": True}),
+        )
+    )
+    assert session.raw_answer.startswith("No indexed papers are available")
+    assert session.contexts == []
+
+
+@pytest.mark.parametrize(
+    ("question", "use_trust_score"),
+    [
+        ("Compare the trust scores of the papers", False),  # E2 off
+        ("What is PaperQA2?", True),  # not a comparison
+    ],
+)
+def test_other_questions_are_not_trust_comparisons(
+    question: str, use_trust_score: bool
+) -> None:
+    session = PQASession(question=question)
+    assert not Docs()._answered_trust_comparison(session, use_trust_score)
+    assert not session.raw_answer
+
+
 class _RateLimitedProvider(DOIOrTitleBasedProvider):
     """Fake provider that always answers HTTP 429, like Semantic Scholar did."""
 

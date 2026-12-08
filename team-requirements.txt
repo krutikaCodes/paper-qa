@@ -22,3 +22,6 @@ httpx-aiohttp
 typeguard
 vcrpy==8.1.1
 aiohttp==3.13.3
+
+# Code metrics (Phase 2 and 3): cyclomatic complexity
+lizard==1.26.1

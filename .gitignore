@@ -316,6 +316,7 @@ src/paperqa/clients/client_data/retractions.csv
 # Downloaded papers (team_setup.ps1 downloads them; not pushed)
 my_papers/
 papers_later/
+phase3_papers/
 test_papers/**/*.pdf
 
 # Phase 2 evidence: keep the evaluation logs (the *.log rule above ignores all logs)

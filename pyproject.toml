@@ -627,6 +627,17 @@ paperqa = ["configs/**json"]
 where = ["src"]
 
 [tool.setuptools_scm]
+# Take the version only from upstream date tags (v2026.08.12): the course tags
+# (v2.0-phase2, v3.0-phase3) are not versions and made `pip install -e .` fail
+git_describe_command = [
+    "git",
+    "describe",
+    "--dirty",
+    "--tags",
+    "--long",
+    "--match",
+    "v[0-9][0-9][0-9][0-9].*",
+]
 version_file = "src/paperqa/version.py"
 
 [tool.tomlsort]

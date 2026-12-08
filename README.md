@@ -8,6 +8,12 @@
 ![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)
 ![PyPI Python Versions](https://img.shields.io/pypi/pyversions/paper-qa)
 
+> **SENG 691 Group 4 fork.** This copy adds year filtering, trust scores and source diversity
+> (Phase 2), plus reuse of past answers and arXiv search (Phase 3). For setup on Windows, the
+> build script (`build.ps1` or `make`), the new settings and how to reproduce our results,
+> see [MY_SETUP_LOG.md](MY_SETUP_LOG.md). Quick start:
+> `.\build.ps1 setup`, `.\build.ps1 papers`, `.\build.ps1 test`, then `.\build.ps1 demo`.
+
 PaperQA2 is a package for doing high-accuracy retrieval augmented generation (RAG) on PDFs, text files, Microsoft Office documents, and source code files,
 with a focus on the scientific literature.
 See our [recent 2024 paper](https://paper.wikicrow.ai)

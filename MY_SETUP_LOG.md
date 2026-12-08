@@ -113,8 +113,12 @@ py -3.12 -m venv .venv
 
 ```powershell
 python -m pip install --upgrade pip
-python -m pip install -e ".[local]" -r team-requirements.txt
+python -m pip install -e ".[local]" -r team-requirements.txt -c requirements-lock.txt
 ```
+
+`-c requirements-lock.txt` installs exactly the package versions the Phase 3 results
+were made with. (Phase 3: `.\build.ps1 setup` does Steps 3 and 4 for you, see
+"Phase 3: build script" below.)
 
 This downloads paper-qa and about 100 libraries it needs, including a large
 one (`torch`) for local AI search. Wait until the line ends with
@@ -380,7 +384,7 @@ original.
 | Part | Weight | Comes from |
 |---|---:|---|
 | Venue quality | 36% | OpenAlex: core venue, DOAJ journal, or other journal/conference |
-| Citations per year | 31.5% | OpenAlex citation count and year (log scale, capped at 20 per year) |
+| Citations per year | 31.5% | OpenAlex citation count and year (log scale, full score at 200 per year; it was 20 in Phase 2, which gave almost every established paper the full score) |
 | Not retracted | 13.5% | OpenAlex `is_retracted` |
 | Details complete | 9% | venue, citations, year and retraction status all known |
 | Top-100 university | 10% | an author's institution is in the THE 2027 top 100 |
@@ -474,6 +478,89 @@ pqa -s claude_cheap --parsing.use_doc_details true --parsing.metadata_clients '[
 If you change `parsing.use_doc_details` or `parsing.metadata_clients`, first
 delete the old index (`Remove-Item -Recurse -Force "$HOME\.pqa\indexes"`), because
 the stored paper details don't update by themselves.
+
+---
+
+## Phase 3: build script
+
+`build.ps1` does the setup steps and runs the tests, the demo and the measurements.
+Run it from the paper-qa folder (no need to turn on the environment first):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 help
+```
+
+| Command | What it does | Cost |
+|---|---|---|
+| `.\build.ps1 setup` | Steps 3 and 4: makes `.venv` (Python 3.12) and installs the pinned packages | free (10-20 min) |
+| `.\build.ps1 papers` | Step 5: downloads the papers and saves all profiles, including `phase3_all` and `phase3_off` | free |
+| `.\build.ps1 test` | The offline tests of every Phase 2 and Phase 3 feature | free (about 2 min) |
+| `.\build.ps1 metrics` | cloc and lizard against the Phase 2 submission (needs Node.js) | free |
+| `.\build.ps1 demo` | Asks one question with every feature on (`phase3_all`) | about 2-10 cents |
+| `.\build.ps1 demo-off` | The same question with every feature off (`phase3_off`) | about 2-10 cents |
+| `.\build.ps1 eval-n1` / `eval-n2` / `eval-integration` / `eval-slowdown` | The official Phase 3 measurements | about $0.5-2.5 each |
+
+**You should see** after `.\build.ps1 test`: `203 passed`.
+
+`demo` asks "How can tool-using AI agents be attacked through indirect prompt injection?"
+by default; ask your own with `.\build.ps1 demo "your question"`. On Linux or macOS,
+`make setup`, `make test` and `make demo` do the same (see the `Makefile`).
+
+## Phase 3: the two new features
+
+Both are **off by default**, like the Phase 2 enhancements.
+
+| # | Feature | Setting | What the agent does differently |
+|---|---|---|---|
+| N1 | **Reuses past answers** | `agent.reuse_past_answers` | Before searching papers, a new tool `search_past_answers` looks for an earlier answer to a similar question. If it is similar enough (`agent.past_answer_min_similarity`, 0.6), names the same things, was a real answer with at least 2 strong pieces of evidence, and its papers are still in the index, the agent reuses that evidence instead of reading the papers again |
+| N2 | **Finds papers on arXiv** | `agent.enable_arxiv_search` | When the papers in your folder give no relevant evidence, the new tool `search_arxiv` searches arXiv once, scores the abstracts, downloads up to 3 relevant PDFs into your paper folder, adds them to the index and answers from them |
+
+Related settings: `agent.answers_index_name` (where answers are saved, default `answers`)
+and `agent.max_resets` (how often the agent may start over; `phase3_all` uses 2).
+
+### Ask questions with every feature on
+
+`.\build.ps1 papers` made two profiles that use the folder `phase3_papers` (the three
+Phase 1 papers; arXiv downloads go here, so `my_papers` is never changed):
+
+| Profile | Features | Papers |
+|---|---|---|
+| `phase3_all` | E1, E2, E3, N1 and N2 all **on** | `phase3_papers` |
+| `phase3_off` | all **off** (original behavior) | the same papers |
+
+```powershell
+pqa -s phase3_all ask "How can tool-using AI agents be attacked through indirect prompt injection?"
+pqa -s phase3_all ask "How can tool-using AI agents be attacked through indirect prompt injection?"
+```
+
+**You should see:**
+- **First time:** `Starting arXiv search for ...`, a few `arXiv: keep ...` lines, then
+  `arXiv: saved ...` (N2: the three papers can't answer this question). The answer
+  cites a downloaded paper, with its trust score (E2).
+- **Second time:** `Reused evidence from a past answer: ... (similarity 1.00)` (N1),
+  and it is much faster and cheaper.
+
+The downloaded PDFs are in `phase3_papers`. To start over, delete that folder and run
+`python scripts\make_phase3_profiles.py --force`, then delete the indexes
+`$HOME\.pqa\indexes\pqa_phase3_all` and `$HOME\.pqa\indexes\phase3_all_answers`.
+
+**Search the saved answers** (free):
+
+```powershell
+pqa -s phase3_all -i phase3_all_answers search "prompt injection"
+```
+
+### Official Phase 3 results
+
+| Folder | What |
+|---|---|
+| `results\phase3\regression` | The Phase 2 slowdown, with the old code one switch at a time, and the fix |
+| `results\phase3\n1` | N1: similar questions reuse past answers, different ones don't |
+| `results\phase3\n2`, `n2_v2` | N2: arXiv off vs on (vague physics questions; clear research questions) |
+| `results\phase3\integration` | The Phase 1 tests with every feature on vs off |
+| `results\phase3\code_metrics` | cloc and lizard against the Phase 2 submission |
+
+Please don't add practice runs there: use `--feature demo` with `scripts/run_eval.py`.
 
 ---
 
@@ -591,14 +678,32 @@ commits, and our changes are only the files listed above.
 whose year was unknown, the E2 trust note appeared in "cannot answer" replies,
 and the trust table listed a paper once per cited page range.
 
-**New tools, for measuring only** (not needed to run the project):
+**On `phase3`** (everything new is behind on/off settings too):
+
+| File | Change |
+|---|---|
+| `src/paperqa/agents/answer_reuse.py` (new), `agents/tools.py` | N1: the `search_past_answers` tool and the reuse rules |
+| `src/paperqa/agents/tools.py`, `agents/arxiv_search.py` (new) | N2: the `search_arxiv` tool, arXiv feed parsing, download and the fallbacks in `paper_search` and `gather_evidence` |
+| `src/paperqa/trust.py`, `agents/tools.py`, `agents/env.py` | **Slowdown fixes** (Phase 2 feedback): one evidence slot per paper before any second one, a reset limit, no empty trust/diversity notes, year arguments only when the question names years, trust saved without re-validating the paper (it cost about 13 s per evidence round) |
+| `src/paperqa/trust.py`, `clients/openalex.py` | E2 update: full citation score at 200 per year, unknown trust when a paper has no metadata, retracted papers left out of answers, top venues and published versions |
+| `src/paperqa/agents/main.py`, `agents/__init__.py` | Answers saved to `agent.answers_index_name`; **bug fix:** `pqa ... search` reads an answers index of any name |
+| `src/paperqa/agents/env.py`, `types.py`, `docs.py`, `clients/openalex.py` | Refactors to lower complexity (see `results/phase3/code_metrics/CODE_METRICS.md`) |
+| `src/paperqa/settings.py`, `README.md` | New settings `agent.reuse_past_answers`, `agent.past_answer_min_similarity`, `agent.answers_index_name`, `agent.enable_arxiv_search`, `agent.max_resets` |
+| `tests/test_phase3_fixes.py`, `test_answer_reuse.py`, `test_arxiv_search.py` (new) | Offline tests (no API); 203 Phase 2 + Phase 3 tests in total |
+| `build.ps1`, `Makefile`, `requirements-lock.txt` (new) | Build script, `make` targets, exact package versions |
+| `pyproject.toml` | **Bug fix:** the version is taken only from upstream tags (`v2026.08.12`), because our tag `v2.0-phase2` made `pip install -e .` fail |
+| `scripts/` | `make_phase3_profiles.py`, `run_phase3_*.ps1` (measurements), `phase3_code_metrics.ps1` |
+| `results/phase3/` | All Phase 3 results, logs and code metrics |
+
+**Tools for measuring** (`lizard` is installed by Step 4; cloc runs through Node.js):
 
 ```powershell
-pip install lizard     # complexity (cyclomatic complexity per function)
-npx cloc --version     # lines of code; needs Node.js, and Perl (comes with Git for Windows)
+python -m lizard --version   # complexity (cyclomatic complexity per function)
+npx cloc --version           # lines of code; needs Node.js, and Perl (comes with Git for Windows)
 ```
 
-To see every change since Phase 1: `git diff phase2-baseline phase2 --stat`.
+To see every change: `git diff phase2-baseline phase2 --stat` (Phase 2) and
+`git diff 62082c3 phase3 --stat` (Phase 3).
 
 ---
 

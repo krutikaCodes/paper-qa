@@ -334,8 +334,8 @@ def test_citation_score_separates_well_cited_papers() -> None:
     from paperqa.trust import CITATIONS_PER_YEAR_FOR_FULL_SCORE, _citation_score
 
     year = datetime.now().year - 2  # 2 years old
-    assert CITATIONS_PER_YEAR_FOR_FULL_SCORE == 1000
-    scores = [_citation_score(per_year * 2, year) for per_year in (1, 20, 300, 1000)]
+    assert CITATIONS_PER_YEAR_FOR_FULL_SCORE == 200
+    scores = [_citation_score(per_year * 2, year) for per_year in (1, 20, 100, 200)]
     assert scores == sorted(scores)
     assert len(set(scores)) == 4  # 20 per year no longer gives the full score
     assert scores[-1] == 1.0

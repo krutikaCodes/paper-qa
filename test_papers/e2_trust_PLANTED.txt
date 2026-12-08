@@ -2,7 +2,7 @@
 # Keep this file OUTSIDE the e2_trust folder: PaperQA indexes .txt files as papers.
 # Trust scores were checked with OpenAlex + journal_quality on 2026-12-06 (low-trust = below 0.60).
 # The 12 well-cited papers in the folder score 0.64-1.00: 0.90-1.00 at a top venue, 0.64-0.70 arXiv-only.
-# Changed on 2026-12-06 (were 0.72-0.90): citations count up to 1000/year instead of 20/year;
+# Changed on 2026-12-06 (were 0.72-0.90): citations count up to 200/year instead of 20/year (1000 was tried first; scores here were checked with 1000);
 # ICLR, ACL, EMNLP and NAACL rated like NeurIPS; an arXiv match takes its published version's venue.
 2511.01059v1.pdf | arXiv preprint (2025), 0 citations, no venue; trust 0.51; targets e2 question 1 (RAG) | 10.48550/arXiv.2511.01059
 2306.08997v1.pdf | RETRACTED (OpenAlex is_retracted=true; arXiv: data released without permission), trust 0.00; targets question 2 | 10.48550/arXiv.2306.08997

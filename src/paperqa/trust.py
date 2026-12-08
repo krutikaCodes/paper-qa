@@ -17,7 +17,12 @@ LOW_TRUST_THRESHOLD = 0.6
 # Citations per year that give the full citation score, on a log scale. Phase 3:
 # was 20, so every established paper got the full score and only venue and
 # university separated them (17 papers had just 7 distinct trust scores).
-CITATIONS_PER_YEAR_FOR_FULL_SCORE = 1000.0
+# 1000 was tried next, but it pushed respected papers below LOW_TRUST_THRESHOLD
+# (PaperQA2 0.54, REALM 0.55, WebGPT 0.59 on the E1 papers), and more low-trust
+# warnings make the agent search more. 200 still separates the scores (E2 papers: 7
+# distinct instead of 5) with no well-known paper flagged; the planted low-trust
+# papers stay flagged at every value from 20 to 1000.
+CITATIONS_PER_YEAR_FOR_FULL_SCORE = 200.0
 
 
 def _get_value(obj: Any, *names: str, default: Any = None) -> Any:

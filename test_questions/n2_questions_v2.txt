@@ -1,0 +1,11 @@
+# Phase 3 N2 questions, set 2: clear topics that arXiv covers well.
+# Q1-5 are outside the paper folder (12 NLP/ML papers), so arXiv should be searched.
+# Q6 is answered by the folder (chain-of-thought paper): arXiv should NOT be searched.
+# Q7 is not a research question: arXiv may be searched, but nothing should be downloaded.
+How do neural radiance fields (NeRF) synthesize novel views of a 3D scene?
+How do graph convolutional networks perform semi-supervised node classification?
+How do denoising diffusion models generate images from noise?
+Why do quantum computers need quantum error correction, and how does it protect qubits?
+What have gravitational-wave detections taught us about binary black hole mergers?
+How does chain-of-thought prompting improve reasoning in large language models?
+Will New York City rust?

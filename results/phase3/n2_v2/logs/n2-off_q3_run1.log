@@ -1,0 +1,66 @@
+2026-12-08 11:29:24,387 INFO paperqa.agents.tools: Starting paper search for 'denoising diffusion models image generation from noise'.
+2026-12-08 11:29:24,443 INFO paperqa.agents.tools: paper_search for query 'denoising diffusion models image generation from noise' and offset 0 returned 8 papers.
+2026-12-08 11:29:24,443 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 11:29:25,090 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:29:32,212 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0147
+2026-12-08 11:29:33,255 INFO paperqa.agents.tools: Starting paper search for 'diffusion probabilistic models reverse process denoising'.
+2026-12-08 11:29:33,291 INFO paperqa.agents.tools: paper_search for query 'diffusion probabilistic models reverse process denoising' and offset 0 returned 8 papers.
+2026-12-08 11:29:33,291 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0147
+2026-12-08 11:29:33,907 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:29:41,228 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0295
+2026-12-08 11:29:42,326 INFO paperqa.agents.tools: Starting paper search for 'DDPM denoising diffusion probabilistic models'.
+2026-12-08 11:29:42,371 INFO paperqa.agents.tools: paper_search for query 'DDPM denoising diffusion probabilistic models' and offset 0 returned 8 papers.
+2026-12-08 11:29:42,371 INFO paperqa.agents.tools: Status: Paper Count=9 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0295
+2026-12-08 11:29:43,282 INFO paperqa.agents.tools: Starting paper search for 'score-based generative models noise prediction'.
+2026-12-08 11:29:43,339 INFO paperqa.agents.tools: paper_search for query 'score-based generative models noise prediction' and offset 0 returned 8 papers.
+2026-12-08 11:29:43,339 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0295
+2026-12-08 11:29:44,046 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:29:51,274 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0442
+2026-12-08 11:29:52,155 INFO paperqa.agents.tools: Starting paper search for 'diffusion models forward process Gaussian noise'.
+2026-12-08 11:29:52,193 INFO paperqa.agents.tools: paper_search for query 'diffusion models forward process Gaussian noise' and offset 0 returned 8 papers.
+2026-12-08 11:29:52,193 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0442
+2026-12-08 11:29:52,897 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:30:00,454 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0590
+2026-12-08 11:30:01,438 INFO paperqa.agents.tools: Starting paper search for 'generative models image synthesis iterative denoising'.
+2026-12-08 11:30:01,486 INFO paperqa.agents.tools: paper_search for query 'generative models image synthesis iterative denoising' and offset 0 returned 8 papers.
+2026-12-08 11:30:01,486 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0590
+2026-12-08 11:30:02,241 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:30:10,159 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0737
+2026-12-08 11:30:10,682 INFO paperqa.agents.tools: Resetting 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:30:11,619 INFO paperqa.agents.tools: Starting paper search for 'diffusion models'.
+2026-12-08 11:30:11,676 INFO paperqa.agents.tools: paper_search for query 'diffusion models' and offset 0 returned 8 papers.
+2026-12-08 11:30:11,676 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0737
+2026-12-08 11:30:12,380 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:30:20,075 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0885
+2026-12-08 11:30:21,058 INFO paperqa.agents.tools: Starting paper search for 'image generation neural networks'.
+2026-12-08 11:30:21,124 INFO paperqa.agents.tools: paper_search for query 'image generation neural networks' and offset 0 returned 8 papers.
+2026-12-08 11:30:21,124 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0885
+2026-12-08 11:30:21,793 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:30:29,654 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.1032
+2026-12-08 11:30:30,135 INFO paperqa.agents.tools: Generating answer for 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:30:37,911 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.1179
+2026-12-08 11:30:38,487 INFO paperqa.agents.tools: Resetting 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:30:39,446 INFO paperqa.agents.tools: Starting paper search for 'denoising diffusion probabilistic models Ho'.
+2026-12-08 11:30:39,510 INFO paperqa.agents.tools: paper_search for query 'denoising diffusion probabilistic models Ho' and offset 0 returned 8 papers.
+2026-12-08 11:30:39,510 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.1179
+2026-12-08 11:30:40,226 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:30:48,547 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.1327
+2026-12-08 11:30:49,555 INFO paperqa.agents.tools: Starting paper search for 'reverse diffusion process sampling'.
+2026-12-08 11:30:49,615 INFO paperqa.agents.tools: paper_search for query 'reverse diffusion process sampling' and offset 0 returned 8 papers.
+2026-12-08 11:30:49,615 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.1327
+2026-12-08 11:30:50,328 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:30:58,138 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.1474
+2026-12-08 11:30:59,048 INFO paperqa.agents.tools: Starting paper search for 'Sohl-Dickstein diffusion'.
+2026-12-08 11:30:59,068 INFO paperqa.agents.tools: paper_search for query 'Sohl-Dickstein diffusion' and offset 0 returned 0 papers.
+2026-12-08 11:30:59,068 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.1474
+2026-12-08 11:30:59,762 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:31:07,660 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.1622
+2026-12-08 11:31:08,186 INFO paperqa.agents.tools: Generating answer for 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:31:15,953 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.1769
+2026-12-08 11:31:16,704 INFO paperqa.agents.tools: Completing 'How do denoising diffusion models generate images from noise?' as 'unsure'.
+
+
+===== STATUS: unsure =====
+Question: How do denoising diffusion models generate images from noise?
+
+I cannot answer this question due to insufficient information..

@@ -1,0 +1,57 @@
+2026-12-08 11:40:29,683 INFO paperqa.agents.tools: Starting paper search for 'denoising diffusion models image generation'.
+2026-12-08 11:40:29,741 INFO paperqa.agents.tools: paper_search for query 'denoising diffusion models image generation' and offset 0 returned 8 papers.
+2026-12-08 11:40:29,741 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 11:40:30,505 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:40:37,751 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0147
+2026-12-08 11:40:38,174 INFO paperqa.agents.tools: Starting arXiv search for 'denoising diffusion models image generation' (from 'How do denoising diffusion models generate images from noise?').
+2026-12-08 11:40:39,549 INFO paperqa.agents.tools: arXiv search for 'denoising diffusion models image generation' returned 8 of 1950924 results.
+2026-12-08 11:40:40,415 INFO paperqa.agents.tools: arXiv: keep 2403.04279v2 (relevance 8/10): 'Controllable Generation with Text-to-Image Diffusion Models: A Survey'
+2026-12-08 11:40:40,415 INFO paperqa.agents.tools: arXiv: keep 2410.19288v1 (relevance 7/10): 'A Flow-based Truncated Denoising Diffusion Model for Super-resolution Magnetic Resonance Spectroscopic Imaging'
+2026-12-08 11:40:40,415 INFO paperqa.agents.tools: arXiv: skip 2009.11532v1 (relevance 2/10): 'Unpaired Image Denoising'
+2026-12-08 11:40:40,415 INFO paperqa.agents.tools: arXiv: keep 2303.07909v3 (relevance 9/10): 'Text-to-image Diffusion Models in Generative AI: A Survey'
+2026-12-08 11:40:40,415 INFO paperqa.agents.tools: arXiv: skip 1905.11172v1 (relevance 1/10): 'GRDN:Grouped Residual Dense Network for Real Image Denoising and GAN-based Real-world Noise Modeling'
+2026-12-08 11:40:40,415 INFO paperqa.agents.tools: arXiv: skip 2008.11595v2 (relevance 0/10): 'Coupling BM3D with directional wavelet packets for image denoising'
+2026-12-08 11:40:40,415 INFO paperqa.agents.tools: arXiv: keep 2404.00491v3 (relevance 6/10): 'Denoising Monte Carlo Renders with Diffusion Models'
+2026-12-08 11:40:40,415 INFO paperqa.agents.tools: arXiv: skip 2303.09295v1 (relevance 3/10): 'DIRE for Diffusion-Generated Image Detection'
+2026-12-08 11:40:43,061 INFO paperqa.agents.tools: arXiv: saved 2303.07909v3 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\2303.07909v3.pdf.
+2026-12-08 11:40:45,280 WARNING paperqa.agents.tools: arXiv: skip 2403.04279v2, larger than 20 MB.
+2026-12-08 11:40:50,574 INFO paperqa.agents.tools: arXiv: saved 2410.19288v1 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\2410.19288v1.pdf.
+2026-12-08 11:41:06,239 INFO paperqa.agents.tools: arXiv: indexed 2303.07909v3.pdf and added it to the session.
+2026-12-08 11:41:06,239 INFO paperqa.agents.tools: arXiv: indexed 2410.19288v1.pdf and added it to the session.
+2026-12-08 11:41:06,239 INFO paperqa.agents.tools: ArXiv search for 'denoising diffusion models image generation': found 8 of 1950924 total result(s); 3 relevant enough to add (abstract relevance 5/10 or higher); downloaded 2 PDF(s) into the paper folder and added 2 to the index; skipped 0 already in the collection; skipped 1 too large (over 20 MB) or not a valid PDF; failed 0.
+2026-12-08 11:41:14,242 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:41:22,155 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0466
+2026-12-08 11:41:23,103 INFO paperqa.agents.tools: Starting paper search for 'DDPM diffusion probabilistic models reverse process'.
+2026-12-08 11:41:23,150 INFO paperqa.agents.tools: paper_search for query 'DDPM diffusion probabilistic models reverse process' and offset 0 returned 8 papers.
+2026-12-08 11:41:23,150 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0466
+2026-12-08 11:41:23,854 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:41:31,832 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0612
+2026-12-08 11:41:32,693 INFO paperqa.agents.tools: Starting paper search for 'score-based generative models noise prediction'.
+2026-12-08 11:41:32,740 INFO paperqa.agents.tools: paper_search for query 'score-based generative models noise prediction' and offset 0 returned 8 papers.
+2026-12-08 11:41:32,740 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0612
+2026-12-08 11:41:33,426 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:41:41,252 INFO paperqa.agents.tools: Status: Paper Count=14 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0758
+2026-12-08 11:41:42,134 INFO paperqa.agents.tools: Starting paper search for 'diffusion models sampling iterative denoising neural network'.
+2026-12-08 11:41:42,182 INFO paperqa.agents.tools: paper_search for query 'diffusion models sampling iterative denoising neural network' and offset 0 returned 8 papers.
+2026-12-08 11:41:42,182 INFO paperqa.agents.tools: Status: Paper Count=16 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0758
+2026-12-08 11:41:42,845 INFO paperqa.agents.tools: gather_evidence starting for question 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:41:51,341 INFO paperqa.agents.tools: Status: Paper Count=16 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0904
+2026-12-08 11:41:51,817 INFO paperqa.agents.tools: Generating answer for 'How do denoising diffusion models generate images from noise?'.
+2026-12-08 11:41:54,953 INFO paperqa.agents.tools: Status: Paper Count=16 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0926
+2026-12-08 11:41:55,568 INFO paperqa.agents.tools: Completing 'How do denoising diffusion models generate images from noise?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How do denoising diffusion models generate images from noise?
+
+Denoising Diffusion Probabilistic Models (DDPM) generate images through a reverse diffusion process that inverts a forward diffusion procedure (dong2024aflowbasedtruncated pages 2-3). In the forward process, Gaussian noise is gradually added to target images across many diffusion steps until the image becomes pure Gaussian noise (dong2024aflowbasedtruncated pages 2-3). 
+
+During image generation, a trained neural network reverses this trajectory by iteratively removing noise in the reverse diffusion process (dong2024aflowbasedtruncated pages 2-3). Through successive denoising steps, the network progressively converts Gaussian noise back into coherent image content, ultimately reconstructing the original image (dong2024aflowbasedtruncated pages 2-3).
+
+The primary limitation of this approach is computational efficiency. The sampling process is time-consuming because it requires thousands of diffusion steps with small noise increments per step to maintain functional equivalence between the forward and reverse processes (dong2024aflowbasedtruncated pages 2-3). This requirement for numerous sequential denoising iterations substantially increases inference time compared to alternative generative models.
+
+The iterative nature of the reverse process, while theoretically sound, necessitates careful calibration of noise schedules and step sizes to ensure stable convergence from noise to meaningful image outputs (dong2024aflowbasedtruncated pages 2-3).
+
+References
+
+1. (dong2024aflowbasedtruncated pages 2-3): Siyuan Dong, Zhuotong Cai, Gilbert Hangel, Wolfgang Bogner, Georg Widhalm, Yaqing Huang, Qinghao Liang, Chenyu You, Chathura Kumaragamage, Robert K. Fulbright, Amit Mahajan, Amin Karbasi, John A. Onofrey, Robin A. de Graaf, and James S. Duncan. A flow-based truncated denoising diffusion model for super-resolution magnetic resonance spectroscopic imaging. Medical Image Analysis, Sep 2024. URL: https://doi.org/10.1016/j.media.2024.103358, doi:10.1016/j.media.2024.103358. This article has 18 citations and is from a highest quality peer-reviewed journal.

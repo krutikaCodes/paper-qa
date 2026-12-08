@@ -1,0 +1,67 @@
+2026-12-08 11:31:18,219 INFO paperqa.agents.tools: Starting paper search for 'quantum error correction qubits'.
+2026-12-08 11:31:18,221 INFO paperqa.agents.tools: Starting paper search for 'quantum decoherence error protection'.
+2026-12-08 11:31:18,319 INFO paperqa.agents.tools: paper_search for query 'quantum decoherence error protection' and offset 0 returned 6 papers.
+2026-12-08 11:31:18,319 INFO paperqa.agents.tools: Status: Paper Count=6 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 11:31:18,331 INFO paperqa.agents.tools: paper_search for query 'quantum error correction qubits' and offset 0 returned 6 papers.
+2026-12-08 11:31:18,331 INFO paperqa.agents.tools: Status: Paper Count=6 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 11:31:19,319 INFO paperqa.agents.tools: gather_evidence starting for question 'Why do quantum computers need quantum error correction and how does it protect qubits?'.
+2026-12-08 11:31:26,709 INFO paperqa.agents.tools: Status: Paper Count=6 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0138
+2026-12-08 11:31:28,188 INFO paperqa.agents.tools: Starting paper search for 'quantum error correction codes surface codes'.
+2026-12-08 11:31:28,189 INFO paperqa.agents.tools: Starting paper search for 'quantum noise decoherence fault tolerance'.
+2026-12-08 11:31:28,222 INFO paperqa.agents.tools: paper_search for query 'quantum noise decoherence fault tolerance' and offset 0 returned 3 papers.
+2026-12-08 11:31:28,222 INFO paperqa.agents.tools: Status: Paper Count=7 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0138
+2026-12-08 11:31:28,236 INFO paperqa.agents.tools: paper_search for query 'quantum error correction codes surface codes' and offset 0 returned 7 papers.
+2026-12-08 11:31:28,236 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0138
+2026-12-08 11:31:28,960 INFO paperqa.agents.tools: gather_evidence starting for question 'Why do quantum computers need quantum error correction and how does it protect qubits?'.
+2026-12-08 11:31:36,095 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0277
+2026-12-08 11:31:37,494 INFO paperqa.agents.tools: Starting paper search for 'quantum computing error correction mechanisms'.
+2026-12-08 11:31:37,494 INFO paperqa.agents.tools: Starting paper search for 'qubit coherence time decoherence channels'.
+2026-12-08 11:31:37,573 INFO paperqa.agents.tools: paper_search for query 'qubit coherence time decoherence channels' and offset 0 returned 8 papers.
+2026-12-08 11:31:37,573 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0277
+2026-12-08 11:31:37,575 INFO paperqa.agents.tools: paper_search for query 'quantum computing error correction mechanisms' and offset 0 returned 8 papers.
+2026-12-08 11:31:37,575 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0277
+2026-12-08 11:31:38,361 INFO paperqa.agents.tools: gather_evidence starting for question 'Why do quantum computers need quantum error correction and how does it protect qubits?'.
+2026-12-08 11:31:45,208 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=1 | Current Evidence=1 | Current Cost=$0.0414
+2026-12-08 11:31:45,678 INFO paperqa.agents.tools: Resetting 'Why do quantum computers need quantum error correction, and how does it protect qubits?'.
+2026-12-08 11:31:47,792 INFO paperqa.agents.tools: Starting paper search for 'quantum error correction'.
+2026-12-08 11:31:47,792 INFO paperqa.agents.tools: Starting paper search for 'quantum decoherence'.
+2026-12-08 11:31:47,792 INFO paperqa.agents.tools: Starting paper search for 'fault tolerant quantum computing'.
+2026-12-08 11:31:47,819 INFO paperqa.agents.tools: paper_search for query 'quantum decoherence' and offset 0 returned 0 papers.
+2026-12-08 11:31:47,819 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0414
+2026-12-08 11:31:47,849 INFO paperqa.agents.tools: paper_search for query 'fault tolerant quantum computing' and offset 0 returned 5 papers.
+2026-12-08 11:31:47,849 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0414
+2026-12-08 11:31:47,852 INFO paperqa.agents.tools: paper_search for query 'quantum error correction' and offset 0 returned 6 papers.
+2026-12-08 11:31:47,852 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0414
+2026-12-08 11:31:48,537 INFO paperqa.agents.tools: gather_evidence starting for question 'Why do quantum computers need quantum error correction and how does it protect qubits?'.
+2026-12-08 11:31:54,798 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0551
+2026-12-08 11:31:56,331 INFO paperqa.agents.tools: Starting paper search for 'quantum computing noise errors'.
+2026-12-08 11:31:56,331 INFO paperqa.agents.tools: Starting paper search for 'surface code topological quantum'.
+2026-12-08 11:31:56,391 INFO paperqa.agents.tools: paper_search for query 'quantum computing noise errors' and offset 0 returned 7 papers.
+2026-12-08 11:31:56,391 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0551
+2026-12-08 11:31:56,395 INFO paperqa.agents.tools: paper_search for query 'surface code topological quantum' and offset 0 returned 8 papers.
+2026-12-08 11:31:56,395 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0551
+2026-12-08 11:31:57,071 INFO paperqa.agents.tools: gather_evidence starting for question 'Why do quantum computers need quantum error correction and how does it protect qubits?'.
+2026-12-08 11:32:03,460 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0688
+2026-12-08 11:32:04,089 INFO paperqa.agents.tools: Generating answer for 'Why do quantum computers need quantum error correction, and how does it protect qubits?'.
+2026-12-08 11:32:10,192 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0840
+2026-12-08 11:32:10,731 INFO paperqa.agents.tools: Resetting 'Why do quantum computers need quantum error correction, and how does it protect qubits?'.
+2026-12-08 11:32:12,826 INFO paperqa.agents.tools: Starting paper search for 'quantum error correction codes stabilizer'.
+2026-12-08 11:32:12,826 INFO paperqa.agents.tools: Starting paper search for 'quantum information protection coherence'.
+2026-12-08 11:32:12,826 INFO paperqa.agents.tools: Starting paper search for 'quantum computing scalability error rates'.
+2026-12-08 11:32:12,969 INFO paperqa.agents.tools: paper_search for query 'quantum error correction codes stabilizer' and offset 0 returned 7 papers.
+2026-12-08 11:32:12,969 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0840
+2026-12-08 11:32:12,969 INFO paperqa.agents.tools: paper_search for query 'quantum computing scalability error rates' and offset 0 returned 8 papers.
+2026-12-08 11:32:12,969 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0840
+2026-12-08 11:32:12,969 INFO paperqa.agents.tools: paper_search for query 'quantum information protection coherence' and offset 0 returned 8 papers.
+2026-12-08 11:32:12,969 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0840
+2026-12-08 11:32:13,824 INFO paperqa.agents.tools: gather_evidence starting for question 'Why do quantum computers need quantum error correction and how does it protect qubits?'.
+2026-12-08 11:32:20,704 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0977
+2026-12-08 11:32:21,331 INFO paperqa.agents.tools: Generating answer for 'Why do quantum computers need quantum error correction, and how does it protect qubits?'.
+2026-12-08 11:32:30,091 INFO paperqa.agents.tools: Status: Paper Count=12 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.1128
+2026-12-08 11:32:30,756 INFO paperqa.agents.tools: Completing 'Why do quantum computers need quantum error correction, and how does it protect qubits?' as 'unsure'.
+
+
+===== STATUS: unsure =====
+Question: Why do quantum computers need quantum error correction, and how does it protect qubits?
+
+I cannot answer this question due to insufficient information..

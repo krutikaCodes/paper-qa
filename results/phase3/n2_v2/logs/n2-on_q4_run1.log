@@ -1,0 +1,65 @@
+2026-12-08 11:41:58,244 INFO paperqa.agents.tools: Starting paper search for 'quantum error correction qubits'.
+2026-12-08 11:41:58,249 INFO paperqa.agents.tools: Starting paper search for 'quantum decoherence noise protection'.
+2026-12-08 11:41:58,344 INFO paperqa.agents.tools: paper_search for query 'quantum error correction qubits' and offset 0 returned 8 papers.
+2026-12-08 11:41:58,347 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 11:41:58,347 INFO paperqa.agents.tools: paper_search for query 'quantum decoherence noise protection' and offset 0 returned 8 papers.
+2026-12-08 11:41:58,347 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 11:41:59,036 INFO paperqa.agents.tools: gather_evidence starting for question 'Why do quantum computers need quantum error correction, and how does it protect qubits?'.
+2026-12-08 11:42:06,030 INFO paperqa.agents.tools: Status: Paper Count=10 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0153
+2026-12-08 11:42:06,589 INFO paperqa.agents.tools: Starting arXiv search for 'quantum error correction qubits decoherence fault tolerance' (from 'Why do quantum computers need quantum error correction, and how does it protect qubits?').
+2026-12-08 11:42:08,542 INFO paperqa.agents.tools: arXiv search for 'quantum error correction qubits decoherence fault tolerance' returned 8 of 783353 results.
+2026-12-08 11:42:09,309 INFO paperqa.agents.tools: arXiv: keep 1311.2485v2 (relevance 8/10): 'Continuous-time quantum error correction'
+2026-12-08 11:42:09,309 INFO paperqa.agents.tools: arXiv: keep 1610.04013v1 (relevance 7/10): 'Entanglement-Assisted Quantum Error-Correcting Codes'
+2026-12-08 11:42:09,309 INFO paperqa.agents.tools: arXiv: keep 2406.17653v2 (relevance 8/10): 'Low-Overhead Transversal Fault Tolerance for Universal Quantum Computation'
+2026-12-08 11:42:09,309 INFO paperqa.agents.tools: arXiv: skip 1404.6830v1 (relevance 0/10): 'Orthogonal Fault Tolerance for Dynamically Adaptive Systems'
+2026-12-08 11:42:09,309 INFO paperqa.agents.tools: arXiv: keep 1611.06946v2 (relevance 9/10): 'Fault-tolerant quantum error detection'
+2026-12-08 11:42:09,309 INFO paperqa.agents.tools: arXiv: keep 0904.2557v1 (relevance 9/10): 'An Introduction to Quantum Error Correction and Fault-Tolerant Quantum Computation'
+2026-12-08 11:42:09,309 INFO paperqa.agents.tools: arXiv: keep 0811.3734v1 (relevance 8/10): 'Quantum error correction beyond qubits'
+2026-12-08 11:42:09,309 INFO paperqa.agents.tools: arXiv: keep 2610.22199v1 (relevance 6/10): 'Energetics of Fault-Tolerant Spin-Qubit Quantum Computation'
+2026-12-08 11:42:11,206 INFO paperqa.agents.tools: arXiv: saved 1611.06946v2 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\1611.06946v2.pdf.
+2026-12-08 11:42:14,260 INFO paperqa.agents.tools: arXiv: saved 0904.2557v1 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\0904.2557v1.pdf.
+2026-12-08 11:42:16,959 INFO paperqa.agents.tools: arXiv: saved 1311.2485v2 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\1311.2485v2.pdf.
+2026-12-08 11:42:51,861 INFO paperqa.agents.tools: arXiv: indexed 1611.06946v2.pdf and added it to the session.
+2026-12-08 11:42:51,867 INFO paperqa.agents.tools: arXiv: indexed 0904.2557v1.pdf and added it to the session.
+2026-12-08 11:42:51,871 INFO paperqa.agents.tools: arXiv: indexed 1311.2485v2.pdf and added it to the session.
+2026-12-08 11:42:51,871 INFO paperqa.agents.tools: ArXiv search for 'quantum error correction qubits decoherence fault tolerance': found 8 of 783353 total result(s); 3 relevant enough to add (abstract relevance 5/10 or higher); downloaded 3 PDF(s) into the paper folder and added 3 to the index; skipped 0 already in the collection; skipped 0 too large (over 20 MB) or not a valid PDF; failed 0.
+2026-12-08 11:43:01,308 INFO paperqa.agents.tools: gather_evidence starting for question 'Why do quantum computers need quantum error correction, and how does it protect qubits?'.
+2026-12-08 11:43:07,729 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0481
+2026-12-08 11:43:09,003 INFO paperqa.agents.tools: Generating answer for 'Why do quantum computers need quantum error correction, and how does it protect qubits?'.
+2026-12-08 11:43:15,614 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0634
+2026-12-08 11:43:16,183 INFO paperqa.agents.tools: Resetting 'Why do quantum computers need quantum error correction, and how does it protect qubits?'.
+2026-12-08 11:43:17,662 INFO paperqa.agents.tools: Starting paper search for 'quantum error correction fault tolerance'.
+2026-12-08 11:43:17,662 INFO paperqa.agents.tools: Starting paper search for 'quantum decoherence error mechanisms'.
+2026-12-08 11:43:17,766 INFO paperqa.agents.tools: paper_search for query 'quantum decoherence error mechanisms' and offset 0 returned 8 papers.
+2026-12-08 11:43:17,766 INFO paperqa.agents.tools: Status: Paper Count=16 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0634
+2026-12-08 11:43:17,771 INFO paperqa.agents.tools: paper_search for query 'quantum error correction fault tolerance' and offset 0 returned 8 papers.
+2026-12-08 11:43:17,771 INFO paperqa.agents.tools: Status: Paper Count=16 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0634
+2026-12-08 11:43:18,671 INFO paperqa.agents.tools: gather_evidence starting for question 'Why do quantum computers need quantum error correction and how does it protect qubits from decoherence and errors?'.
+2026-12-08 11:43:25,095 INFO paperqa.agents.tools: Status: Paper Count=16 | Relevant Papers=2 | Current Evidence=2 | Current Cost=$0.0786
+2026-12-08 11:43:25,778 INFO paperqa.agents.tools: gather_evidence starting for question 'What are the main sources of quantum errors and noise in quantum computers?'.
+2026-12-08 11:43:32,682 INFO paperqa.agents.tools: Status: Paper Count=16 | Relevant Papers=3 | Current Evidence=6 | Current Cost=$0.0939
+2026-12-08 11:43:33,463 INFO paperqa.agents.tools: gather_evidence starting for question 'How do quantum error correction codes detect and correct errors without measuring the logical qubit state?'.
+2026-12-08 11:43:43,116 INFO paperqa.agents.tools: Status: Paper Count=16 | Relevant Papers=3 | Current Evidence=11 | Current Cost=$0.1095
+2026-12-08 11:43:43,671 INFO paperqa.agents.tools: Generating answer for 'Why do quantum computers need quantum error correction, and how does it protect qubits?'.
+2026-12-08 11:43:47,411 INFO paperqa.agents.tools: Status: Paper Count=16 | Relevant Papers=3 | Current Evidence=11 | Current Cost=$0.1125
+2026-12-08 11:43:48,093 INFO paperqa.agents.tools: Completing 'Why do quantum computers need quantum error correction, and how does it protect qubits?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: Why do quantum computers need quantum error correction, and how does it protect qubits?
+
+Quantum computers require error correction because quantum information is inherently vulnerable to qubit imperfections and flawed control operations (linke2017faulttolerantquantumerror pages 1-5). Quantum error correction protects qubits by encoding a single logical qubit across multiple physical qubits, creating redundancy that enables error detection and correction without destroying the logical state through direct measurement (linke2017faulttolerantquantumerror pages 1-5).
+
+The protection mechanism operates through syndrome measurements using ancilla qubits. Rather than directly measuring the logical state—which would collapse the quantum information—error correction measures eigenvalues of stabilizer generators to extract error syndrome information (gottesman2010anintroductionto pages 22-24). For an [[n,k,d]] stabilizer code, measuring the n-k stabilizer generators yields syndrome bits that identify which error occurred (gottesman2010anintroductionto pages 22-24).
+
+To prevent catastrophic error propagation, stabilizer measurements employ transversal techniques using cat state ancillas, where each data qubit interacts only with a corresponding ancilla qubit (gottesman2010anintroductionto pages 24-26). This transversal measurement ensures that single faults affect only single output bits, enabling fault-tolerant error correction (gottesman2010anintroductionto pages 24-26). The syndrome is measured repeatedly to gain confidence in the outcome, and the resulting classical information can be decoded using classical error correction algorithms without revealing the logical information directly (gottesman2010anintroductionto pages 24-26).
+
+Fault-tolerant encoding ensures that logical error probability scales as a convex function of physical error probability for small errors, enabling reliable quantum computation at scale (linke2017faulttolerantquantumerror pages 1-5).
+
+References
+
+1. (linke2017faulttolerantquantumerror pages 1-5): Norbert M. Linke, Mauricio Gutierrez, Kevin A. Landsman, Caroline Figgatt, Shantanu Debnath, Kenneth R. Brown, and Christopher Monroe. Fault-tolerant quantum error detection. Science Advances, Oct 2017. URL: https://doi.org/10.1126/sciadv.1701074, doi:10.1126/sciadv.1701074. This article has 218 citations and is from a highest quality peer-reviewed journal.
+
+2. (gottesman2010anintroductionto pages 22-24): Daniel Gottesman. An introduction to quantum error correction and fault-tolerant quantum computation. Proceedings of symposia in applied mathematics, Jan 2010. URL: https://doi.org/10.1090/psapm/068/2762145, doi:10.1090/psapm/068/2762145. This article has 956 citations and is from a peer-reviewed journal.
+
+3. (gottesman2010anintroductionto pages 24-26): Daniel Gottesman. An introduction to quantum error correction and fault-tolerant quantum computation. Proceedings of symposia in applied mathematics, Jan 2010. URL: https://doi.org/10.1090/psapm/068/2762145, doi:10.1090/psapm/068/2762145. This article has 956 citations and is from a peer-reviewed journal.

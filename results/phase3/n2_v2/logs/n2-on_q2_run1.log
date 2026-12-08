@@ -1,0 +1,60 @@
+2026-12-08 11:38:53,912 INFO paperqa.agents.tools: Starting paper search for 'graph convolutional networks semi-supervised node classification'.
+2026-12-08 11:38:53,957 INFO paperqa.agents.tools: paper_search for query 'graph convolutional networks semi-supervised node classification' and offset 0 returned 8 papers.
+2026-12-08 11:38:53,957 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 11:38:54,491 INFO paperqa.agents.tools: gather_evidence starting for question 'How do graph convolutional networks perform semi-supervised node classification?'.
+2026-12-08 11:39:01,355 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0133
+2026-12-08 11:39:01,848 INFO paperqa.agents.tools: Starting arXiv search for 'graph convolutional networks semi-supervised node classification' (from 'How do graph convolutional networks perform semi-supervised node classification?').
+2026-12-08 11:39:02,405 INFO paperqa.agents.tools: arXiv search for 'graph convolutional networks semi-supervised node classification' returned 8 of 604012 results.
+2026-12-08 11:39:03,182 INFO paperqa.agents.tools: arXiv: keep 1902.06667v4 (relevance 9/10): 'Hierarchical Graph Convolutional Networks for Semi-supervised Node Classification'
+2026-12-08 11:39:03,182 INFO paperqa.agents.tools: arXiv: keep 2404.12724v2 (relevance 9/10): 'Graph Convolutional Network For Semi-supervised Node Classification With Subgraph Sketching'
+2026-12-08 11:39:03,182 INFO paperqa.agents.tools: arXiv: keep 2003.12277v2 (relevance 9/10): 'Progressive Graph Convolutional Networks for Semi-Supervised Node Classification'
+2026-12-08 11:39:03,182 INFO paperqa.agents.tools: arXiv: skip 1303.0095v1 (relevance 4/10): 'Label-dependent Feature Extraction in Social Networks for Node Classification'
+2026-12-08 11:39:03,182 INFO paperqa.agents.tools: arXiv: skip 2512.13228v2 (relevance 3/10): 'ModSSC: A Modular Framework for Semi-Supervised Classification on Heterogeneous Data'
+2026-12-08 11:39:03,184 INFO paperqa.agents.tools: arXiv: keep 2301.04381v1 (relevance 8/10): 'Determinate Node Selection for Semi-supervised Classification Oriented Graph Convolutional Networks'
+2026-12-08 11:39:03,184 INFO paperqa.agents.tools: arXiv: keep 2009.13734v2 (relevance 9/10): 'Semi-Supervised Node Classification by Graph Convolutional Networks and Extracted Side Information'
+2026-12-08 11:39:03,184 INFO paperqa.agents.tools: arXiv: keep 2607.20477v1 (relevance 6/10): 'Semi-Supervised Text-Attributed Graph Distillation'
+2026-12-08 11:39:06,489 INFO paperqa.agents.tools: arXiv: saved 1902.06667v4 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\1902.06667v4.pdf.
+2026-12-08 11:39:09,050 INFO paperqa.agents.tools: arXiv: saved 2404.12724v2 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\2404.12724v2.pdf.
+2026-12-08 11:39:13,282 INFO paperqa.agents.tools: arXiv: saved 2003.12277v2 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\2003.12277v2.pdf.
+2026-12-08 11:39:36,012 INFO paperqa.agents.tools: arXiv: indexed 1902.06667v4.pdf and added it to the session.
+2026-12-08 11:39:36,012 INFO paperqa.agents.tools: arXiv: indexed 2404.12724v2.pdf and added it to the session.
+2026-12-08 11:39:36,028 INFO paperqa.agents.tools: arXiv: indexed 2003.12277v2.pdf and added it to the session.
+2026-12-08 11:39:36,028 INFO paperqa.agents.tools: ArXiv search for 'graph convolutional networks semi-supervised node classification': found 8 of 604012 total result(s); 3 relevant enough to add (abstract relevance 5/10 or higher); downloaded 3 PDF(s) into the paper folder and added 3 to the index; skipped 0 already in the collection; skipped 0 too large (over 20 MB) or not a valid PDF; failed 0.
+2026-12-08 11:39:45,605 INFO paperqa.agents.tools: Generating answer for 'How do graph convolutional networks perform semi-supervised node classification?'.
+2026-12-08 11:39:49,367 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0362
+2026-12-08 11:39:50,210 INFO paperqa.agents.tools: Starting paper search for 'GCN spectral spatial graph neural networks node embedding'.
+2026-12-08 11:39:50,269 INFO paperqa.agents.tools: paper_search for query 'GCN spectral spatial graph neural networks node embedding' and offset 0 returned 8 papers.
+2026-12-08 11:39:50,269 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0362
+2026-12-08 11:39:50,909 INFO paperqa.agents.tools: gather_evidence starting for question 'How do graph convolutional networks perform semi-supervised node classification?'.
+2026-12-08 11:39:59,819 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0535
+2026-12-08 11:40:00,646 INFO paperqa.agents.tools: Starting paper search for 'semi-supervised learning graph neural networks training labeled unlabeled nodes'.
+2026-12-08 11:40:00,706 INFO paperqa.agents.tools: paper_search for query 'semi-supervised learning graph neural networks training labeled unlabeled nodes' and offset 0 returned 8 papers.
+2026-12-08 11:40:00,706 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0535
+2026-12-08 11:40:01,254 INFO paperqa.agents.tools: gather_evidence starting for question 'How do graph convolutional networks perform semi-supervised node classification?'.
+2026-12-08 11:40:10,534 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0708
+2026-12-08 11:40:11,204 INFO paperqa.agents.tools: Starting paper search for 'Kipf Welling graph convolutional networks'.
+2026-12-08 11:40:11,251 INFO paperqa.agents.tools: paper_search for query 'Kipf Welling graph convolutional networks' and offset 0 returned 8 papers.
+2026-12-08 11:40:11,251 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0708
+2026-12-08 11:40:11,777 INFO paperqa.agents.tools: gather_evidence starting for question 'How do graph convolutional networks perform semi-supervised node classification?'.
+2026-12-08 11:40:20,648 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0881
+2026-12-08 11:40:21,209 INFO paperqa.agents.tools: Generating answer for 'How do graph convolutional networks perform semi-supervised node classification?'.
+2026-12-08 11:40:23,848 INFO paperqa.agents.tools: Status: Paper Count=13 | Relevant Papers=3 | Current Evidence=5 | Current Cost=$0.0916
+2026-12-08 11:40:24,494 INFO paperqa.agents.tools: Completing 'How do graph convolutional networks perform semi-supervised node classification?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How do graph convolutional networks perform semi-supervised node classification?
+
+Graph convolutional networks (GCNs) perform semi-supervised node classification through neighborhood aggregation schemes that generate node embeddings by combining information from neighboring nodes (hu2019hierarchicalgraphconvolutional pages 1-2, hu2019hierarchicalgraphconvolutional pages 2-3). The fundamental approach involves aggregating each node's neighbors' features with its own features through a convolutional operator combined with data transformation and hierarchical structures, applying aggregation rules on first-order neighbors in each convolutional layer (heidari2021progressivegraphconvolutional pages 1-2).
+
+GCN approaches are divided into two categories: spectral and spatial (hu2019hierarchicalgraphconvolutional pages 2-3). Spectral approaches define parameterized filters in the Fourier domain using graph Laplacian theory, while spatial approaches generate node embeddings in the vertex domain using techniques such as attention mechanisms (GAT), sampling aggregation (GraphSAGE), and learnable parameters (hu2019hierarchicalgraphconvolutional pages 2-3).
+
+However, traditional GCNs are shallow, typically comprising only two layers, and lack graph pooling mechanisms, limiting their receptive field to one or two-hop neighborhoods and restricting their ability to capture global information (hu2019hierarchicalgraphconvolutional pages 1-2). To address this limitation, hierarchical approaches like H-GCN employ coarsening operations to aggregate structurally similar nodes into hyper-nodes, followed by symmetric graph refining layers to restore the original graph structure, enabling comprehensive node representation from local to global perspectives (hu2019hierarchicalgraphconvolutional pages 2-3). GCNs can be trained end-to-end to optimize objectives defined on individual nodes or entire graphs (heidari2021progressivegraphconvolutional pages 1-2).
+
+References
+
+1. (hu2019hierarchicalgraphconvolutional pages 1-2): Fenyu Hu, Yanqiao Zhu, Shu Wu, Liang Wang, and Tieniu Tan. Hierarchical graph convolutional networks for semi-supervised node classification. International Joint Conference on Artificial Intelligence, Jul 2019. URL: https://doi.org/10.24963/ijcai.2019/630, doi:10.24963/ijcai.2019/630. This article has 224 citations and is from a highest quality peer-reviewed journal.
+
+2. (hu2019hierarchicalgraphconvolutional pages 2-3): Fenyu Hu, Yanqiao Zhu, Shu Wu, Liang Wang, and Tieniu Tan. Hierarchical graph convolutional networks for semi-supervised node classification. International Joint Conference on Artificial Intelligence, Jul 2019. URL: https://doi.org/10.24963/ijcai.2019/630, doi:10.24963/ijcai.2019/630. This article has 224 citations and is from a highest quality peer-reviewed journal.
+
+3. (heidari2021progressivegraphconvolutional pages 1-2): Negar Heidari and Alexandros Iosifidis. Progressive graph convolutional networks for semi-supervised node classification. IEEE Access, Jan 2021. URL: https://doi.org/10.1109/access.2021.3085905, doi:10.1109/access.2021.3085905. This article has 25 citations and is from a peer-reviewed journal.

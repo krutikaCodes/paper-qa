@@ -1,0 +1,45 @@
+2026-12-08 11:37:52,595 INFO paperqa.agents.tools: Starting paper search for 'neural radiance fields NeRF novel view synthesis'.
+2026-12-08 11:37:52,819 INFO paperqa.agents.tools: paper_search for query 'neural radiance fields NeRF novel view synthesis' and offset 0 returned 8 papers.
+2026-12-08 11:37:52,819 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0000
+2026-12-08 11:37:53,526 INFO paperqa.agents.tools: gather_evidence starting for question 'How do neural radiance fields (NeRF) synthesize novel views of a 3D scene?'.
+2026-12-08 11:38:01,186 INFO paperqa.agents.tools: Status: Paper Count=8 | Relevant Papers=0 | Current Evidence=0 | Current Cost=$0.0148
+2026-12-08 11:38:01,766 INFO paperqa.agents.tools: arXiv: unusable query from the LLM: 'neural radiance fields NeRF novel view synthesis 3D scene reconstruction'
+2026-12-08 11:38:01,766 INFO paperqa.agents.tools: Starting arXiv search for 'neural radiance fields nerf synthesize novel views 3d scene' (from 'How do neural radiance fields (NeRF) synthesize novel views of a 3D scene?').
+2026-12-08 11:38:03,198 INFO paperqa.agents.tools: arXiv search for 'neural radiance fields nerf synthesize novel views 3d scene' returned 8 of 1068143 results.
+2026-12-08 11:38:04,016 INFO paperqa.agents.tools: arXiv: keep 2304.10406v2 (relevance 6/10): 'LiDAR-NeRF: Novel LiDAR View Synthesis via Neural Radiance Fields'
+2026-12-08 11:38:04,016 INFO paperqa.agents.tools: arXiv: keep 2308.10337v1 (relevance 7/10): 'Strata-NeRF : Neural Radiance Fields for Stratified Scenes'
+2026-12-08 11:38:04,016 INFO paperqa.agents.tools: arXiv: keep 2402.00864v1 (relevance 5/10): 'ViCA-NeRF: View-Consistency-Aware 3D Editing of Neural Radiance Fields'
+2026-12-08 11:38:04,016 INFO paperqa.agents.tools: arXiv: keep 2211.12046v4 (relevance 5/10): 'DP-NeRF: Deblurred Neural Radiance Field with Physical Scene Priors'
+2026-12-08 11:38:04,016 INFO paperqa.agents.tools: arXiv: skip 2404.01300v3 (relevance 4/10): 'NeRF-MAE: Masked AutoEncoders for Self-Supervised 3D Representation Learning for Neural Radiance Fields'
+2026-12-08 11:38:04,016 INFO paperqa.agents.tools: arXiv: keep 2211.12853v2 (relevance 5/10): 'BAD-NeRF: Bundle Adjusted Deblur Neural Radiance Fields'
+2026-12-08 11:38:04,016 INFO paperqa.agents.tools: arXiv: keep 2008.02268v3 (relevance 8/10): 'NeRF in the Wild: Neural Radiance Fields for Unconstrained Photo Collections'
+2026-12-08 11:38:04,016 INFO paperqa.agents.tools: arXiv: keep 2308.03280v1 (relevance 6/10): 'Mirror-NeRF: Learning Neural Radiance Fields for Mirrors with Whitted-Style Ray Tracing'
+2026-12-08 11:38:08,644 INFO paperqa.agents.tools: arXiv: saved 2008.02268v3 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\2008.02268v3.pdf.
+2026-12-08 11:38:09,860 INFO paperqa.agents.tools: arXiv: saved 2308.10337v1 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\2308.10337v1.pdf.
+2026-12-08 11:38:12,798 INFO paperqa.agents.tools: arXiv: saved 2304.10406v2 to C:\Users\Krutika\.pqa\n2_v2_papers\n2-on\2304.10406v2.pdf.
+2026-12-08 11:38:32,241 WARNING paperqa.clients.client_models: Metadata not found for Strata-NeRF: Neural Radiance Fields for Stratified Scenes in OpenAlexProvider.
+2026-12-08 11:38:33,820 INFO paperqa.agents.tools: arXiv: indexed 2008.02268v3.pdf and added it to the session.
+2026-12-08 11:38:33,826 INFO paperqa.agents.tools: arXiv: indexed 2308.10337v1.pdf and added it to the session.
+2026-12-08 11:38:33,829 INFO paperqa.agents.tools: arXiv: indexed 2304.10406v2.pdf and added it to the session.
+2026-12-08 11:38:33,829 INFO paperqa.agents.tools: ArXiv search for 'neural radiance fields nerf synthesize novel views 3d scene': found 8 of 1068143 total result(s); 3 relevant enough to add (abstract relevance 5/10 or higher); downloaded 3 PDF(s) into the paper folder and added 3 to the index; skipped 0 already in the collection; skipped 0 too large (over 20 MB) or not a valid PDF; failed 0.
+2026-12-08 11:38:41,141 INFO paperqa.agents.tools: gather_evidence starting for question 'How do neural radiance fields (NeRF) synthesize novel views of a 3D scene?'.
+2026-12-08 11:38:48,067 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=3 | Current Cost=$0.0490
+2026-12-08 11:38:48,648 INFO paperqa.agents.tools: Generating answer for 'How do neural radiance fields (NeRF) synthesize novel views of a 3D scene?'.
+2026-12-08 11:38:52,032 INFO paperqa.agents.tools: Status: Paper Count=11 | Relevant Papers=1 | Current Evidence=3 | Current Cost=$0.0518
+2026-12-08 11:38:52,658 INFO paperqa.agents.tools: Completing 'How do neural radiance fields (NeRF) synthesize novel views of a 3D scene?' as 'certain'.
+
+
+===== STATUS: success =====
+Question: How do neural radiance fields (NeRF) synthesize novel views of a 3D scene?
+
+Neural Radiance Fields synthesize novel views through an implicit function that maps 3D spatial coordinates and viewing direction to scene properties. Specifically, NeRF represents a scene as an implicit function f: (X, d) → (c, σ) that maps a 3D position X = (x, y, z) and viewing direction d = (θ, ϕ) to color c = (r, g, b) and occupancy density σ, with an MLP parametrizing this function (Dhiman2308 pages 2-4).
+
+The synthesis process employs volume rendering along camera rays. A ray r(t) = o + td is cast from the camera center through each pixel, and the pixel's color is estimated by integrating along the ray using the volume rendering equation, which accounts for transmittance (the probability the ray passes unhindered) and density at each point along the ray path (Dhiman2308 pages 2-4).
+
+To improve computational efficiency, input coordinates are projected into high-dimensional space using positional encoding before processing by the MLP (Dhiman2308 pages 2-4). This approach enables NeRFs to learn the underlying 3D representation of a scene implicitly, allowing photo-realistic novel view synthesis (Dhiman2308 pages 1-2). Extensions like Mip-NeRF 360 enable NeRFs to handle unbounded scenes where content exists at any distance from the camera (Dhiman2308 pages 1-2).
+
+References
+
+1. (Dhiman2308 pages 2-4): Dhiman, Ankit, et al. "Strata-NeRF: Neural Radiance Fields for Stratified Scenes." *arXiv*, vol. 2308.10337, Aug. 2023, ankitatiisc.github.io/Strata-NeRF/.
+
+2. (Dhiman2308 pages 1-2): Dhiman, Ankit, et al. "Strata-NeRF: Neural Radiance Fields for Stratified Scenes." *arXiv*, vol. 2308.10337, Aug. 2023, ankitatiisc.github.io/Strata-NeRF/.

@@ -17,6 +17,13 @@
 #     $HOME\.pqa\n2_papers\n2-on
 # Expected cost about $0.3-0.6 (Haiku), about 10-15 minutes.
 # Results: results\phase3\n2\
+#
+# Question set 2 (clear topics arXiv covers well, plus two control questions):
+#     powershell -ExecutionPolicy Bypass -File .\scripts\run_phase3_n2.ps1 -Set v2
+# Questions: test_questions\n2_questions_v2.txt. Results: results\phase3\n2_v2\
+# (the set-1 results in results\phase3\n2\ are kept). About $0.5-0.9, 15-20 minutes.
+
+param([ValidateSet("v1", "v2")][string]$Set = "v1")
 
 $ErrorActionPreference = "Stop"
 $Repo = Split-Path -Parent $PSScriptRoot
@@ -29,7 +36,14 @@ if (-not $env:ANTHROPIC_API_KEY) {
 }
 
 $Source = Join-Path $Repo "test_papers\e1_years"
-$CopiesDir = Join-Path $HOME ".pqa\n2_papers"
+if ($Set -eq "v2") {
+    $Feature = "n2_v2"
+    $QuestionFile = "test_questions\n2_questions_v2.txt"
+} else {
+    $Feature = "n2"
+    $QuestionFile = "test_questions\n2_questions.txt"
+}
+$CopiesDir = Join-Path $HOME ".pqa\${Feature}_papers"
 
 function New-PaperCopy([string]$Label) {
     # A fresh copy of the source papers for one run (an earlier run's copy is replaced)
@@ -41,8 +55,8 @@ function New-PaperCopy([string]$Label) {
 }
 
 $Common = @(
-    "--phase", "phase3", "--feature", "n2",
-    "--questions", (Join-Path $Repo "test_questions\n2_questions.txt"),
+    "--phase", "phase3", "--feature", $Feature,
+    "--questions", (Join-Path $Repo $QuestionFile),
     "--clients", "openalex,journal_quality",
     "--set", "parsing.use_doc_details=true",
     "--fresh-index",
@@ -56,4 +70,4 @@ Write-Host "`n=== 1. arXiv search off ===" -ForegroundColor Cyan
 Write-Host "`n=== 2. arXiv search on ===" -ForegroundColor Cyan
 & $Python $Script @Common --label n2-on --papers (New-PaperCopy "n2-on") --set agent.enable_arxiv_search=true
 
-Write-Host "`nDone. Results in results\phase3\n2\" -ForegroundColor Green
+Write-Host "`nDone. Results in results\phase3\$Feature\" -ForegroundColor Green

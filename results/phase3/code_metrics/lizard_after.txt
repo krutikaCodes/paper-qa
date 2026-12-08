@@ -139,6 +139,22 @@
        6      1     47      4      16 get_doc_details@461-476@after\src\paperqa\clients\openalex.py
       13      1     61      5      24 search_by_title@478-501@after\src\paperqa\clients\openalex.py
       11      2     79      2      20 _query@503-522@after\src\paperqa\clients\openalex.py
+       6      2     40      2       7 _as_session@49-55@after\src\paperqa\docs.py
+      17      2     72      1      17 _is_trust_score_comparison@58-74@after\src\paperqa\docs.py
+      19      8    103      1      21 _parse_front_matter_institutions@77-97@after\src\paperqa\docs.py
+      18     10    119      2      19 __eq__@113-131@after\src\paperqa\docs.py
+       5      1     33      1       5 clear_docs@133-137@after\src\paperqa\docs.py
+       6      3     45      2       8 _get_unique_name@139-146@after\src\paperqa\docs.py
+      35      3    193     12      38 aadd_file@148-185@after\src\paperqa\docs.py
+      21      1    116      8      23 aadd_url@187-209@after\src\paperqa\docs.py
+     180     44    946     12     215 aadd@211-425@after\src\paperqa\docs.py
+      44     16    251      5      62 aadd_texts@427-488@after\src\paperqa\docs.py
+      30     11    183      4      33 delete@490-522@after\src\paperqa\docs.py
+      17      8    110      3      18 _build_texts_index@524-541@after\src\paperqa\docs.py
+      31      4    177      6      35 retrieve_texts@543-577@after\src\paperqa\docs.py
+      82     18    387      7      95 aget_evidence@579-673@after\src\paperqa\docs.py
+      16      4     74      3      24 _answered_trust_comparison@675-698@after\src\paperqa\docs.py
+     123     15    654      8     135 aquery@700-834@after\src\paperqa\docs.py
       14      3     40      0      16 get_default_pdf_parser@188-203@after\src\paperqa\settings.py
        6      2     19      0       7 default_pdf_parser_configurator@206-212@after\src\paperqa\settings.py
        4      2     29      2       4 from_value@224-227@after\src\paperqa\settings.py
@@ -354,9 +370,11 @@
       28      1    103      0      30 test_formatted_references_include_trust_score_when_enabled@427-456@after\tests\test_phase2_metadata.py
       65      1    262      0      67 test_formatted_answer_lists_cited_papers_by_trust_score@459-525@after\tests\test_phase2_metadata.py
       31      1    131      0      33 test_trust_score_comparison_lists_all_indexed_papers@528-560@after\tests\test_phase2_metadata.py
-       7      1     48      2       7 _query@566-572@after\tests\test_phase2_metadata.py
-       9      1     53      1       9 test_http_429_skips_provider_instead_of_crashing@576-584@after\tests\test_phase2_metadata.py
-      15      1     91      0      17 test_openalex_select_fields_translated@587-603@after\tests\test_phase2_metadata.py
+       9      1     56      0       9 test_trust_score_comparison_without_papers@563-571@after\tests\test_phase2_metadata.py
+       6      1     38      2       6 test_other_questions_are_not_trust_comparisons@581-586@after\tests\test_phase2_metadata.py
+       7      1     48      2       7 _query@592-598@after\tests\test_phase2_metadata.py
+       9      1     53      1       9 test_http_429_skips_provider_instead_of_crashing@602-610@after\tests\test_phase2_metadata.py
+      15      1     91      0      17 test_openalex_select_fields_translated@613-629@after\tests\test_phase2_metadata.py
       12      2     69      3      13 _doc@26-38@after\tests\test_phase3_fixes.py
        6      1     79      5       6 _context@41-46@after\tests\test_phase3_fixes.py
       10      1    104      0      14 _regression_test_2_evidence@49-62@after\tests\test_phase3_fixes.py
@@ -416,7 +434,7 @@
        7      1     58      0       8 test_preprint_without_published_version_is_unchanged@427-434@after\tests\test_trust.py
        3      1     31      2       3 test_no_published_version_lookup_when_not_needed@447-449@after\tests\test_trust.py
       16      2    140      1      24 test_storing_trust_does_not_revalidate_doc_details@452-475@after\tests\test_trust.py
-16 file analyzed.
+17 file analyzed.
 ==============================================================
 NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
 --------------------------------------------------------------
@@ -428,12 +446,13 @@ NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
    1045      18.2     4.8      124.3        46     after\src\paperqa\agents\tools.py
     202      16.1     3.6      105.8         9     after\src\paperqa\agents\__init__.py
     346      18.5     5.5      121.0        16     after\src\paperqa\clients\openalex.py
+    701      40.6     9.4      218.9        16     after\src\paperqa\docs.py
    1172      13.3     3.7       76.3        38     after\src\paperqa\settings.py
     293      14.9     4.6      100.1        18     after\src\paperqa\trust.py
    1138      12.7     5.2       93.0        55     after\src\paperqa\types.py
     218       6.1     1.3       54.6        29     after\tests\test_answer_reuse.py
     521       8.8     1.3       72.1        45     after\tests\test_arxiv_search.py
-    500      13.0     1.1       70.7        33     after\tests\test_phase2_metadata.py
+    522      12.7     1.1       69.3        35     after\tests\test_phase2_metadata.py
     177       6.8     1.5       58.5        24     after\tests\test_phase3_fixes.py
     363       7.9     1.2       63.4        35     after\tests\test_trust.py
 
@@ -445,9 +464,12 @@ NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
       58     16    607      3      61 build_index@234-294@after\scripts\run_eval.py
       93     38    835      8     101 run_one@303-403@after\scripts\run_eval.py
      117     30   1037      0     125 main@478-602@after\scripts\run_eval.py
+     180     44    946     12     215 aadd@211-425@after\src\paperqa\docs.py
+      44     16    251      5      62 aadd_texts@427-488@after\src\paperqa\docs.py
+      82     18    387      7      95 aget_evidence@579-673@after\src\paperqa\docs.py
       83     28    614      2     103 populate_bibtex_key_citation@1108-1210@after\src\paperqa\types.py
       73     38    480      2     108 __add__@1354-1461@after\src\paperqa\types.py
 ==========================================================================================
 Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
 ------------------------------------------------------------------------------------------
-      7320      12.9     3.4       91.2      415            5      0.01    0.08
+      8043      13.9     3.6       95.7      433            8      0.02    0.12

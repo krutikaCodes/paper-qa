@@ -1,4 +1,4 @@
-﻿github.com/AlDanial/cloc v 2.12  T=1.11 s (3.6 files/s, 8522.4 lines/s)
+﻿github.com/AlDanial/cloc v 2.12  T=1.31 s (3.0 files/s, 7890.0 lines/s)
 -------------------------------------------------------------------------------------------
 File                                                  blank        comment           code
 -------------------------------------------------------------------------------------------
@@ -17,15 +17,20 @@ before/src/paperqa/agents/tools.py
  modified                                                 0              0             33
  added                                                   83            119            612
  removed                                                  0              9             51
+before/src/paperqa/docs.py
+ same                                                     0             59            676
+ modified                                                 0              0              3
+ added                                                    5              7             22
+ removed                                                  0              0             16
+before/tests/test_phase2_metadata.py
+ same                                                     0             13            492
+ modified                                                 0              0              0
+ added                                                    4              0             30
+ removed                                                  0              0              0
 after/tests/test_arxiv_search.py
  same                                                     0              0              0
  modified                                                 0              0              0
  added                                                  159             26            507
- removed                                                  0              0              0
-before/tests/test_phase2_metadata.py
- same                                                     0             13            492
- modified                                                 0              0              0
- added                                                    0              0              8
  removed                                                  0              0              0
 before/scripts/run_eval.py
  same                                                     0             41            413
@@ -77,6 +82,11 @@ after/src/paperqa/agents/answer_reuse.py
  modified                                                 0              0              0
  added                                                   37             64            131
  removed                                                  0              0              0
+after/scripts/phase3_code_metrics.ps1
+ same                                                     0              0              0
+ modified                                                 0              0              0
+ added                                                   11             23             78
+ removed                                                  0              0              0
 after/scripts/run_phase3_integration.ps1
  same                                                     0              0              0
  modified                                                 0              0              0
@@ -104,8 +114,8 @@ after/src/paperqa/agents/arxiv_search.py
  removed                                                  0              0              0
 -------------------------------------------------------------------------------------------
 SUM:
- same                                                     0            768           4856
- modified                                                 0              3            109
- added                                                  560            444           2484
- removed                                                  0             20            194
+ same                                                     0            827           5532
+ modified                                                 0              3            112
+ added                                                  580            474           2606
+ removed                                                  0             20            210
 -------------------------------------------------------------------------------------------

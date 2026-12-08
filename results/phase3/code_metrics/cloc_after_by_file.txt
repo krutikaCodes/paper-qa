@@ -1,12 +1,13 @@
-﻿github.com/AlDanial/cloc v 2.12  T=0.57 s (35.1 files/s, 17705.0 lines/s)
+﻿github.com/AlDanial/cloc v 2.12  T=0.71 s (30.9 files/s, 15537.0 lines/s)
 -------------------------------------------------------------------------------------------
 File                                                    blank        comment           code
 -------------------------------------------------------------------------------------------
 after/src/paperqa/settings.py                             119            124           1149
 after/src/paperqa/types.py                                159            176           1138
 after/src/paperqa/agents/tools.py                         220            395           1032
+after/src/paperqa/docs.py                                  67             66            701
+after/tests/test_phase2_metadata.py                        94             13            522
 after/tests/test_arxiv_search.py                          159             26            507
-after/tests/test_phase2_metadata.py                        90             13            500
 after/scripts/run_eval.py                                  81             46            479
 after/src/paperqa/agents/env.py                            46             28            371
 after/tests/test_trust.py                                  92             20            363
@@ -17,11 +18,12 @@ after/tests/test_answer_reuse.py                           72             13    
 after/src/paperqa/agents/__init__.py                       40             12            202
 after/tests/test_phase3_fixes.py                           63             17            177
 after/src/paperqa/agents/answer_reuse.py                   37             64            131
+after/scripts/phase3_code_metrics.ps1                      11             23             78
 after/scripts/run_phase3_integration.ps1                   10             25             63
 after/scripts/run_phase3_slowdown.ps1                       9             18             49
 after/scripts/run_phase3_n2.ps1                             9             25             39
 after/scripts/run_phase3_n1.ps1                             7             17             28
 after/src/paperqa/agents/arxiv_search.py                    2              1              2
 -------------------------------------------------------------------------------------------
-SUM:                                                     1414           1215           7449
+SUM:                                                     1496           1304           8250
 -------------------------------------------------------------------------------------------

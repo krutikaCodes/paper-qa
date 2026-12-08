@@ -6,6 +6,10 @@ before\src\paperqa\agents\tools.py:220: warning: paper_search has 97 NLOC, 23 CC
 before\src\paperqa\agents\tools.py:388: warning: gather_evidence has 76 NLOC, 17 CCN, 460 token, 3 PARAM, 105 length, 0 ND
 before\src\paperqa\clients\openalex.py:110: warning: get_doc_details_from_openalex has 73 NLOC, 21 CCN, 424 token, 5 PARAM, 107 length, 0 ND
 before\src\paperqa\clients\openalex.py:222: warning: get_first_author_affiliations has 20 NLOC, 18 CCN, 183 token, 2 PARAM, 31 length, 0 ND
+before\src\paperqa\docs.py:202: warning: aadd has 180 NLOC, 44 CCN, 946 token, 12 PARAM, 215 length, 0 ND
+before\src\paperqa\docs.py:418: warning: aadd_texts has 44 NLOC, 16 CCN, 251 token, 5 PARAM, 62 length, 0 ND
+before\src\paperqa\docs.py:570: warning: aget_evidence has 82 NLOC, 18 CCN, 387 token, 7 PARAM, 95 length, 0 ND
+before\src\paperqa\docs.py:666: warning: aquery has 139 NLOC, 18 CCN, 712 token, 8 PARAM, 151 length, 0 ND
 before\src\paperqa\types.py:475: warning: populate_formatted_answers_and_bib_from_raw_answer has 98 NLOC, 25 CCN, 585 token, 3 PARAM, 112 length, 0 ND
 before\src\paperqa\types.py:1124: warning: populate_bibtex_key_citation has 83 NLOC, 28 CCN, 614 token, 2 PARAM, 103 length, 0 ND
 before\src\paperqa\types.py:1354: warning: __add__ has 82 NLOC, 44 CCN, 518 token, 2 PARAM, 118 length, 0 ND

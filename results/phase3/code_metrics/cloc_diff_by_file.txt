@@ -1,0 +1,111 @@
+﻿github.com/AlDanial/cloc v 2.12  T=1.11 s (3.6 files/s, 8522.4 lines/s)
+-------------------------------------------------------------------------------------------
+File                                                  blank        comment           code
+-------------------------------------------------------------------------------------------
+before/src/paperqa/types.py
+ same                                                     0            165           1095
+ modified                                                 0              0              7
+ added                                                    7             11             36
+ removed                                                  0              2             62
+before/src/paperqa/settings.py
+ same                                                     0            120           1094
+ modified                                                 0              2             12
+ added                                                    0              2             43
+ removed                                                  0              0              3
+before/src/paperqa/agents/tools.py
+ same                                                     0            276            387
+ modified                                                 0              0             33
+ added                                                   83            119            612
+ removed                                                  0              9             51
+after/tests/test_arxiv_search.py
+ same                                                     0              0              0
+ modified                                                 0              0              0
+ added                                                  159             26            507
+ removed                                                  0              0              0
+before/tests/test_phase2_metadata.py
+ same                                                     0             13            492
+ modified                                                 0              0              0
+ added                                                    0              0              8
+ removed                                                  0              0              0
+before/scripts/run_eval.py
+ same                                                     0             41            413
+ modified                                                 0              1              4
+ added                                                    6              4             62
+ removed                                                  0              0              0
+before/src/paperqa/agents/env.py
+ same                                                     0             19            259
+ modified                                                 0              0              9
+ added                                                    3              9            103
+ removed                                                  0              5             58
+before/src/paperqa/clients/openalex.py
+ same                                                     0             79            231
+ modified                                                 0              0             31
+ added                                                    8             23             84
+ removed                                                  0              4             20
+before/tests/test_trust.py
+ same                                                     0              8            141
+ modified                                                 0              0              2
+ added                                                   57             12            220
+ removed                                                  0              0              0
+before/src/paperqa/agents/main.py
+ same                                                     0             23            353
+ modified                                                 0              0              5
+ added                                                    0              2              4
+ removed                                                  0              0              0
+before/src/paperqa/trust.py
+ same                                                     0             12            190
+ modified                                                 0              0              6
+ added                                                   28             56             97
+ removed                                                  0              0              0
+after/tests/test_answer_reuse.py
+ same                                                     0              0              0
+ modified                                                 0              0              0
+ added                                                   72             13            218
+ removed                                                  0              0              0
+before/src/paperqa/agents/__init__.py
+ same                                                     0             12            201
+ modified                                                 0              0              0
+ added                                                    0              0              1
+ removed                                                  0              0              0
+after/tests/test_phase3_fixes.py
+ same                                                     0              0              0
+ modified                                                 0              0              0
+ added                                                   63             17            177
+ removed                                                  0              0              0
+after/src/paperqa/agents/answer_reuse.py
+ same                                                     0              0              0
+ modified                                                 0              0              0
+ added                                                   37             64            131
+ removed                                                  0              0              0
+after/scripts/run_phase3_integration.ps1
+ same                                                     0              0              0
+ modified                                                 0              0              0
+ added                                                   10             25             63
+ removed                                                  0              0              0
+after/scripts/run_phase3_slowdown.ps1
+ same                                                     0              0              0
+ modified                                                 0              0              0
+ added                                                    9             18             49
+ removed                                                  0              0              0
+after/scripts/run_phase3_n2.ps1
+ same                                                     0              0              0
+ modified                                                 0              0              0
+ added                                                    9             25             39
+ removed                                                  0              0              0
+after/scripts/run_phase3_n1.ps1
+ same                                                     0              0              0
+ modified                                                 0              0              0
+ added                                                    7             17             28
+ removed                                                  0              0              0
+after/src/paperqa/agents/arxiv_search.py
+ same                                                     0              0              0
+ modified                                                 0              0              0
+ added                                                    2              1              2
+ removed                                                  0              0              0
+-------------------------------------------------------------------------------------------
+SUM:
+ same                                                     0            768           4856
+ modified                                                 0              3            109
+ added                                                  560            444           2484
+ removed                                                  0             20            194
+-------------------------------------------------------------------------------------------

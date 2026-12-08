@@ -1,0 +1,5 @@
+﻿after\scripts\run_eval.py:234: warning: build_index has 58 NLOC, 16 CCN, 607 token, 3 PARAM, 61 length, 0 ND
+after\scripts\run_eval.py:303: warning: run_one has 93 NLOC, 38 CCN, 835 token, 8 PARAM, 101 length, 0 ND
+after\scripts\run_eval.py:478: warning: main has 117 NLOC, 30 CCN, 1037 token, 0 PARAM, 125 length, 0 ND
+after\src\paperqa\types.py:1108: warning: populate_bibtex_key_citation has 83 NLOC, 28 CCN, 614 token, 2 PARAM, 103 length, 0 ND
+after\src\paperqa\types.py:1354: warning: __add__ has 73 NLOC, 38 CCN, 480 token, 2 PARAM, 108 length, 0 ND

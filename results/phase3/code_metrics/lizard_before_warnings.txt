@@ -1,0 +1,11 @@
+﻿before\scripts\run_eval.py:229: warning: build_index has 58 NLOC, 16 CCN, 607 token, 3 PARAM, 61 length, 0 ND
+before\scripts\run_eval.py:298: warning: run_one has 86 NLOC, 36 CCN, 800 token, 8 PARAM, 94 length, 0 ND
+before\scripts\run_eval.py:420: warning: main has 103 NLOC, 28 CCN, 987 token, 0 PARAM, 111 length, 0 ND
+before\src\paperqa\agents\env.py:47: warning: settings_to_tools has 80 NLOC, 22 CCN, 458 token, 4 PARAM, 100 length, 0 ND
+before\src\paperqa\agents\tools.py:220: warning: paper_search has 97 NLOC, 23 CCN, 558 token, 5 PARAM, 140 length, 0 ND
+before\src\paperqa\agents\tools.py:388: warning: gather_evidence has 76 NLOC, 17 CCN, 460 token, 3 PARAM, 105 length, 0 ND
+before\src\paperqa\clients\openalex.py:110: warning: get_doc_details_from_openalex has 73 NLOC, 21 CCN, 424 token, 5 PARAM, 107 length, 0 ND
+before\src\paperqa\clients\openalex.py:222: warning: get_first_author_affiliations has 20 NLOC, 18 CCN, 183 token, 2 PARAM, 31 length, 0 ND
+before\src\paperqa\types.py:475: warning: populate_formatted_answers_and_bib_from_raw_answer has 98 NLOC, 25 CCN, 585 token, 3 PARAM, 112 length, 0 ND
+before\src\paperqa\types.py:1124: warning: populate_bibtex_key_citation has 83 NLOC, 28 CCN, 614 token, 2 PARAM, 103 length, 0 ND
+before\src\paperqa\types.py:1354: warning: __add__ has 82 NLOC, 44 CCN, 518 token, 2 PARAM, 118 length, 0 ND

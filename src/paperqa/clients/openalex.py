@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 from datetime import datetime
 from functools import cache
 from typing import Any, cast
@@ -325,23 +325,22 @@ def get_first_author_affiliations(
         Two lists, institution names and ISO country codes, without duplicates and
             in order of appearance. Each is None if OpenAlex had no such data.
     """
-    institutions: list[str] = []
-    countries: list[str] = []
-    for authorship in (authorships or [])[:max_authors]:
-        if not authorship:
-            continue
-        for inst in authorship.get("institutions") or []:
-            name = (inst or {}).get("display_name")
-            if name and name not in institutions:
-                institutions.append(name)
-            code = (inst or {}).get("country_code")
-            if code and code not in countries:
-                countries.append(code)
+    # dicts keep the first-seen order and drop duplicates
+    institutions: dict[str, None] = {}
+    countries: dict[str, None] = {}
+    for authorship in filter(None, (authorships or [])[:max_authors]):
+        insts = [inst or {} for inst in authorship.get("institutions") or []]
+        names = _non_empty(i.get("display_name") for i in insts)
+        institutions.update(dict.fromkeys(names))
+        codes = _non_empty(i.get("country_code") for i in insts)
+        countries.update(dict.fromkeys(codes))
         # Some authors have countries but no institutions listed
-        for code in authorship.get("countries") or []:
-            if code and code not in countries:
-                countries.append(code)
-    return institutions or None, countries or None
+        countries.update(dict.fromkeys(_non_empty(authorship.get("countries") or [])))
+    return list(institutions) or None, list(countries) or None
+
+
+def _non_empty(values: Iterable[Any]) -> list[Any]:
+    return [value for value in values if value]
 
 
 def _source_quality_from_openalex_source(source: dict[str, Any]) -> int | None:

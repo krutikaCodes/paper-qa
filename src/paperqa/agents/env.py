@@ -46,7 +46,129 @@ logger = logging.getLogger(__name__)
 POPULATE_FROM_SETTINGS = None
 
 
-def settings_to_tools(  # noqa: PLR0912
+def _selected_tool_types(settings: Settings) -> list[type[NamedTool]]:
+    """The tool classes to offer: the configured (or default) tools plus N1 and N2."""
+    tool_types = (
+        [AVAILABLE_TOOL_NAME_TO_CLASS[name] for name in DEFAULT_TOOL_NAMES]
+        if settings.agent.tool_names is None
+        else [
+            AVAILABLE_TOOL_NAME_TO_CLASS[name]
+            for name in set(settings.agent.tool_names)
+        ]
+    )
+    if settings.agent.reuse_past_answers and SearchPastAnswers not in tool_types:
+        tool_types.append(SearchPastAnswers)  # Phase 3 N1: only when enabled
+    if settings.agent.enable_arxiv_search and SearchArxiv not in tool_types:
+        tool_types.append(SearchArxiv)  # Phase 3 N2: only when enabled
+    return tool_types
+
+
+def _uses_clinical_trials(settings: Settings) -> bool:
+    return ClinicalTrialsSearch.TOOL_FN_NAME in (
+        settings.agent.tool_names or DEFAULT_TOOL_NAMES
+    )
+
+
+def _gather_evidence_tool(
+    settings: Settings,
+    summary_llm_model: LiteLLMModel,
+    embedding_model: EmbeddingModel,
+) -> GatherEvidence:
+    gather_evidence_tool = GatherEvidence(
+        settings=settings,
+        summary_llm_model=summary_llm_model,
+        embedding_model=embedding_model,
+    )
+    # if we're using the SearchClinicalTrialsTool,
+    # we override this tool's docstring/prompt
+    # because the default prompt is unaware of the clinical trials tool
+    if _uses_clinical_trials(settings):
+        gather_evidence_tool.gather_evidence.__func__.__doc__ = (  # type: ignore[attr-defined]
+            ClinicalTrialsSearch.GATHER_EVIDENCE_TOOL_PROMPT_OVERRIDE
+        )
+        gather_evidence_tool.partitioning_fn = partition_clinical_trials_by_source
+    return gather_evidence_tool
+
+
+def _generate_answer_tool(
+    settings: Settings,
+    llm_model: LiteLLMModel,
+    summary_llm_model: LiteLLMModel,
+    embedding_model: EmbeddingModel,
+) -> GenerateAnswer:
+    generate_answer_tool = GenerateAnswer(
+        settings=settings,
+        llm_model=llm_model,
+        summary_llm_model=summary_llm_model,
+        embedding_model=embedding_model,
+    )
+    if _uses_clinical_trials(settings):
+        generate_answer_tool.partitioning_fn = partition_clinical_trials_by_source
+    return generate_answer_tool
+
+
+def _tool_function(  # noqa: PLR0911
+    tool_type: type[NamedTool],
+    settings: Settings,
+    llm_model: LiteLLMModel,
+    summary_llm_model: LiteLLMModel,
+    embedding_model: EmbeddingModel,
+) -> Callable:
+    """The bound method the agent calls for one tool class."""
+    if issubclass(tool_type, PaperSearch):
+        return PaperSearch(
+            settings=settings, embedding_model=embedding_model
+        ).paper_search
+    if issubclass(tool_type, GatherEvidence):
+        return _gather_evidence_tool(
+            settings, summary_llm_model, embedding_model
+        ).gather_evidence
+    if issubclass(tool_type, GenerateAnswer):
+        return _generate_answer_tool(
+            settings, llm_model, summary_llm_model, embedding_model
+        ).gen_answer
+    if issubclass(tool_type, SearchPastAnswers):
+        return SearchPastAnswers(
+            settings=settings, embedding_model=embedding_model
+        ).search_past_answers
+    if issubclass(tool_type, Reset):
+        return Reset(max_resets=settings.agent.max_resets).reset
+    if issubclass(tool_type, Complete):
+        return Complete().complete
+    if issubclass(tool_type, ClinicalTrialsSearch):
+        return ClinicalTrialsSearch(
+            search_count=settings.agent.search_count, settings=settings
+        ).clinical_trials_search
+    if issubclass(tool_type, SearchArxiv):
+        return SearchArxiv(
+            search_count=settings.agent.search_count, settings=settings
+        ).search_arxiv
+    raise NotImplementedError(f"Didn't handle tool type {tool_type}.")
+
+
+def _adjust_description(
+    tool: Tool, tool_type: type[NamedTool], settings: Settings
+) -> None:
+    """Fill in the current year, and add the enhancements' notes when they are on."""
+    if issubclass(tool_type, PaperSearch):
+        for pname in ("min_year", "max_year"):
+            prop = tool.info.get_properties()[pname]
+            prop["description"] = cast("str", prop["description"]).format(
+                current_year=get_year()
+            )
+            if settings.agent.apply_year_filter:
+                # Phase 3 fix: only change the description when enabled
+                prop["description"] += PaperSearch.YEAR_ARG_GUIDANCE
+    elif issubclass(tool_type, GatherEvidence):
+        if settings.answer.use_trust_score:
+            # Phase 2 enhancement 2: only change the description when enabled
+            tool.info.description += GatherEvidence.TRUST_DESCRIPTION
+        if settings.agent.show_source_diversity:
+            # Phase 2 enhancement 3: only change the description when enabled
+            tool.info.description += GatherEvidence.SOURCE_DIVERSITY_DESCRIPTION
+
+
+def settings_to_tools(
     settings: Settings,
     llm_model: LiteLLMModel | None = POPULATE_FROM_SETTINGS,
     summary_llm_model: LiteLLMModel | None = POPULATE_FROM_SETTINGS,
@@ -61,108 +183,14 @@ def settings_to_tools(  # noqa: PLR0912
     summary_llm_model = summary_llm_model or settings.get_summary_llm()
     embedding_model = embedding_model or settings.get_embedding_model()
     tools: list[Tool] = []
-    tool_types = (
-        [AVAILABLE_TOOL_NAME_TO_CLASS[name] for name in DEFAULT_TOOL_NAMES]
-        if settings.agent.tool_names is None
-        else [
-            AVAILABLE_TOOL_NAME_TO_CLASS[name]
-            for name in set(settings.agent.tool_names)
-        ]
-    )
-    if settings.agent.reuse_past_answers and SearchPastAnswers not in tool_types:
-        tool_types.append(SearchPastAnswers)  # Phase 3 N1: only when enabled
-    if settings.agent.enable_arxiv_search and SearchArxiv not in tool_types:
-        tool_types.append(SearchArxiv)
-    for tool_type in tool_types:
-
-        def make_tool(fn: Callable, tool_type: type[NamedTool] = tool_type) -> Tool:
-            return Tool.from_function(fn, concurrency_safe=tool_type.CONCURRENCY_SAFE)
-
-        if issubclass(tool_type, PaperSearch):
-            tool = make_tool(
-                PaperSearch(
-                    settings=settings, embedding_model=embedding_model
-                ).paper_search
-            )
-            for pname in ("min_year", "max_year"):
-                tool.info.get_properties()[pname]["description"] = cast(
-                    "str", tool.info.get_properties()[pname]["description"]
-                ).format(current_year=get_year())
-                if settings.agent.apply_year_filter:
-                    # Phase 3 fix: only change the description when enabled
-                    tool.info.get_properties()[pname][
-                        "description"
-                    ] += PaperSearch.YEAR_ARG_GUIDANCE
-        elif issubclass(tool_type, GatherEvidence):
-            gather_evidence_tool = GatherEvidence(
-                settings=settings,
-                summary_llm_model=summary_llm_model,
-                embedding_model=embedding_model,
-            )
-
-            # if we're using the SearchClinicalTrialsTool,
-            # we override this tool's docstring/prompt
-            # because the default prompt is unaware of the clinical trials tool
-
-            if ClinicalTrialsSearch.TOOL_FN_NAME in (
-                settings.agent.tool_names or DEFAULT_TOOL_NAMES
-            ):
-                gather_evidence_tool.gather_evidence.__func__.__doc__ = (  # type: ignore[attr-defined]
-                    ClinicalTrialsSearch.GATHER_EVIDENCE_TOOL_PROMPT_OVERRIDE
-                )
-                gather_evidence_tool.partitioning_fn = (
-                    partition_clinical_trials_by_source
-                )
-
-            tool = make_tool(gather_evidence_tool.gather_evidence)
-            if settings.answer.use_trust_score:
-                # Phase 2 enhancement 2: only change the description when enabled
-                tool.info.description += GatherEvidence.TRUST_DESCRIPTION
-            if settings.agent.show_source_diversity:
-                # Phase 2 enhancement 3: only change the description when enabled
-                tool.info.description += GatherEvidence.SOURCE_DIVERSITY_DESCRIPTION
-
-        elif issubclass(tool_type, GenerateAnswer):
-            generate_answer_tool = GenerateAnswer(
-                settings=settings,
-                llm_model=llm_model,
-                summary_llm_model=summary_llm_model,
-                embedding_model=embedding_model,
-            )
-
-            if ClinicalTrialsSearch.TOOL_FN_NAME in (
-                settings.agent.tool_names or DEFAULT_TOOL_NAMES
-            ):
-                generate_answer_tool.partitioning_fn = (
-                    partition_clinical_trials_by_source
-                )
-
-            tool = make_tool(generate_answer_tool.gen_answer)
-
-        elif issubclass(tool_type, SearchPastAnswers):
-            tool = make_tool(
-                SearchPastAnswers(
-                    settings=settings, embedding_model=embedding_model
-                ).search_past_answers
-            )
-        elif issubclass(tool_type, Reset):
-            tool = make_tool(Reset(max_resets=settings.agent.max_resets).reset)
-        elif issubclass(tool_type, Complete):
-            tool = make_tool(Complete().complete)
-        elif issubclass(tool_type, ClinicalTrialsSearch):
-            tool = make_tool(
-                ClinicalTrialsSearch(
-                    search_count=settings.agent.search_count, settings=settings
-                ).clinical_trials_search
-            )
-        elif issubclass(tool_type, SearchArxiv):
-            tool = make_tool(
-                SearchArxiv(
-                    search_count=settings.agent.search_count, settings=settings
-                ).search_arxiv
-            )
-        else:
-            raise NotImplementedError(f"Didn't handle tool type {tool_type}.")
+    for tool_type in _selected_tool_types(settings):
+        tool = Tool.from_function(
+            _tool_function(
+                tool_type, settings, llm_model, summary_llm_model, embedding_model
+            ),
+            concurrency_safe=tool_type.CONCURRENCY_SAFE,
+        )
+        _adjust_description(tool, tool_type, settings)
         if tool.info.name == Complete.complete.__name__:
             tools.append(tool)  # Place at the end
         else:

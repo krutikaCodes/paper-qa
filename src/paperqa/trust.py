@@ -47,7 +47,8 @@ def _set_field(obj: Any, name: str, value: Any) -> None:
     all its validators, which rebuild the BibTeX citation; pybtex then scans every
     installed package for plugins (about 1.2 s per assignment on Windows). Three
     assignments per paper added about 13 s after every gather_evidence call with the
-    trust score on. These fields do not affect any other field, so validation is skipped.
+    trust score on. These fields do not affect any other field, so validation is
+    skipped.
     """
     model_fields = getattr(type(obj), "model_fields", None)
     if model_fields is not None and name in model_fields:

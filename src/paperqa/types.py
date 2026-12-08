@@ -1335,6 +1335,22 @@ class DocDetails(Doc):
             v is None for k, v in self.model_dump().items() if k not in exclusion
         )
 
+    @classmethod
+    def _merge_source_quality(
+        cls, self_value: Any, other_value: Any, default: Any
+    ) -> Any:
+        """Merge source_quality: the journal-quality sentinel means missing data.
+
+        When one side has a real score and the other only the sentinel, keep the real
+        score; otherwise keep the default merge result.
+        """
+        unknown = (None, cls.UNDEFINED_JOURNAL_QUALITY)
+        if other_value == cls.UNDEFINED_JOURNAL_QUALITY and self_value not in unknown:
+            return self_value
+        if self_value == cls.UNDEFINED_JOURNAL_QUALITY and other_value not in unknown:
+            return other_value
+        return default
+
     def __add__(self, other: DocDetails | int) -> DocDetails:  # noqa: PLR0912
         """Merge two DocDetails objects together."""
         # control for usage w. Python's sum() function
@@ -1406,19 +1422,6 @@ class DocDetails(Doc):
                     )
                 else:
                     merged_data[field] = max(self_value, other_value)
-            # The journal-quality sentinel means missing data, not a score.
-            elif (
-                field == "source_quality"
-                and other_value == self.UNDEFINED_JOURNAL_QUALITY
-                and self_value not in (None, self.UNDEFINED_JOURNAL_QUALITY)
-            ):
-                merged_data[field] = self_value
-            elif (
-                field == "source_quality"
-                and self_value == self.UNDEFINED_JOURNAL_QUALITY
-                and other_value not in (None, self.UNDEFINED_JOURNAL_QUALITY)
-            ):
-                merged_data[field] = other_value
             elif field == "content_hash" and (
                 # Hashes are both present but differ
                 self_value
@@ -1441,6 +1444,9 @@ class DocDetails(Doc):
                     )
                     else self_value
                 )
+        merged_data["source_quality"] = self._merge_source_quality(
+            self.source_quality, other.source_quality, merged_data["source_quality"]
+        )
 
         if (
             merged_data["doi"] != self.doi

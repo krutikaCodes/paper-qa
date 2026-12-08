@@ -437,7 +437,7 @@ python scripts/run_eval.py --feature demo --label e3_on --papers test_papers/e3_
 
 **You should see:** first `Indexing ...` (only the first time for each label,
 1-3 minutes), then the time, cost and papers read. After that come
-`What the enhancements told the agent` (the E1/E2/E3 lines) and the full `ANSWER`.
+`What the enhancements and new features told the agent` (the E1/E2/E3 and N1/N2 lines) and the full `ANSWER`.
 
 **Where to look afterwards** (open these in VS Code, not Excel):
 

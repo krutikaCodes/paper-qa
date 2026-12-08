@@ -327,3 +327,6 @@ test_papers/**/*.pdf
 # Phase 3 evidence: keep the evaluation logs too
 !results/phase3/*/logs/*.log
 !results/phase3/*/*/logs/*.log
+
+# Practice and video recording runs (course_docs/VIDEO_GUIDE_Phase3.md)
+results/video/

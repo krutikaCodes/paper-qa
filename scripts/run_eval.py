@@ -296,8 +296,14 @@ async def build_index(settings: Settings, out_dir: Path, label: str) -> None:
 
 # ---------- one question ----------
 
-# Log lines written by the Phase 2 enhancements (E1, E2, E3), shown by --show-answer
-DEMO_NOTE_MARKERS = ("Year filter", "Trust check", "Source diversity")
+# Log lines written by the Phase 2 enhancements (E1, E2, E3) and the Phase 3 new
+# features (N1 past answers, N2 arXiv), shown by --show-answer
+DEMO_NOTE_MARKERS = (
+    "Year filter", "Trust check", "Source diversity",
+    "Searching past answers", "Reused evidence from a past answer",
+    "Closest past question", "No past answers match",
+    "Starting arXiv search", "arXiv: keep", "arXiv: saved", "ArXiv search for",
+)
 
 
 async def run_one(
@@ -352,11 +358,11 @@ async def run_one(
             if "paperqa.agents.tools: " in line
             and any(marker in line for marker in DEMO_NOTE_MARKERS)
         ]
-        print("\n----- What the enhancements told the agent -----")
+        print("\n----- What the enhancements and new features told the agent -----")
         for note in dict.fromkeys(notes):  # each distinct note once, in order
             print(f"  {note}")
         if not notes:
-            print("  (nothing: the enhancement switches are off)")
+            print("  (nothing: the feature switches are off)")
         print(f"\n----- ANSWER (status: {response.status}) -----\n{session.formatted_answer}")
 
     return {

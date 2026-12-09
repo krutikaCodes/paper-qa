@@ -19,14 +19,15 @@ and writes an answer with the **exact pages** it used, like
 `(Skarlinski2024 pages 1-3)`. If the papers don't contain the answer, it says
 "I cannot answer" instead of making something up.
 
-This copy uses **Anthropic's Claude** instead of OpenAI. It has two branches:
+This copy uses **Anthropic's Claude** instead of OpenAI. It has three branches:
 
 | Branch | What it has |
 |---|---|
 | `main` | Phase 1: the **original code unchanged**, plus this guide and helper files |
 | `phase2` | Phase 2: **three enhancements** to the agent (year filter, trust score, source diversity), each with an on/off setting. See [Phase 2](#phase-2-the-three-enhancements) |
+| `phase3` | Phase 3: everything in `phase2`, plus **two new features** (reusing past answers, arXiv search), the fixes for the Phase 2 slowdown and a build script. See [Phase 3](#phase-3-the-two-new-features) |
 
-**Use `phase2`** (Step 2 shows how). With all Phase 2 settings off, it behaves like the original.
+**Use `phase3`** (Step 2 shows how). With all settings off, it behaves like the original.
 
 ---
 
@@ -79,14 +80,14 @@ mkdir C:\Projects -Force
 cd C:\Projects
 git clone https://github.com/krutikaCodes/paper-qa.git
 cd paper-qa
-git checkout phase2
+git checkout phase3
 ```
 
 **You should see:** `Cloning into 'paper-qa'...`, `done`, and then
-`Switched to a new branch 'phase2'`.
+`Switched to a new branch 'phase3'`.
 
-> **Already cloned it in Phase 1?** Skip the `git clone` line and run
-> `cd C:\Projects\paper-qa`, `git fetch origin`, `git checkout phase2` and
+> **Already cloned it in Phase 1 or 2?** Skip the `git clone` line and run
+> `cd C:\Projects\paper-qa`, `git fetch origin`, `git checkout phase3` and
 > `git pull` instead. Then redo Step 4 (install), because the code changed.
 
 > From now on, **every command must be run inside this `paper-qa` folder.**
@@ -626,7 +627,7 @@ it describes every image with AI, which can cost several dollars per paper.
 | `test_settings_default_instantiation` fails | Add `--basetemp C:\pqa_test_tmp` to the command (a Windows temp-folder issue, also in the original) |
 | Phase 2 tests fail with a "cassette" error | Your email is set; run `$env:CROSSREF_MAILTO = $null; $env:OPENALEX_MAILTO = $null` first (this window only) |
 | `No index from label ...` | `--index-from` needs a label you already ran for the same `--feature` |
-| `phase2_all` question runs until the 500 s timeout | A known limitation with all three on at once: the agent sometimes keeps resetting and searching again. Press **Ctrl + C**, or test the enhancements one at a time |
+| `phase2_all` question runs until the 500 s timeout | Fixed in Phase 3 (one evidence slot per paper, a reset limit, no empty trust or diversity notes, faster trust saving). Make sure you are on the `phase3` branch (`git branch` shows `* phase3`) and redo Step 4. If a run still takes too long, press **Ctrl + C** |
 | `claude_cheap.json not found` from `make_phase2_profiles.py` | Run `.\team_setup.ps1` first |
 
 ---
